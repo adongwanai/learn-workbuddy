@@ -65,6 +65,8 @@ def _provider_ready(provider: str) -> tuple[bool, str]:
     if provider == "openai-chat":
         ok = bool(os.getenv("OPENAI_CHAT_API_KEY") or os.getenv("OPENAI_API_KEY"))
         return ok, "OPENAI_CHAT_API_KEY or OPENAI_API_KEY"
+    if provider == "atlas-cloud":
+        return bool(os.getenv("ATLAS_CLOUD_API_KEY")), "ATLAS_CLOUD_API_KEY"
     return False, provider
 
 
@@ -134,7 +136,7 @@ TARGETS = {
 def main() -> None:
     _load_env()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--provider", choices=["anthropic", "deepseek", "openai", "openai-chat"], default="deepseek")
+    parser.add_argument("--provider", choices=["anthropic", "deepseek", "openai", "openai-chat", "atlas-cloud"], default="deepseek")
     parser.add_argument("--targets", nargs="+", default=["mini"],
                         choices=sorted(TARGETS), help="which smokes to run")
     args = parser.parse_args()

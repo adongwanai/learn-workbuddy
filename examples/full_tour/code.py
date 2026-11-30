@@ -532,7 +532,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Mini WorkBuddy full tour")
     parser.add_argument(
         "--provider",
-        choices=["anthropic", "deepseek", "openai", "openai-chat", "offline"],
+        choices=["anthropic", "deepseek", "openai", "openai-chat", "atlas-cloud", "offline"],
         default=None,
         help="model backend (default: PROVIDER env or auto -> offline without keys)",
     )

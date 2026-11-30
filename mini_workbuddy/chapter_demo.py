@@ -134,7 +134,7 @@ def _eval_parser() -> argparse.Namespace:
     parser.add_argument("--eval", action="store_true")
     parser.add_argument(
         "--provider",
-        choices=["anthropic", "deepseek", "openai", "openai-chat", "offline"],
+        choices=["anthropic", "deepseek", "openai", "openai-chat", "atlas-cloud", "offline"],
         default=None,
     )
     parser.add_argument("--prompt", default=None)

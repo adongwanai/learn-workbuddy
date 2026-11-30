@@ -126,7 +126,7 @@ def api_env_ready(provider_name: str | None = None) -> bool:
 
     choice = (provider_name or os.getenv("PROVIDER") or "auto").lower()
     if choice == "auto":
-        return any(P.provider_env_ready(name) for name in ("anthropic", "deepseek", "openai", "openai-chat"))
+        return any(P.provider_env_ready(name) for name in ("anthropic", "deepseek", "openai", "openai-chat", "atlas-cloud"))
     if choice == "offline":
         return False
     return P.provider_env_ready(choice)
@@ -139,9 +139,9 @@ def run_real_api_demo(prompt: str, max_turns: int = 8, provider_name: str | None
 
     from mini_workbuddy import providers as P
 
-    # Resolve the provider. --provider (or PROVIDER env) picks anthropic /
-    # deepseek / openai / offline; the loop below is identical for all of
-    # them because the adapter normalizes tool_use vs function_call into one shape.
+    # Resolve --provider (or PROVIDER env) through the shared adapter selector.
+    # The loop is identical for all backends because the adapter normalizes
+    # tool_use vs function_call into one shape.
     provider = P.select_provider(provider_name)
     if provider.name == "offline":
         print("No real provider key found; falling back to the offline mock provider.")
@@ -243,7 +243,7 @@ def main() -> None:
     parser.add_argument("--max-turns", type=int, default=8)
     parser.add_argument(
         "--provider",
-        choices=["anthropic", "deepseek", "openai", "openai-chat", "offline"],
+        choices=["anthropic", "deepseek", "openai", "openai-chat", "atlas-cloud", "offline"],
         default=None,
         help="model backend for --mode real (default: PROVIDER env or auto-detect)",
     )
@@ -261,8 +261,8 @@ def main() -> None:
             raise SystemExit(
                 "Real API demo requires a provider key. Copy .env.example to .env, "
                 "then fill DEEPSEEK_API_KEY, or ANTHROPIC_API_KEY + MODEL_ID, "
-                "or OPENAI_API_KEY / OPENAI_CHAT_API_KEY. "
-                "(Or pick a backend explicitly: --provider deepseek | openai-chat | openai | offline.)"
+                "or OPENAI_API_KEY / OPENAI_CHAT_API_KEY / ATLAS_CLOUD_API_KEY. "
+                "(Or pick a backend explicitly: --provider deepseek | openai-chat | openai | atlas-cloud | offline.)"
             )
         run_real_api_demo(args.prompt, args.max_turns, args.provider)
         return
