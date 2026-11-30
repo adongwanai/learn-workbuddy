@@ -4,8 +4,13 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import multiprocessing
+import os
 import shutil
 import sys
+import threading
+import traceback
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -224,3 +229,177 @@ def test_partial_audit_write_is_rolled_back_then_retry_succeeds(library, monkeyp
     assert _snapshot(store) == before
     _rollback(store)
     assert store.audit_path.read_bytes().count(b"skill_activated") == 1
+
+
+def _competing_writer(module_path, root, operation, connection):
+    """Probe actual OS-lock contention, then run an ordinary public writer."""
+    spec = importlib.util.spec_from_file_location("concurrent_evolution", module_path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    # Import separately so this helper can also reproduce the bug on the PR base.
+    import fcntl
+
+    original_flock = fcntl.flock
+
+    def observed_flock(fd, flags):
+        if flags == fcntl.LOCK_EX:
+            try:
+                return original_flock(fd, flags | fcntl.LOCK_NB)
+            except BlockingIOError:
+                connection.send("blocked")
+        return original_flock(fd, flags)
+
+    fcntl.flock = observed_flock
+    try:
+        store = module.EvolutionStore(Path(root))
+        if operation == "append":
+            store.append_audit("independent_event", {"writer": "competitor"})
+        elif operation == "promote":
+            candidate = store._load_candidate("candidate-third")
+            report = module.EvaluationReport(**json.loads(
+                (store.candidate_dir(candidate.candidate_id) / "evaluation.json").read_text()
+            ))
+            store.promote(candidate, report, approved_by="competitor")
+        else:
+            store.set_active_version(FAMILY, 1, approved_by="competitor", reason="rollback")
+        connection.send("done")
+    except BaseException:
+        connection.send(traceback.format_exc())
+    finally:
+        fcntl.flock = original_flock
+        connection.close()
+        sys.modules.pop(spec.name, None)
+
+
+@pytest.mark.skipif(os.name == "nt", reason="deterministic contention probe uses flock")
+@pytest.mark.parametrize("worker_kind", ["thread", "process"])
+@pytest.mark.parametrize("failed_operation", ["promote", "activate"])
+@pytest.mark.parametrize("other_operation", ["append", "promote", "activate"])
+def test_failed_transaction_preserves_concurrent_writer(
+    evolution, library, monkeypatch, worker_kind, failed_operation, other_operation
+):
+    store, (_, _, v1), (second, second_report, v2) = library
+    third = replace(second, candidate_id="candidate-third", summary="Third procedure revision.")
+    third_report = replace(second_report, candidate_id=third.candidate_id)
+    store.save_candidate(third)
+    store.save_evaluation(third_report)
+    manifest_path = v1.parents[1] / "manifest.json"
+    manifest_before, audit_before = _snapshot(store)
+    releases_before = (v1.read_bytes(), v2.read_bytes())
+    ctx = multiprocessing.get_context("spawn")
+    receiver, sender = ctx.Pipe(duplex=False)
+    worker_type = threading.Thread if worker_kind == "thread" else ctx.Process
+    worker = worker_type(
+        target=_competing_writer,
+        args=(evolution.__file__, str(store.root), other_operation, sender),
+        daemon=True,
+    )
+    failure = OSError("transaction audit failed")
+    observed = []
+    original_open = Path.open
+    failing_thread = threading.get_ident()
+
+    def fail_during_write(handle, payload):
+        handle.write(payload[:20])
+        handle.flush()
+        worker.start()
+        # No sleeps: the competing writer either proves the lock is held or
+        # completes inside our rollback window (which reproduces the old bug).
+        assert receiver.poll(15), "competing writer never reached the transaction"
+        observed.append(receiver.recv())
+        raise failure
+
+    class FailingWriter:
+        def __init__(self, handle):
+            self.handle = handle
+
+        def __enter__(self):
+            self.handle.__enter__()
+            return self
+
+        def __exit__(self, *args):
+            return self.handle.__exit__(*args)
+
+        def __getattr__(self, name):
+            return getattr(self.handle, name)
+
+        def write(self, payload):
+            return fail_during_write(self.handle, payload)
+
+    def guarded_open(path, mode="r", *args, **kwargs):
+        handle = original_open(path, mode, *args, **kwargs)
+        if (path == store.audit_path and mode == "ab+"
+                and threading.get_ident() == failing_thread):
+            return FailingWriter(handle)
+        return handle
+
+    try:
+        with monkeypatch.context() as patch:
+            # Exercise append_audit itself, including its nested lock, buffering
+            # and cleanup; inject only the underlying partial-write failure.
+            patch.setattr(Path, "open", guarded_open)
+            with pytest.raises(OSError) as raised:
+                if failed_operation == "promote":
+                    store.promote(third, third_report, approved_by="alice")
+                else:
+                    _rollback(store)
+        assert raised.value is failure
+        if observed == ["blocked"]:
+            assert receiver.poll(15), "competing writer did not resume after rollback"
+            assert receiver.recv() == "done"
+        else:
+            assert observed == ["done"], observed
+        worker.join(15)
+        assert not worker.is_alive()
+
+        audit_after = store.audit_path.read_bytes()
+        assert audit_after.startswith(audit_before)
+        events = [json.loads(line) for line in audit_after[len(audit_before):].splitlines()]
+        expected_action = {
+            "append": "independent_event", "promote": "skill_promoted", "activate": "skill_activated"
+        }[other_operation]
+        assert [event["action"] for event in events] == [expected_action]
+        assert observed == ["blocked"]
+        assert (v1.read_bytes(), v2.read_bytes()) == releases_before
+        manifest = _manifest(store)
+        v3 = v1.parents[1] / "v3" / "SKILL.md"
+        if other_operation == "promote":
+            assert manifest["active_version"] == 3
+            assert len(manifest["history"]) == 3
+            assert manifest["history"][-1]["approved_by"] == "competitor"
+            assert store.active_skill_path(FAMILY) == v3
+        else:
+            assert not v3.exists()
+            assert len(manifest["history"]) == 2
+            if other_operation == "append":
+                assert manifest_path.read_bytes() == manifest_before
+            else:
+                assert manifest["active_version"] == 1
+                assert events[0]["details"]["from_version"] == 2
+
+        # Retrying after rollback must succeed; an already completed competing
+        # operation must instead take the idempotent path without another event.
+        def retry():
+            if failed_operation == "promote":
+                return store.promote(third, third_report, approved_by="alice")
+            return _rollback(store)
+
+        retry()
+        after_retry = _snapshot(store)
+        retry_events = store.audit_path.read_bytes()[len(audit_after):].splitlines()
+        already_completed = (failed_operation, other_operation) in {
+            ("promote", "promote"), ("activate", "activate")
+        }
+        assert len(retry_events) == (0 if already_completed else 1)
+        retry()
+        assert _snapshot(store) == after_retry
+        assert store.audit_path.read_bytes().startswith(audit_after)
+    finally:
+        if worker.ident is not None:
+            worker.join(15)
+            if worker_kind == "process" and worker.is_alive():
+                worker.terminate()
+                worker.join(15)
+        receiver.close()
+        sender.close()

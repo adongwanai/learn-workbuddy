@@ -17,12 +17,27 @@ import os
 import re
 import sys
 import tempfile
+import threading
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
+from functools import wraps
 from pathlib import Path
 from typing import Iterable, Mapping, Sequence
 
 import yaml
+
+if os.name == "nt":  # pragma: no cover - Windows only
+    import msvcrt
+else:
+    import fcntl
+
+
+def _serialized(method):
+    @wraps(method)
+    def locked(self, *args, **kwargs):
+        with self._exclusive_lock():
+            return method(self, *args, **kwargs)
+    return locked
 
 
 SAFE_ID = re.compile(r"^[a-z0-9][a-z0-9._-]{1,63}$")
@@ -178,9 +193,46 @@ class EvolutionStore:
         self.candidates_dir = self.root / "candidates"
         self.skills_dir = self.root / "skills"
         self.audit_path = self.root / "evolution-audit.jsonl"
+        self._thread_lock = threading.RLock()
+        self._lock_depth = 0
         for directory in (self.traces_dir, self.candidates_dir, self.skills_dir):
             directory.mkdir(parents=True, exist_ok=True)
 
+    @contextlib.contextmanager
+    def _exclusive_lock(self):
+        """Serialize snapshots, writes and rollback across cooperating writers.
+
+        Keep a separate, persistent lock file: replacing manifests or truncating
+        the audit must not change the lock's identity. Reentry lets a transaction
+        call the public append_audit while holding the lock through rollback.
+        The RLock excludes threads sharing this object; the OS lock also covers
+        other EvolutionStore objects and processes using the same root.
+        """
+        with self._thread_lock:
+            if self._lock_depth:
+                yield
+                return
+            with (self.root / ".evolution.lock").open("a+b") as handle:
+                if os.name == "nt":  # pragma: no cover - Windows only
+                    if os.fstat(handle.fileno()).st_size == 0:
+                        handle.write(b"\0")
+                        handle.flush()
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+                else:
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+                self._lock_depth = 1
+                try:
+                    yield
+                finally:
+                    self._lock_depth = 0
+                    if os.name == "nt":  # pragma: no cover - Windows only
+                        handle.seek(0)
+                        msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+                    else:
+                        fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+
+    @_serialized
     def append_audit(self, action: str, details: Mapping[str, object]) -> None:
         event = {"timestamp": _utc_now(), "action": action, "details": dict(details)}
         with self.audit_path.open("ab+") as handle:  # 末尾残留半行时先补换行，新事件独占一行
@@ -303,6 +355,7 @@ class EvolutionStore:
         )
         return path
 
+    @_serialized
     def promote(
         self,
         candidate: SkillCandidate,
@@ -473,6 +526,7 @@ class EvolutionStore:
             raise EvolutionError(f"release file v{version} does not match its candidate evidence")
         return path
 
+    @_serialized
     def set_active_version(
         self, title: str, version: int, *, approved_by: str, reason: str
     ) -> Path:
@@ -508,6 +562,7 @@ class EvolutionStore:
             raise
         return path
 
+    @_serialized
     def active_skill_path(self, title: str) -> Path | None:
         """解析当前生效文件：从未发布返回 None，指针或文件有问题一律抛错。"""
         safe_title = _canonical_title(title)
