@@ -25,7 +25,6 @@ Usage:
 
 from __future__ import annotations
 
-import fcntl
 import hashlib
 import html
 import json
@@ -34,6 +33,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
 import unicodedata
 import uuid
 from contextlib import contextmanager
@@ -42,6 +42,15 @@ from datetime import datetime, timedelta, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Iterator, Mapping, Sequence
+
+if os.name == "nt":
+    import msvcrt
+else:
+    import fcntl
+
+
+_PROCESS_LOCKS: dict[Path, threading.Lock] = {}
+_PROCESS_LOCKS_GUARD = threading.Lock()
 
 
 # Machine-readable learning path metadata.  The chapter preserves s11's user
@@ -633,29 +642,50 @@ def stable_rank_recall_candidates(
     )
 
 
+def _process_store_lock(path: Path) -> threading.Lock:
+    """Return the in-process lock paired with a store lock file."""
+
+    key = path.resolve()
+    with _PROCESS_LOCKS_GUARD:
+        return _PROCESS_LOCKS.setdefault(key, threading.Lock())
+
+
 @contextmanager
 def _exclusive_store_lock(path: Path) -> Iterator[None]:
     """Serialize cooperating writers across threads and local processes.
 
     The lock lives beside the JSONL file and deliberately survives process
-    exit. ``flock`` ownership belongs to the open descriptor, so a crash
-    releases the lock without relying on stale-lock cleanup. A production
-    remote service would provide the same compare-and-insert boundary with a
-    unique index or conditional write rather than a local advisory lock.
+    exit. The in-process lock covers threads while the platform file lock
+    covers cooperating processes; both are released without stale-lock cleanup.
+    A production remote service would provide the same compare-and-insert
+    boundary with a unique index or conditional write rather than a local
+    advisory lock.
     """
 
     path.parent.mkdir(parents=True, exist_ok=True)
     lock_path = path.with_name(f"{path.name}.lock")
-    descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
-    locked = False
-    try:
-        fcntl.flock(descriptor, fcntl.LOCK_EX)
-        locked = True
-        yield
-    finally:
-        if locked:
-            fcntl.flock(descriptor, fcntl.LOCK_UN)
-        os.close(descriptor)
+    with _process_store_lock(lock_path):
+        descriptor = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
+        locked = False
+        try:
+            if os.name == "nt":
+                if os.fstat(descriptor).st_size == 0:
+                    os.write(descriptor, b"\0")
+                    os.fsync(descriptor)
+                os.lseek(descriptor, 0, os.SEEK_SET)
+                msvcrt.locking(descriptor, msvcrt.LK_LOCK, 1)
+            else:
+                fcntl.flock(descriptor, fcntl.LOCK_EX)
+            locked = True
+            yield
+        finally:
+            if locked:
+                if os.name == "nt":
+                    os.lseek(descriptor, 0, os.SEEK_SET)
+                    msvcrt.locking(descriptor, msvcrt.LK_UNLCK, 1)
+                else:
+                    fcntl.flock(descriptor, fcntl.LOCK_UN)
+            os.close(descriptor)
 
 
 class RemoteMemoryStore:
@@ -732,7 +762,10 @@ class RemoteMemoryStore:
 
             descriptor = os.open(
                 self.path,
-                os.O_APPEND | os.O_CREAT | os.O_WRONLY,
+                os.O_APPEND
+                | os.O_CREAT
+                | os.O_WRONLY
+                | getattr(os, "O_BINARY", 0),
                 0o600,
             )
             try:
