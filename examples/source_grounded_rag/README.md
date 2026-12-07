@@ -38,6 +38,10 @@ python3 examples/source_grounded_rag/code.py \
   --output-dir .tmp/my-rag-index
 ```
 
+也可直接在浏览器中运行内置语料和四个离线评测案例，无需配置 API key：
+
+[![Run now](https://env.now/badges/run-now.svg)](https://env.now/bash+python/gh/adongwanai/learn-workbuddy?entrypoint=examples/source_grounded_rag/code.py)
+
 默认产物写入 `.tmp/source-grounded-rag/`：
 
 - `source-index.json`：版本、generation、文档摘要、chunk、unsafe reason 和删除墓碑。
