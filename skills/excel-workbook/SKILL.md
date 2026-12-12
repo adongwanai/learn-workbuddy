@@ -119,6 +119,8 @@ forceFullCalc=true
 
 如果本机存在 LibreOffice，脚本会尝试执行无界面重算；否则返回
 `unavailable`，并明确说明只设置了 Excel/WPS 打开时重算标记。
+LibreOffice 重算成功（`recalculated`）时，文件会被 LibreOffice 的输出替换：
+公式带上缓存的计算结果，上面三个标记由 LibreOffice 重写，不一定保留。
 
 ## 交付格式
 
