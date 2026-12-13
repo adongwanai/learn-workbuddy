@@ -308,7 +308,7 @@ def run_with_sandbox(command: str, disable_sandbox: bool = False) -> str:
     # 3. Execute
     try:
         r = subprocess.run(command, shell=True, cwd=os.getcwd(),
-                           capture_output=True, text=True, timeout=60)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         output = (r.stdout + r.stderr).strip()
         result = output[:50000] if output else "(no output)"
 
