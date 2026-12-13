@@ -371,6 +371,8 @@ def run_bash(command: str) -> str:
             env=build_subprocess_env(WORKDIR),
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=120,
         )
     except subprocess.TimeoutExpired:

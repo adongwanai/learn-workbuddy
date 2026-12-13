@@ -383,7 +383,7 @@ class WidgetRenderer:
 def run_bash(command: str) -> str:
     import subprocess
     try:
-        r = subprocess.run(command, shell=True, cwd=WORKDIR, capture_output=True, text=True, timeout=120)
+        r = subprocess.run(command, shell=True, cwd=WORKDIR, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         return (r.stdout + r.stderr).strip()[:3000] or "(no output)"
     except subprocess.TimeoutExpired:
         return "Error: Timeout"

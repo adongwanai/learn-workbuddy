@@ -306,7 +306,7 @@ You are now operating as: {expert.name} ({expert.expert_id})
 def run_bash(command: str) -> str:
     import subprocess
     try:
-        r = subprocess.run(command, shell=True, cwd=WORKDIR, capture_output=True, text=True, timeout=120)
+        r = subprocess.run(command, shell=True, cwd=WORKDIR, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         out = (r.stdout + r.stderr).strip()
         return out[:5000] if out else "(no output)"
     except subprocess.TimeoutExpired:
