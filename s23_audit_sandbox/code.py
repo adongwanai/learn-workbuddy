@@ -116,7 +116,7 @@ def append_audit_entry(action: str, params: dict, result: str):
     path = audit_log_path()
     prev_hash = GENESIS_HASH
     if path.exists():
-        content = path.read_text().strip()
+        content = path.read_text(encoding="utf-8").strip()
         if content:
             lines = content.split("\n")
             try:
