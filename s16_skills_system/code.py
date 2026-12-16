@@ -318,7 +318,7 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
 def parse_skill_md(filepath: Path) -> Skill | None:
     """Parse a SKILL.md file into a Skill object."""
     try:
-        text = filepath.read_text()
+        text = filepath.read_text(encoding="utf-8")
     except Exception:
         return None
 
@@ -749,7 +749,7 @@ def run_read(path: str) -> str:
         p = (WORKDIR / path).resolve()
         if not p.is_relative_to(WORKDIR):
             return "Error: path escapes workspace"
-        return p.read_text()[:3000]
+        return p.read_text(encoding="utf-8", errors="replace")[:3000]
     except Exception as e:
         return f"Error: {e}"
 
