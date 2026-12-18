@@ -49,8 +49,13 @@ def _run_non_utf8(tmp_path: Path, body: str) -> list[str]:
         MODEL_ID="offline-test-model",
         WORKBUDDY_HOME=str(tmp_path / "home"),
     )
+    # Run the child from a file, not ``-c``: under a C locale on Linux the
+    # command line is decoded as ASCII, so a ``-c`` script containing Chinese
+    # fails before it starts. Source files are always read as UTF-8.
+    script = tmp_path / "child.py"
+    script.write_text(_LOAD + body, encoding="utf-8")
     proc = subprocess.run(
-        [sys.executable, "-c", _LOAD + body],
+        [sys.executable, str(script)],
         cwd=ws,
         env=env,
         capture_output=True,
