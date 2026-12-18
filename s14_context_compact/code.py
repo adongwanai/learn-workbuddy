@@ -1524,7 +1524,7 @@ def run_read(path: str) -> str:
         p = (WORKDIR / path).resolve()
         if not p.is_relative_to(WORKDIR):
             return f"Error: path escapes workspace"
-        text = p.read_text()
+        text = p.read_text(encoding="utf-8", errors="replace")
         if len(text) <= 20000:
             return text
         # Note stays inside 20000 chars so Layer 1 never cuts it off
@@ -1546,7 +1546,7 @@ def run_write(path: str, content: str) -> str:
         p = (WORKDIR / path).resolve()
         if not p.is_relative_to(WORKDIR):
             return "Error: path escapes workspace"
-        p.write_text(content)
+        p.write_text(content, encoding="utf-8")
         return f"Wrote {len(content)} bytes to {path}"
     except Exception as e:
         return f"Error: {e}"
