@@ -119,9 +119,13 @@ def test_file_tools_round_trip_utf8_under_non_utf8_locale(tmp_path):
         MODEL_ID="offline-test-model",
         WORKBUDDY_HOME=str(tmp_path / "home"),
     )
-    child = f"ROOT = {str(ROOT)!r}\nTEXT = {TEXT!r}\n" + _CHILD
+    # Run the child from a file, not ``-c``: under a C locale on Linux the
+    # command line is decoded as ASCII, so a ``-c`` script containing Chinese
+    # fails before it starts. Source files are always read as UTF-8.
+    child = tmp_path / "child.py"
+    child.write_text(f"ROOT = {str(ROOT)!r}\nTEXT = {TEXT!r}\n" + _CHILD, encoding="utf-8")
     proc = subprocess.run(
-        [sys.executable, "-c", child],
+        [sys.executable, str(child)],
         cwd=ws,
         env=env,
         capture_output=True,
