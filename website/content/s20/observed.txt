@@ -1,0 +1,89 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	说明、图、数据一次提交	A.single	四季度数量为 12、18、24、16	读取传入的清单、说明和工作目录	说明、图、数据	用短说明交代第三季度 24 张，第四季度 16 张。	DeliveryAgent.handle_tool_call	439-442	G57	queue	P439	A.calls.queue	queue	0	说明、图、数据	未建卡	0 次	0 批	0
+A02	A	说明、图、数据一次提交	A.single	说明、图、数据	网址和绝对路径保留，其他相对 .deliverables 解析	得到三条本地路径	路径解析没有检查文件是否存在。	DeliveryAgent.handle_tool_call	444-454	G22	resolve	P439	A.calls.queue、calls.cards.path	resolve	0	说明、图、数据	未建卡	0 次	0 批	0
+A03	A	说明、图、数据一次提交	A.single	对象累计为 0	先判空，再累计传入的项数	累计 3	还没有检查文件。	ResultPresenter.present_files	257-260	G22	count	P248	A.calls.answer、total	count	0	说明、图、数据	未建卡	0 次	0 批	0
+A04	A	说明、图、数据一次提交	A.single	按清单位置建卡	把每批第 0 项标成主项	3 张卡，1 张带星	按当前顺序处理。	ResultPresenter.present_files	270-274	G39	card	P270	A.calls.cards	card	1	说明、图、数据	说明	0 次	0 批	0
+A05	A	说明、图、数据一次提交	A.single	准备显示	按顺序打印每张卡	终端有三张卡	主项也会打印卡片。	ResultPresenter.present_files	276-281	G29	display	P270	A.calls.log	display	1	说明、图、数据	说明	0 次	0 批	0
+A06	A	说明、图、数据一次提交	A.single	主项为说明	只检查每批第一项	进入 HTML 处理	这里选定处理方法，不能据此判断用户看到了文件。	ResultPresenter.present_files	283-294	G39	primary	P283	A.calls.log、calls.cards.is_primary	primary	1	说明、图、数据	说明	0 次	0 批	0
+A07	A	说明、图、数据一次提交	A.single	说明	核对浏览器替身记录的请求	预览请求 1 次	提交本地 HTML 地址，替身没有打开浏览器。	ResultPresenter._open_html_preview	328-334	G29	preview	P328	A.preview、calls.log	preview	2	说明、图、数据	说明	1 次	0 批	0
+A08	A	说明、图、数据一次提交	A.single	已有 1 次请求	只看后续卡片中的 HTML	没有补充网页提示	没有第二次打开操作。	ResultPresenter.present_files	296-299	G44	secondary	P296	A.calls.log、preview	secondary	2	说明、图、数据	说明	1 次	0 批	0
+A09	A	说明、图、数据一次提交	A.single	新对象起初无历史	每次非空交付各记一条历史	1 条历史，3 项	存时间、各项路径、名称、类别、说明和数量。没有预览结果。	ResultPresenter.present_files	301-308	G49	history	P301	A.hist	history	3	说明、图、数据	说明	1 次	1 批	0
+A10	A	说明、图、数据一次提交	A.single	读取本批和累计计数	对照函数的实际返回	presented，3 项	计数来自输入项数，不能证明文件可用。	ResultPresenter.present_files	310-318	G22	receipt	P310	A.calls.answer、total	receipt	3	说明、图、数据	说明	1 次	1 批3项	0
+A11	A	说明、图、数据一次提交	A.single	核对当前对象及另一个新对象	先读本次历史，再查新对象	本次 1 批，新对象 0 批	记录格保留本次数据。新对象没有继承历史，即使文件还在。	ResultPresenter.show_history	351-362	G57	session	P351	A.history、new	session	3	说明、图、数据	说明	1 次	1 批3项	0
+B01	B	只把图和说明对调	B.single	四季度数量为 12、18、24、16	读取传入的清单、说明和工作目录	图、说明、数据	用短说明交代第三季度 24 张，第四季度 16 张。	DeliveryAgent.handle_tool_call	439-442	G57	queue	P439	B.calls.queue	queue	0	图、说明、数据	未建卡	0 次	0 批	0
+B02	B	只把图和说明对调	B.single	图、说明、数据	网址和绝对路径保留，其他相对 .deliverables 解析	得到三条本地路径	路径解析没有检查文件是否存在。	DeliveryAgent.handle_tool_call	444-454	G22	resolve	P439	B.calls.queue、calls.cards.path	resolve	0	图、说明、数据	未建卡	0 次	0 批	0
+B03	B	只把图和说明对调	B.single	对象累计为 0	先判空，再累计传入的项数	累计 3	还没有检查文件。	ResultPresenter.present_files	257-260	G22	count	P248	B.calls.answer、total	count	0	图、说明、数据	未建卡	0 次	0 批	0
+B04	B	只把图和说明对调	B.single	按清单位置建卡	把每批第 0 项标成主项	3 张卡，1 张带星	按当前顺序处理。	ResultPresenter.present_files	270-274	G39	card	P270	B.calls.cards	card	1	图、说明、数据	图	0 次	0 批	0
+B05	B	只把图和说明对调	B.single	准备显示	按顺序打印每张卡	终端有三张卡	主项也会打印卡片。	ResultPresenter.present_files	276-281	G29	display	P270	B.calls.log	display	1	图、说明、数据	图	0 次	0 批	0
+B06	B	只把图和说明对调	B.single	主项为图	只检查每批第一项	进入图片处理	这里选定处理方法，不能据此判断用户看到了文件。	ResultPresenter.present_files	283-294	G39	primary	P283	B.calls.log、calls.cards.is_primary	primary	1	图、说明、数据	图	0 次	0 批	0
+B07	B	只把图和说明对调	B.single	图	核对浏览器替身记录的请求	预览请求 1 次	只请求打开 chart.svg。	ResultPresenter._open_file	336-343	G29	preview	P336	B.preview、calls.log	preview	2	图、说明、数据	图	1 次	0 批	0
+B08	B	只把图和说明对调	B.single	已有 1 次请求	只看后续卡片中的 HTML	打印网页可预览	第二张卡的网页不触发新请求。	ResultPresenter.present_files	296-299	G44	secondary	P296	B.calls.log、preview	secondary	2	图、说明、数据	图	1 次	0 批	0
+B09	B	只把图和说明对调	B.single	新对象起初无历史	每次非空交付各记一条历史	1 条历史，3 项	存时间、各项路径、名称、类别、说明和数量。没有预览结果。	ResultPresenter.present_files	301-308	G49	history	P301	B.hist	history	3	图、说明、数据	图	1 次	1 批	0
+B10	B	只把图和说明对调	B.single	读取本批和累计计数	对照函数的实际返回	presented，3 项	计数来自输入项数，不能证明文件可用。	ResultPresenter.present_files	310-318	G22	receipt	P310	B.calls.answer、total	receipt	3	图、说明、数据	图	1 次	1 批3项	0
+B11	B	只把图和说明对调	B.single	核对当前对象及另一个新对象	先读本次历史，再查新对象	本次 1 批，新对象 0 批	记录格保留本次数据。新对象没有继承历史，即使文件还在。	ResultPresenter.show_history	351-362	G57	session	P351	B.history、new	session	3	图、说明、数据	图	1 次	1 批3项	0
+C01	C	只让首项的说明文件缺失	C.single	四季度数量为 12、18、24、16	读取传入的清单、说明和工作目录	说明、图、数据	用短说明交代第三季度 24 张，第四季度 16 张。	DeliveryAgent.handle_tool_call	439-442	G57	queue	P439	C.calls.queue	queue	0	说明、图、数据	未建卡	0 次	0 批	0
+C02	C	只让首项的说明文件缺失	C.single	说明、图、数据	网址和绝对路径保留，其他相对 .deliverables 解析	得到三条本地路径	路径解析没有检查文件是否存在。	DeliveryAgent.handle_tool_call	444-454	G22	resolve	P439	C.calls.queue、calls.cards.path	resolve	0	说明、图、数据	未建卡	0 次	0 批	0
+C03	C	只让首项的说明文件缺失	C.single	对象累计为 0	先判空，再累计传入的项数	累计 3	还没有检查文件。	ResultPresenter.present_files	257-260	G22	count	P248	C.calls.answer、total	count	0	说明、图、数据	未建卡	0 次	0 批	0
+C04	C	只让首项的说明文件缺失	C.single	按清单位置建卡	把每批第 0 项标成主项	3 张卡，1 张带星	首项路径缺失，星号仍在。	ResultPresenter.present_files	270-274	G39	card	P270	C.calls.cards	card	1	说明、图、数据	说明缺失	0 次	0 批	0
+C05	C	只让首项的说明文件缺失	C.single	准备显示	按顺序打印每张卡	首行 NOT FOUND	主项也会打印卡片。	ResultPresenter.present_files	276-281	G29	display	P270	C.calls.log	display	1	说明、图、数据	说明缺失	0 次	0 批	1
+C06	C	只让首项的说明文件缺失	C.single	主项为说明缺失	只检查每批第一项	找不到主文件	不检查下一张能否顶替。	ResultPresenter.present_files	283-294	G39	primary	P283	C.calls.log、calls.cards.is_primary	primary	1	说明、图、数据	说明缺失	0 次	0 批	1
+C07	C	只让首项的说明文件缺失	C.single	说明缺失	核对浏览器替身记录的请求	预览请求 0 次	没有改去打开图。	ResultPresenter.present_files	283-294	G29	preview	P283	C.preview、calls.log	preview	2	说明、图、数据	说明缺失	0 次	0 批	0
+C08	C	只让首项的说明文件缺失	C.single	已有 0 次请求	只看后续卡片中的 HTML	没有补充网页提示	没有第二次打开操作。	ResultPresenter.present_files	296-299	G44	secondary	P296	C.calls.log、preview	secondary	2	说明、图、数据	说明缺失	0 次	0 批	0
+C09	C	只让首项的说明文件缺失	C.single	新对象起初无历史	每次非空交付各记一条历史	1 条历史，3 项	存时间、各项路径、名称、类别、说明和数量。没有预览结果。	ResultPresenter.present_files	301-308	G49	history	P301	C.hist	history	3	说明、图、数据	说明缺失	0 次	1 批	0
+C10	C	只让首项的说明文件缺失	C.single	读取本批和累计计数	对照函数的实际返回	presented，3 项	计数来自输入项数，不能证明文件可用。	ResultPresenter.present_files	310-318	G22	receipt	P310	C.calls.answer、total	receipt	3	说明、图、数据	说明缺失	0 次	1 批3项	0
+C11	C	只让首项的说明文件缺失	C.single	核对当前对象及另一个新对象	先读本次历史，再查新对象	本次 1 批，新对象 0 批	记录格保留本次数据。新对象没有继承历史，即使文件还在。	ResultPresenter.show_history	351-362	G57	session	P351	C.history、new	session	3	说明、图、数据	说明缺失	0 次	1 批3项	0
+D01	D	只把清单置空	D.single	四季度数量为 12、18、24、16	读取传入的清单、说明和工作目录	空清单	用短说明交代第三季度 24 张，第四季度 16 张。	DeliveryAgent.handle_tool_call	439-442	G57	queue	P439	D.calls.queue	queue	0	空清单	未建卡	0 次	0 批	0
+D02	D	只把清单置空	D.single	空清单	网址和绝对路径保留，其他相对 .deliverables 解析	空数组原样下传	路径解析没有检查文件是否存在。	DeliveryAgent.handle_tool_call	444-454	G22	resolve	P439	D.calls.queue、calls.cards.path	resolve	0	空清单	未建卡	0 次	0 批	0
+D03	D	只把清单置空	D.single	对象累计为 0	先判空，再累计传入的项数	空清单立即返回	No files to present。后续卡片、预览和登记均未发生。	ResultPresenter.present_files	257-260	G22	count	P248	D.calls.answer、total	count	0	空清单	未建卡	0 次	0 批	1
+D04	D	只把清单置空	D.single	已经返回	不制作卡片	0 张卡，0 张带星	没有进入卡片构造函数。	ResultPresenter.present_files	257-258	G39	card	P248	D.calls.cards	card	1	空清单	无首项	0 次	0 批	0
+D05	D	只把清单置空	D.single	没有卡片	略过打印	终端未打印卡片	空数组不会显示空卡。	ResultPresenter.present_files	257-258	G29	display	P248	D.calls.log	display	1	空清单	无首项	0 次	0 批	0
+D06	D	只把清单置空	D.single	此前已返回	不取第一项	无主项	不会访问空数组的第 0 项。	ResultPresenter.present_files	257-258	G39	primary	P248	D.calls.log、calls.cards.is_primary	primary	1	空清单	无首项	0 次	0 批	0
+D07	D	只把清单置空	D.single	无首项	核对浏览器替身记录的请求	预览请求 0 次	提前返回，未走到预览。	ResultPresenter.present_files	257-258	G29	preview	P248	D.preview、calls.log	preview	2	空清单	无首项	0 次	0 批	0
+D08	D	只把清单置空	D.single	已有 0 次请求	不遍历后续项	没有补充网页提示	没有任何卡片。	ResultPresenter.present_files	257-258	G44	secondary	P248	D.calls.log、preview	secondary	2	空清单	无首项	0 次	0 批	0
+D09	D	只把清单置空	D.single	新对象起初无历史	没有追加操作	0 条历史，0 项	空输入不构成一次交付。	ResultPresenter.present_files	257-258	G49	history	P248	D.hist	history	3	空清单	无首项	0 次	0 批	0
+D10	D	只把清单置空	D.single	读取本批和累计计数	对照函数的实际返回	只有错误字符串	没有 presented 字段。	ResultPresenter.present_files	257-258	G22	receipt	P248	D.calls.answer、total	receipt	3	空清单	无首项	0 次	0 批0项	1
+D11	D	只把清单置空	D.single	核对当前对象及另一个新对象	先读本次历史，再查新对象	本次 0 批，新对象 0 批	记录格保留本次数据。新对象没有继承历史，即使文件还在。	ResultPresenter.show_history	351-362	G57	session	P351	D.history、new	session	3	空清单	无首项	0 次	0 批0项	0
+E01	E	只把数据放在最前	E.single	四季度数量为 12、18、24、16	读取传入的清单、说明和工作目录	数据、说明、图	用短说明交代第三季度 24 张，第四季度 16 张。	DeliveryAgent.handle_tool_call	439-442	G57	queue	P439	E.calls.queue	queue	0	数据、说明、图	未建卡	0 次	0 批	0
+E02	E	只把数据放在最前	E.single	数据、说明、图	网址和绝对路径保留，其他相对 .deliverables 解析	得到三条本地路径	路径解析没有检查文件是否存在。	DeliveryAgent.handle_tool_call	444-454	G22	resolve	P439	E.calls.queue、calls.cards.path	resolve	0	数据、说明、图	未建卡	0 次	0 批	0
+E03	E	只把数据放在最前	E.single	对象累计为 0	先判空，再累计传入的项数	累计 3	还没有检查文件。	ResultPresenter.present_files	257-260	G22	count	P248	E.calls.answer、total	count	0	数据、说明、图	未建卡	0 次	0 批	0
+E04	E	只把数据放在最前	E.single	按清单位置建卡	把每批第 0 项标成主项	3 张卡，1 张带星	按当前顺序处理。	ResultPresenter.present_files	270-274	G39	card	P270	E.calls.cards	card	1	数据、说明、图	数据	0 次	0 批	0
+E05	E	只把数据放在最前	E.single	准备显示	按顺序打印每张卡	终端有三张卡	主项也会打印卡片。	ResultPresenter.present_files	276-281	G29	display	P270	E.calls.log	display	1	数据、说明、图	数据	0 次	0 批	0
+E06	E	只把数据放在最前	E.single	主项为数据	只检查每批第一项	进入数据处理	这里选定处理方法，不能据此判断用户看到了文件。	ResultPresenter.present_files	283-294	G39	primary	P283	E.calls.log、calls.cards.is_primary	primary	1	数据、说明、图	数据	0 次	0 批	0
+E07	E	只把数据放在最前	E.single	数据	核对浏览器替身记录的请求	预览请求 0 次	数据只打印就绪。	ResultPresenter._open_file	344-349	G29	preview	P336	E.preview、calls.log	preview	2	数据、说明、图	数据	0 次	0 批	0
+E08	E	只把数据放在最前	E.single	已有 0 次请求	只看后续卡片中的 HTML	打印网页可预览	第二张卡的网页不触发新请求。	ResultPresenter.present_files	296-299	G44	secondary	P296	E.calls.log、preview	secondary	2	数据、说明、图	数据	0 次	0 批	0
+E09	E	只把数据放在最前	E.single	新对象起初无历史	每次非空交付各记一条历史	1 条历史，3 项	存时间、各项路径、名称、类别、说明和数量。没有预览结果。	ResultPresenter.present_files	301-308	G49	history	P301	E.hist	history	3	数据、说明、图	数据	0 次	1 批	0
+E10	E	只把数据放在最前	E.single	读取本批和累计计数	对照函数的实际返回	presented，3 项	计数来自输入项数，不能证明文件可用。	ResultPresenter.present_files	310-318	G22	receipt	P310	E.calls.answer、total	receipt	3	数据、说明、图	数据	0 次	1 批3项	0
+E11	E	只把数据放在最前	E.single	核对当前对象及另一个新对象	先读本次历史，再查新对象	本次 1 批，新对象 0 批	记录格保留本次数据。新对象没有继承历史，即使文件还在。	ResultPresenter.show_history	351-362	G57	session	P351	E.history、new	session	3	数据、说明、图	数据	0 次	1 批3项	0
+F01	F	只将第一项换成本地网址	F.single	四季度数量为 12、18、24、16	读取传入的清单、说明和工作目录	网址、图、数据	用短说明交代第三季度 24 张，第四季度 16 张。	DeliveryAgent.handle_tool_call	439-442	G57	queue	P439	F.calls.queue	queue	0	网址、图、数据	未建卡	0 次	0 批	0
+F02	F	只将第一项换成本地网址	F.single	网址、图、数据	网址和绝对路径保留，其他相对 .deliverables 解析	网址不变，其余解析完成	路径解析没有检查文件是否存在。	DeliveryAgent.handle_tool_call	444-454	G22	resolve	P439	F.calls.queue、calls.cards.path	resolve	0	网址、图、数据	未建卡	0 次	0 批	0
+F03	F	只将第一项换成本地网址	F.single	对象累计为 0	先判空，再累计传入的项数	累计 3	还没有检查文件。	ResultPresenter.present_files	257-260	G22	count	P248	F.calls.answer、total	count	0	网址、图、数据	未建卡	0 次	0 批	0
+F04	F	只将第一项换成本地网址	F.single	按清单位置建卡	把每批第 0 项标成主项	3 张卡，1 张带星	网址直接标记存在，没有探测服务。	ResultPresenter.present_files	270-274	G39	card	P270	F.calls.cards	card	1	网址、图、数据	本地网址	0 次	0 批	0
+F05	F	只将第一项换成本地网址	F.single	准备显示	按顺序打印每张卡	首行为网址提示	主项也会打印卡片。	ResultPresenter.present_files	276-281	G29	display	P270	F.calls.log	display	1	网址、图、数据	本地网址	0 次	0 批	0
+F06	F	只将第一项换成本地网址	F.single	主项为本地网址	只检查每批第一项	进入网址处理	这里选定处理方法，不能据此判断用户看到了文件。	ResultPresenter.present_files	283-294	G39	primary	P283	F.calls.log、calls.cards.is_primary	primary	1	网址、图、数据	本地网址	0 次	0 批	0
+F07	F	只将第一项换成本地网址	F.single	本地网址	核对浏览器替身记录的请求	预览请求 1 次	只提交 localhost 地址，不启动服务。	ResultPresenter._open_url	320-326	G29	preview	P320	F.preview、calls.log	preview	2	网址、图、数据	本地网址	1 次	0 批	0
+F08	F	只将第一项换成本地网址	F.single	已有 1 次请求	只看后续卡片中的 HTML	没有补充网页提示	没有第二次打开操作。	ResultPresenter.present_files	296-299	G44	secondary	P296	F.calls.log、preview	secondary	2	网址、图、数据	本地网址	1 次	0 批	0
+F09	F	只将第一项换成本地网址	F.single	新对象起初无历史	每次非空交付各记一条历史	1 条历史，3 项	存时间、各项路径、名称、类别、说明和数量。没有预览结果。	ResultPresenter.present_files	301-308	G49	history	P301	F.hist	history	3	网址、图、数据	本地网址	1 次	1 批	0
+F10	F	只将第一项换成本地网址	F.single	读取本批和累计计数	对照函数的实际返回	presented，3 项	计数来自输入项数，不能证明文件可用。	ResultPresenter.present_files	310-318	G22	receipt	P310	F.calls.answer、total	receipt	3	网址、图、数据	本地网址	1 次	1 批3项	0
+F11	F	只将第一项换成本地网址	F.single	核对当前对象及另一个新对象	先读本次历史，再查新对象	本次 1 批，新对象 0 批	记录格保留本次数据。新对象没有继承历史，即使文件还在。	ResultPresenter.show_history	351-362	G57	session	P351	F.history、new	session	3	网址、图、数据	本地网址	1 次	1 批3项	0
+G01	G	只让预览接口抛出异常	G.single	四季度数量为 12、18、24、16	读取传入的清单、说明和工作目录	说明、图、数据	用短说明交代第三季度 24 张，第四季度 16 张。	DeliveryAgent.handle_tool_call	439-442	G57	queue	P439	G.calls.queue	queue	0	说明、图、数据	未建卡	0 次	0 批	0
+G02	G	只让预览接口抛出异常	G.single	说明、图、数据	网址和绝对路径保留，其他相对 .deliverables 解析	得到三条本地路径	路径解析没有检查文件是否存在。	DeliveryAgent.handle_tool_call	444-454	G22	resolve	P439	G.calls.queue、calls.cards.path	resolve	0	说明、图、数据	未建卡	0 次	0 批	0
+G03	G	只让预览接口抛出异常	G.single	对象累计为 0	先判空，再累计传入的项数	累计 3	还没有检查文件。	ResultPresenter.present_files	257-260	G22	count	P248	G.calls.answer、total	count	0	说明、图、数据	未建卡	0 次	0 批	0
+G04	G	只让预览接口抛出异常	G.single	按清单位置建卡	把每批第 0 项标成主项	3 张卡，1 张带星	按当前顺序处理。	ResultPresenter.present_files	270-274	G39	card	P270	G.calls.cards	card	1	说明、图、数据	说明	0 次	0 批	0
+G05	G	只让预览接口抛出异常	G.single	准备显示	按顺序打印每张卡	终端有三张卡	主项也会打印卡片。	ResultPresenter.present_files	276-281	G29	display	P270	G.calls.log	display	1	说明、图、数据	说明	0 次	0 批	0
+G06	G	只让预览接口抛出异常	G.single	主项为说明	只检查每批第一项	进入 HTML 处理	这里选定处理方法，不能据此判断用户看到了文件。	ResultPresenter.present_files	283-294	G39	primary	P283	G.calls.log、calls.cards.is_primary	primary	1	说明、图、数据	说明	0 次	0 批	0
+G07	G	只让预览接口抛出异常	G.single	说明	核对浏览器替身记录的请求	预览请求 1 次	预览替身抛出异常，捕获后仍继续。	ResultPresenter._open_html_preview	328-334	G29	preview	P328	G.preview、calls.log	preview	2	说明、图、数据	说明	1 次异常	0 批	1
+G08	G	只让预览接口抛出异常	G.single	已有 1 次请求	只看后续卡片中的 HTML	没有补充网页提示	没有第二次打开操作。	ResultPresenter.present_files	296-299	G44	secondary	P296	G.calls.log、preview	secondary	2	说明、图、数据	说明	1 次异常	0 批	0
+G09	G	只让预览接口抛出异常	G.single	新对象起初无历史	每次非空交付各记一条历史	1 条历史，3 项	存时间、各项路径、名称、类别、说明和数量。没有预览结果。	ResultPresenter.present_files	301-308	G49	history	P301	G.hist	history	3	说明、图、数据	说明	1 次异常	1 批	0
+G10	G	只让预览接口抛出异常	G.single	读取本批和累计计数	对照函数的实际返回	presented，3 项	计数来自输入项数，不能证明文件可用。	ResultPresenter.present_files	310-318	G22	receipt	P310	G.calls.answer、total	receipt	3	说明、图、数据	说明	1 次异常	1 批3项	0
+G11	G	只让预览接口抛出异常	G.single	核对当前对象及另一个新对象	先读本次历史，再查新对象	本次 1 批，新对象 0 批	记录格保留本次数据。新对象没有继承历史，即使文件还在。	ResultPresenter.show_history	351-362	G57	session	P351	G.history、new	session	3	说明、图、数据	说明	1 次异常	1 批3项	0
+H01	H	只把同一清单拆成三批	H.serial	四季度数量为 12、18、24、16	读取传入的清单、说明和工作目录	依次单交三件	每批完成再发下一批。推演把三批的同一步放在一起比较。	DeliveryAgent.handle_tool_call	439-442	G65	queue	P439	H.calls.queue	queue	0	依次单交三件	未建卡	0 次	0 批	0
+H02	H	只把同一清单拆成三批	H.serial	依次单交三件	网址和绝对路径保留，其他相对 .deliverables 解析	得到三条本地路径	路径解析没有检查文件是否存在。	DeliveryAgent.handle_tool_call	444-454	G22	resolve	P439	H.calls.queue、calls.cards.path	resolve	0	依次单交三件	未建卡	0 次	0 批	0
+H03	H	只把同一清单拆成三批	H.serial	对象累计为 0	先判空，再累计传入的项数	累计 1、2、3	每次按本批长度加一。	ResultPresenter.present_files	257-260	G22	count	P248	H.calls.answer、total	count	0	依次单交三件	未建卡	0 次	0 批	0
+H04	H	只把同一清单拆成三批	H.serial	按清单位置建卡	把每批第 0 项标成主项	3 张卡，3 张带星	不同批次分别编号。	ResultPresenter.present_files	270-274	G39	card	P270	H.calls.cards	card	1	依次单交三件	说明→图→数据	0 次	0 批	0
+H05	H	只把同一清单拆成三批	H.serial	准备显示	按顺序打印每张卡	终端有三张卡	三批各有一个首行。	ResultPresenter.present_files	276-281	G29	display	P270	H.calls.log	display	1	依次单交三件	说明→图→数据	0 次	0 批	0
+H06	H	只把同一清单拆成三批	H.serial	主项为说明→图→数据	只检查每批第一项	依次处理网页、图、数据	这里选定处理方法，不能据此判断用户看到了文件。	ResultPresenter.present_files	283-294	G39	primary	P283	H.calls.log、calls.cards.is_primary	primary	1	依次单交三件	说明→图→数据	0 次	0 批	0
+H07	H	只把同一清单拆成三批	H.serial	说明→图→数据	核对浏览器替身记录的请求	预览请求 2 次	先网页后图片，数据只提示就绪。	ResultPresenter.present_files	287-294	G29	preview	P283	H.preview、calls.log	preview	2	依次单交三件	说明→图→数据	2 次	0 批	0
+H08	H	只把同一清单拆成三批	H.serial	已有 2 次请求	只看后续卡片中的 HTML	没有补充网页提示	每批都只有一项。	ResultPresenter.present_files	296-299	G44	secondary	P296	H.calls.log、preview	secondary	2	依次单交三件	说明→图→数据	2 次	0 批	0
+H09	H	只把同一清单拆成三批	H.serial	新对象起初无历史	每次非空交付各记一条历史	3 条历史，3 项	存时间、各项路径、名称、类别、说明和数量。没有预览结果。	ResultPresenter.present_files	301-308	G49	history	P301	H.hist	history	3	依次单交三件	说明→图→数据	2 次	3 批	0
+H10	H	只把同一清单拆成三批	H.serial	读取本批和累计计数	对照函数的实际返回	三次各 1 项，累计 1、2、3	计数来自输入项数，不能证明文件可用。	ResultPresenter.present_files	310-318	G65	receipt	P310	H.calls.answer、total	receipt	3	依次单交三件	说明→图→数据	2 次	3 批3项	0
+H11	H	只把同一清单拆成三批	H.serial	核对当前对象及另一个新对象	先读本次历史，再查新对象	本次 3 批，新对象 0 批	记录格保留本次数据。新对象没有继承历史，即使文件还在。	ResultPresenter.show_history	351-362	G65	session	P351	H.history、new	session	3	依次单交三件	说明→图→数据	2 次	3 批3项	0

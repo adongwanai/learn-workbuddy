@@ -1,0 +1,29 @@
+---
+import Frame from './Frame.astro'
+import {groups,local,studyLink,type Key} from './course'
+import {project} from './practice'
+const max=Math.max(...local.map(item=>item.facts!.loc))
+---
+<Frame title="学习路径">
+<h1>学习路径</h1>
+<p class="sub">从 s01 的一次请求走到 s24 的完整任务。想动手时，展开任一章的「自愿实践」。</p>
+<div class="legend"><span>模块图例</span>
+{groups.map(g=><a style={'--paint:'+g.color} href={'#'+g.entries[0].key}><i></i>{g.name}</a>)}</div>
+{groups.map(g=><section style={'--paint:'+g.color}>
+{g.entries.map(ch=><article class="stop" id={ch.key}>
+<b>{ch.key.slice(1)}</b>
+<div class="box">
+<small><em>{ch.key}</em>{ch.subject}</small>
+<h2><a href={ch.href}>{ch.title}</a> <small>{g.name}</small></h2>
+{ch.facts&&<><small>{ch.facts.loc} 行代码　{ch.facts.tools.length} 个静态工具名</small><div class="meter"><div style={'width:'+100*ch.facts.loc/max+'%'}></div></div></>}
+<p>{ch.question}</p>
+<a href={ch.href}>{ch.facts?'了解更多':'上游阅读'} →</a>
+{ch.facts&&<details><summary>自愿实践</summary><p>可以直接从本章加入。{ch.practice}</p>
+<p><strong>动手做</strong>　{project[ch.key as Key][0]}</p>
+<p><strong>怎样核对</strong>　{project[ch.key as Key][1]}</p>
+<p>先写下预测和理由，再用本机样例验证。保留关键源码、正常结果和反例，标明发生了哪些副作用。可以随时跳过。</p>
+<a href={studyLink(ch,'explore')}>打开独立挑战 →</a></details>}
+</div>
+</article>)}
+</section>)}
+</Frame>

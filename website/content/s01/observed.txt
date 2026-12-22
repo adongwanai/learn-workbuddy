@@ -1,0 +1,30 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation
+A01	A	基线	R1	已有用户问题，可问 2 轮	把这条消息和 bash 定义一同发给模型	已问 1 轮，还能问 1 轮	user 提问，历史共 1 条	agent_loop	239-246	G28,G29,G45,G49,G53	request	Z074,Z082	observed.json cases.A.requests[0]=1
+A02	A	基线	R1	只有问题，剩 1 轮	解析一次，先存完整助手消息	助手写下「我先查一下。」并请求 A	历史共 2 条，标记 end_turn，剩 1 轮	agent_loop	247-251	G30,G57	turn	Z091,P128	observed.json cases.A.history[1]，L254 前消息数 2
+A03	A	基线	A	标记 end_turn，调用 A	先检查本轮有没有工具调用	返回 None，继续处理本轮	还没执行，剩 1 轮	stop_reason_for	224-225	G31,G36,G57	turn	Z067,T70	observed.json cases.A.before_line_messages_count L225→L265
+A04	A	基线	A	历史末条是助手消息	把 A 的 cat README.md 交给 bash 替身	暂存 A 的结果「# 星桥」	历史仍是 2 条，累计值仍为 0，剩 1 轮	execute_bash_call	204-216	G63	history	Z112,P265	observed.json cases.A.entered[0]，shell_stub[0]，history[2].content[0]，L266 前计数 0
+A05	A	基线	A	已收齐 1 个结果，历史 2 条	累计调用次数，把全部结果合成一条 user 消息	历史 3 条，结果按 A 排列	已计 1 次调用，剩 1 轮	agent_loop	265-269	G32,G67	history	Z118,P265	observed.json cases.A.history[2]，L239 前消息数 3
+A06	A	基线	R2	已写回结果，剩 1 轮	把 3 条历史和工具定义交给模型	已问 2 轮，剩 0 轮	第二次请求带有 A 的结果	agent_loop	239-246	G33,G42,G49,G53	history	Z118,T70	observed.json cases.A.requests[1]=3
+A07	A	基线	R2	共 3 条，末条是工具结果	存下第二轮助手回复	项目叫星桥。	4 条消息，本轮没有调用，剩 0 轮	agent_loop	247-251	G30,G57	history	Z091,T70	observed.json cases.A.history[3]，L254 前消息数 4
+A08	A	基线	R2	无调用，标记 end_turn	从本轮直接返回	返回 final_answer	已问 2 轮，执行 1 次，历史止于助手	agent_loop	254-262	G34,G39,G71	budget	Z068,T70	observed.json cases.A.result，L228→L256
+B01	B	相对 A 去掉调用块	R1	已有用户问题，可问 2 轮	把这条消息和 bash 定义一同发给模型	已问 1 轮，还能问 1 轮	user 提问，历史共 1 条	agent_loop	239-246	G28,G29,G45,G49,G53	request	Z074,Z082	observed.json cases.B.requests[0]=1
+B02	B	相对 A 去掉调用块	R1	只有问题，剩 1 轮	解析一次，先存完整助手消息	助手写下「我先查一下。」，没有调用	历史共 2 条，标记 end_turn，剩 1 轮	agent_loop	247-251	G30,G57	turn	Z091,P128	observed.json cases.B.history[1]，L254 前消息数 2
+B03	B	相对 A 去掉调用块	R1	无调用，标记 end_turn	检查调用列表，再读停止标记	返回 final_answer，保留「我先查一下。」	历史止于助手，0 次工具，剩 1 轮	stop_reason_for	224-228	G34,G39,G71	turn	Z068,T70	observed.json cases.B.entered=[]，result，L256
+C01	C	相对 A 上限从 2 改为 1	R1	已有用户问题，可问 1 轮	把这条消息和 bash 定义一同发给模型	已问 1 轮，还能问 0 轮	user 提问，历史共 1 条	agent_loop	239-246	G28,G29,G45,G49,G53	request	Z074,Z082	observed.json cases.C.requests[0]=1
+C02	C	相对 A 上限从 2 改为 1	R1	只有问题，剩 0 轮	解析一次，先存完整助手消息	助手写下「我先查一下。」并请求 A	历史共 2 条，标记 end_turn，剩 0 轮	agent_loop	247-251	G30,G57	turn	Z091,P128	observed.json cases.C.history[1]，L254 前消息数 2
+C03	C	相对 A 上限从 2 改为 1	A	标记 end_turn，调用 A	先检查本轮有没有工具调用	返回 None，继续处理本轮	还没执行，剩 0 轮	stop_reason_for	224-225	G31,G36,G57	turn	Z067,T70	observed.json cases.C.before_line_messages_count L225→L265
+C04	C	相对 A 上限从 2 改为 1	A	历史末条是助手消息	把 A 的 cat README.md 交给 bash 替身	暂存 A 的结果「# 星桥」	历史仍是 2 条，累计值仍为 0，剩 0 轮	execute_bash_call	204-216	G63	history	Z112,P265	observed.json cases.C.entered[0]，shell_stub[0]，history[2].content[0]，L266 前计数 0
+C05	C	相对 A 上限从 2 改为 1	A	已收齐 1 个结果，历史 2 条	累计调用次数，把全部结果合成一条 user 消息	历史 3 条，结果按 A 排列	已计 1 次调用，剩 0 轮	agent_loop	265-269	G32,G67	history	Z118,P265	observed.json cases.C.history[2]，L239 前消息数 3
+C06	C	相对 A 上限从 2 改为 1	R1	已写回 A，剩 0 轮	循环已到上限，返回上轮的文本和标记	返回 max_turns，保留「我先查一下。」	只问 1 轮，结果仍在第 3 条消息里	agent_loop	271-279	G33,G71	budget	Z070,T100	observed.json cases.C.requests=[1]，result，L239→L273
+D01	D	相对 B 仅改停止标记	R1	已有用户问题，可问 2 轮	把这条消息和 bash 定义一同发给模型	已问 1 轮，还能问 1 轮	user 提问，历史共 1 条	agent_loop	239-246	G28,G29,G45,G49,G53	request	Z074,Z082	observed.json cases.D.requests[0]=1
+D02	D	相对 B 仅改停止标记	R1	只有问题，剩 1 轮	解析一次，先存完整助手消息	助手写下「我先查一下。」，没有调用	历史共 2 条，标记 max_tokens，剩 1 轮	agent_loop	247-251	G30,G57	turn	Z091,P128	observed.json cases.D.history[1]，L254 前消息数 2
+D03	D	相对 B 仅改停止标记	R1	无调用，标记 max_tokens	检查调用列表，再读停止标记	返回 max_tokens，保留「我先查一下。」	历史止于助手，0 次工具，剩 1 轮	stop_reason_for	224-228	G34,G39,G71	budget	Z069,T89	observed.json cases.D.entered=[]，result，L256
+E01	E	相对 A 首轮多请求 B，后续回复按两份结果合成	R1	已有用户问题，可问 2 轮	把这条消息和 bash 定义一同发给模型	已问 1 轮，还能问 1 轮	user 提问，历史共 1 条	agent_loop	239-246	G28,G29,G45,G49,G53	request	Z074,Z082	observed.json cases.E.requests[0]=1
+E02	E	相对 A 首轮多请求 B，后续回复按两份结果合成	R1	只有问题，剩 1 轮	解析一次，先存完整助手消息	助手写下「我先查一下。」并请求 A、B	历史共 2 条，标记 end_turn，剩 1 轮	agent_loop	247-251	G30,G57	turn	Z091,P128	observed.json cases.E.history[1]，L254 前消息数 2
+E03	E	相对 A 首轮多请求 B，后续回复按两份结果合成	A + B	标记 end_turn，调用 A、B	先检查本轮有没有工具调用	返回 None，继续处理本轮	还没执行，剩 1 轮	stop_reason_for	224-225	G31,G36,G57	turn	Z067,T70	observed.json cases.E.before_line_messages_count L225→L265
+E04	E	相对 A 首轮多请求 B，后续回复按两份结果合成	A	历史末条是助手消息	把 A 的 cat README.md 交给 bash 替身	暂存 A 的结果「# 星桥」	历史仍是 2 条，累计值仍为 0，剩 1 轮	execute_bash_call	204-216	G63	batch	Z112,P265	observed.json cases.E.entered[0]，shell_stub[0]，history[2].content[0]，L266 前计数 0
+E05	E	相对 A 首轮多请求 B，后续回复按两份结果合成	B	已收到 A 的结果，未写回	把 B 的 cat s01_agent_loop/README.md 交给 bash 替身	暂存 B 的结果「# 第一章」	历史仍是 2 条，累计值仍为 0，剩 1 轮	execute_bash_call	204-216	G63	batch	Z112,P265	observed.json cases.E.entered[1]，shell_stub[1]，history[2].content[1]，L266 前计数 0
+E06	E	相对 A 首轮多请求 B，后续回复按两份结果合成	A + B	已收齐 2 个结果，历史 2 条	累计调用次数，把全部结果合成一条 user 消息	历史 3 条，结果按 A、B 排列	已计 2 次调用，剩 1 轮	agent_loop	265-269	G32,G67	batch	Z118,P265	observed.json cases.E.history[2]，L239 前消息数 3
+E07	E	相对 A 首轮多请求 B，后续回复按两份结果合成	R2	已写回结果，剩 1 轮	把 3 条历史和工具定义交给模型	已问 2 轮，剩 0 轮	第二次请求带有 A、B 的结果	agent_loop	239-246	G33,G42,G49,G53	history	Z118,T70	observed.json cases.E.requests[1]=3
+E08	E	相对 A 首轮多请求 B，后续回复按两份结果合成	R2	共 3 条，末条是工具结果	存下第二轮助手回复	项目叫星桥，另一份介绍第一章。	4 条消息，本轮没有调用，剩 0 轮	agent_loop	247-251	G30,G57	batch	Z091,T70	observed.json cases.E.history[3]，L254 前消息数 4
+E09	E	相对 A 首轮多请求 B，后续回复按两份结果合成	R2	无调用，标记 end_turn	从本轮直接返回	返回 final_answer	已问 2 轮，执行 2 次，历史止于助手	agent_loop	254-262	G34,G39,G71	budget	Z068,T70	observed.json cases.E.result，L228→L256

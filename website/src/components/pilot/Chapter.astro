@@ -1,0 +1,60 @@
+---
+import {createHash} from 'node:crypto'
+import Records from '../Records.astro'
+import ChapterFrame from '../ChapterFrame.astro'
+import Playground from './Playground'
+import type { Chapter } from './model'
+import '../../styles/reading.css'
+import '../../styles/dispatch.css'
+import './pilot.css'
+interface Props {integrated:boolean;compute:boolean;events:[string,string,string,string,number,number][]; data:Chapter; source:string}
+const { integrated,compute,data:d,events,source }=Astro.props
+if(compute&&!integrated)throw new Error('pilot computation requires record controls')
+const lines=source.trimEnd().split('\n')
+const excerpts:Record<number,string>={}
+for(const t of d.trials)for(const f of t.frames){
+  const line=f.refs[0][0]
+  excerpts[line]=lines[line-1].trim()
+}
+const unit=!!d.sheet||d.key==='s01'||d.key==='s03'
+const figure='/'+d.key+'/'+d.figure
+const repo='https://github.com/adongwanai/learn-workbuddy/tree/8f74e678eacc654a9beb69c224ceaa120560680b/'
+---
+<ChapterFrame title={d.key+' '+d.title} chapter={d.key}>
+  <header class="heading">
+    <div><b>{d.key}</b><h1>{d.title}</h1><span>{d.group}</span></div>
+    <p>{d.subtitle}</p>
+    <div class="facts"><code>{source.trimEnd().split('\n').length} LOC</code><span>{d.trials.length} 个案例</span><small>{d.mechanism}</small></div>
+    <blockquote>{d.question}</blockquote>
+  </header>
+  {integrated&&<p class="boundary">默认在此浏览器保存各章进度、草稿{compute?'和核对结果':'与对照位置'}。共用设备时，可在右下角关闭记录或清除本章。</p>}
+  <Playground fingerprint={createHash('sha256').update(source).digest('hex')} integrated={integrated} compute={compute} client:load events={events} data={d} total={lines.length} excerpts={excerpts}>
+    <div class="lesson" id="opening">
+      <p class="trail"><a href={repo+d.path}>原章 · 8f74e678</a>　<a href="#map">核对原图</a>　<a href={'/'+d.key+'/observed.txt'}>{unit?'查看逐步证据':'查看实验记录'}</a></p>
+      <slot />
+    </div>
+  </Playground>
+  {integrated&&<Records/>}
+  <noscript>
+    <article class="lesson">
+      <h2 id="simulate">逐步推演</h2>
+      {d.trials.map(t=><details id={unit||d.key==='s24'?'walk-'+t.id:undefined}><summary>{t.name}</summary><p>{t.input}</p>
+        <ol>{t.frames.map(f=><li><b>{f.title}</b> · {f.text}（L{f.refs[0].join('–')}）</li>)}</ol></details>)}
+      <h2 id="source">本章源码</h2>
+      <a href={repo+d.path+'/code.py'}>查看上游源码</a>
+      <a href={'/' + d.key + '/code.py'}>通读本章本地 code.py</a>
+      <h2 id="explore">独立挑战</h2><p>{d.task}</p>
+      <details><summary>核对方法</summary>{d.check}</details>
+    </article>
+  </noscript>
+  <section class="lesson" id="map">
+    <h2>对照原章架构图</h2>
+    <p>{d.key==='s24'?'全景图按职责分为六组。查看动态步骤的“细节”，可以定位到图中的对应章节。':d.boundary}</p>
+    <a href={figure+'.svg'}><img src={figure+'.svg'} alt={d.diagram+'，打开查看中文原图'} loading="lazy"/></a>
+    <p><a href={figure+'.svg'}>中文原图</a>　<a href={figure+'-en.svg'}>英文原图</a>　<a href={'/'+d.key+'/code.py'} download="code.py">下载固定版 code.py</a>　<a href="#diagram">回到推演</a></p>
+    {d.extra?.map(([stem,title])=><figure>
+      <a href={`/${d.key}/${stem}.svg`}><img src={`/${d.key}/${stem}.svg`} alt={title} loading="lazy" /></a>
+      <figcaption>{title}　<a href={`/${d.key}/${stem}.svg`}>中文原图</a>　<a href={`/${d.key}/${stem}-en.svg`}>英文原图</a></figcaption>
+    </figure>)}
+  </section>
+</ChapterFrame>

@@ -1,0 +1,408 @@
+"""Offline checks for the pinned s07 source. Run with -I -S -B in an empty environment."""
+from __future__ import annotations
+
+import ast
+import contextlib
+import csv
+import hashlib
+import base64
+import http.server
+import io
+import json
+import os
+import sys
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from types import ModuleType, SimpleNamespace
+from unittest.mock import patch
+
+HERE = Path(__file__).resolve().parent
+SOURCE = "s07_session_management/"
+VERSION = "8f74e678eacc654a9beb69c224ceaa120560680b"
+L = "tests/test_session_lifecycle.py"
+J = "tests/test_s07_agent_messages_python_repr.py"
+check = unittest.TestCase()
+
+
+def digest(data):
+    return base64.b64encode(hashlib.sha256(data).digest()).decode()
+
+
+EXPECTED = {'LICENSE': 'WAuTYHn/bGiOmwwI5I34/o1e8u/92MfRbQdkaVW9ID0=', 'NOTICE.md': '3pAIJfBYCocF6glU0ZBBlHfphmrIls7o291ZUPXIRxk=', 'README.en.md': '3xefxcwj2jMZBD7lD/DIPZinVIwPz01FO2BS0uecLqQ=', 'THIRD_PARTY_NOTICES.md': 'SEC+iUt+7thrDz3aMmVHiQ6xqAic+bhKVqJ94PSxR2U=', 'pyproject.toml': 'YKx/YIpMl0mEyvy6GV/nHoMGHAmwsb+V6eD2E/003/w=', 'requirements.txt': 'j3WQ3SCSihFpffaYyK4/wFhQTJz+uU0/BHjIoWlFs2k=', 's07_session_management/README.en.md': '/ed8xHhA65oj5fwcuGCTKM1xWpSYjFzqLPuaw9yBIvE=', 's07_session_management/README.md': 'BJKRV6/625QoeP2vRb5sxpc8bPwEsJAHkOmLy7GxVIs=', 's07_session_management/code.py': 'mm4DkdhUW0cA7yiUkN0n5LvUGpVSxbLlpMFbX0b9PjA=', 's07_session_management/images/session-lifecycle-en.svg': '+BZdhdB0+dIipUowgcYpeCz+PCmY/v2DE5RArK4JVlo=', 's07_session_management/images/session-lifecycle.svg': '1yDvEwgyCE7pni5Vctu1S9cuw53gzJdBvKVks0khFac=', 'tests/test_s07_agent_messages_python_repr.py': 'ybr27+sL6UFeuGK2jD1Haa3t7VgLla+kBUqWLju4KcM=', 'tests/test_session_lifecycle.py': '5veTBtehO9KVWU/ncwsAUWbY2tfTYas5Kh2lhhLXKwM=', 'docs/progression-contract.md': 'wGHGVDXWmhc7zV+YSoo468Zzd/fT7OlfDhuB3L0qXkw=', 'mini_workbuddy/chapter_demo.py': 'qGvZVwDR8RbfnCf/d4o7T1Bhs6v4r36Ohf0FlHUAv0c=', 'tests/conftest.py': 'B7msosI2PugtPu+EvIZVmBMLgdzajw4IGMfHaHf+UUU=', 'tests/stubs/anthropic.py': '6qhNYQgtklHssh9cO0310O3uMBjZG6JBo/9REyNgWr4='}
+
+def originals(folder):
+    files = {}
+    for name, sha in EXPECTED.items():
+        data = (folder / name).read_bytes()
+        # Accept the pinned textbook or the exact edition with the website link.
+        if name == 'README.en.md' and base64.b64encode(hashlib.sha256(data).digest()).decode() == 'CmXlFvTTAEzz03oeOMKruuRCg57DOJz5iYX6GnUMkXw=':
+            sha = 'CmXlFvTTAEzz03oeOMKruuRCg57DOJz5iYX6GnUMkXw='
+        check.assertEqual(digest(data), sha, name)
+        files[name] = data.decode()
+    return files
+
+
+def chapter(src):
+    # Keep original line positions and delayed annotations. No top-level providers, dotenv or CLI.
+    module = ModuleType("s07_original")
+    sys.modules[module.__name__] = module
+    tree = ast.parse(src)
+    tree.body = [n for n in tree.body if n.lineno < 48 or 90 <= n.lineno <= 928]
+    exec(compile(tree, SOURCE + "code.py", "exec", dont_inherit=True), vars(module))
+    return module
+
+
+def tests(w, files, folder):
+    """Use the original test bodies, without pytest collection or filesystem-based import."""
+    results = []
+    for name in (L, J):
+        tree = ast.parse(files[name])
+        nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef)
+                 and (n.name == "fake_transport" or n.name.startswith("test_"))]
+        for n in nodes:
+            n.decorator_list = []
+        fixtures = SimpleNamespace(setattr=setattr)
+        scope = dict(threading=threading, SimpleNamespace=SimpleNamespace, Path=Path, json=json,
+                     pytest=SimpleNamespace(raises=check.assertRaisesRegex),
+                     load_s07=lambda _: w)
+        scope["pytest"].raises = lambda exc, match="": check.assertRaisesRegex(exc, match)
+        exec(compile(ast.Module(body=nodes, type_ignores=[]), name, "exec"), scope)
+        for n in nodes:
+            if not n.name.startswith("test_"):
+                continue
+            pairs = [("invalid", "pipe"), ("craft", "socket")] if n.lineno == 202 and name == L else [(None, None)]
+            for mode, backend in pairs:
+                with patch.object(w, "Anthropic", None, create=True), patch.object(w, "SessionHTTPServer"):
+                    if name == L:
+                        fake = scope["fake_transport"](fixtures, w)
+                    else:
+                        # Reuse only the original J FakeHTTP class, not its dynamic import.
+                        fake = next(x for x in ast.walk(tree) if isinstance(x, ast.ClassDef) and x.name == "FakeHTTP")
+                        exec(compile(ast.Module(body=[fake], type_ignores=[]), name, "exec"), scope)
+                        w.SessionHTTPServer = scope["FakeHTTP"]
+                    args = dict(s07=w, fake_transport=fake, monkeypatch=fixtures,
+                                tmp_path=folder, mode=mode, backend=backend)
+                    scope[n.name](**{a.arg: args[a.arg] for a in n.args.args})
+                    results.append(n.name.removeprefix("test_") + ("/" + mode if mode else ""))
+    assert len(results) == 12
+    return results
+
+
+class Listener:
+    instances = []
+    error = None
+
+    def __init__(self, address, session):
+        assert address == ("127.0.0.1", 0)
+        type(self).instances.append(self)
+        if self.error:
+            raise self.error
+        self.server_address = ("127.0.0.1", 31001)
+        self.session = session
+        self.ended = threading.Event()
+        self.calls = []
+
+    def serve_forever(self):
+        self.ended.wait(timeout=5)
+
+    def shutdown(self):
+        self.calls.append("shutdown")
+        self.ended.set()
+
+    def server_close(self):
+        self.calls.append("server_close")
+        self.ended.set()
+
+
+class Client:
+    made = 0
+    called = 0
+
+    def __init__(self, **kwargs):
+        type(self).made += 1
+        self.messages = self
+
+    def create(self, **kwargs):
+        type(self).called += 1
+        return SimpleNamespace(stop_reason="end_turn",
+                               content=[SimpleNamespace(type="text", text="offline answer")])
+
+
+def run(w, cwd):
+    w.SessionHTTPServer, w.Anthropic, w.WORKDIR = Listener, Client, cwd
+    managers = []
+    out = {}
+
+    class Store(w.InMemorySessionStore):
+        def __init__(self):
+            super().__init__()
+            self.loads = 0
+            self.states = []
+
+        def save(self, rec):
+            self.states.append((rec.status, rec.runtime_generation, len(rec.messages)))
+            super().save(rec)
+
+        def create(self, rec):
+            self.states.append((rec.status, rec.runtime_generation, len(rec.messages)))
+            super().create(rec)
+
+        def load(self, sid):
+            self.loads += 1
+            return super().load(sid)
+
+        def counts(self):
+            return self.loads, len(self.states), len(Listener.instances), Client.made
+
+    def manager(store=None):
+        m = w.SessionManager(store)
+        managers.append(m)
+        return m
+
+    def attempt(m, sid, error=None):
+        before = m.store.counts()
+        if error:
+            with check.assertRaises(error):
+                m.resume_session(sid)
+        else:
+            assert m.resume_session(sid) == sid
+        return [a-b for a, b in zip(m.store.counts(), before)]
+
+    try:
+        db = Store()
+        m = manager(db)
+        sid = m.create_session(str(cwd), mode="plan", backend="pty", title="Lifecycle")
+        first = m.get_session(sid)
+        listener, thread = first._http_server, first._http_thread
+        assert thread.is_alive() and first.port == 31001 and Client.made == 0
+        assert first.run_agent_loop("hello") == "offline answer"
+        assert Client.made == Client.called == 1
+        messages = first.transport_messages()
+        assert messages[0]["content"] == "hello" and json.loads(messages[1]["content"])[0]["text"] == "offline answer"
+        m.shutdown_all()
+        old = m.load_record(sid)
+        assert not thread.is_alive() and listener.calls == ["shutdown", "server_close"]
+        assert first._http_thread is first._http_server is first.port is m.get_session(sid) is None
+        assert old.status == "closed" and old.runtime_generation == 1 and old.messages == first.messages
+        other = Store()
+        assert attempt(manager(other), sid, w.SessionNotFoundError) == [1, 0, 0, 0]
+        assert db.load(sid) == old and not other.list()
+        out["C"] = "SessionNotFoundError [1,0,0,0]"
+        m2 = manager(db)
+        delta = attempt(m2, sid)
+        assert delta == [1, 2, 1, 0]
+        second = m2.get_session(sid)
+        assert second.id == sid == "sess_0001" and second.port == 31001
+        assert second is not first and second._http_thread is not thread and second._http_thread.is_alive()
+        assert second._http_server is not listener and second._http_server.session is second
+        for key in ("_turn_lock", "_state_lock", "_abort_requested"):
+            assert getattr(second, key) is not getattr(first, key)
+        for key in ("id", "messages", "title", "model", "mode", "backend", "cwd", "created_at"):
+            assert getattr(old, key) == getattr(second.record, key)
+        check.assertEqual(db.states, [
+            ("creating", 1, 0), ("idle", 1, 0), ("running", 1, 0), ("running", 1, 2),
+            ("idle", 1, 2), ("closing", 1, 2), ("closed", 1, 2), ("creating", 2, 2), ("idle", 2, 2)])
+        out["A"] = dict(publications=db.states.copy(), delta=delta, messages=messages,
+                        ports=[31001, second.port], new_objects=True, old_listener=listener.calls)
+        dup = attempt(m2, sid, w.SessionAlreadyRunningError)
+        check.assertEqual(dup, [0, 0, 0, 0])
+        with check.assertRaises(AssertionError):
+            check.assertEqual(dup, [1, 0, 0, 0])
+        assert second.messages == old.messages and second.record.runtime_generation == 2
+        out["B"] = "SessionAlreadyRunningError [0,0,0,0], wrong load count detected"
+        assert second.run_agent_loop("next") == "offline answer" and Client.made == Client.called == 2
+        out["A"]["clients_after_next_turn"] = Client.made
+        m2.shutdown_all()
+        for error in [PermissionError("denied"), OSError("unavailable")]:
+            copy = Store()
+            copy.create(old)
+            m3 = manager(copy)
+            with patch.object(Listener, "error", error):
+                denied = isinstance(error, PermissionError)
+                assert attempt(m3, sid, None if denied else OSError) == [1, 2, 1, 0]
+                rt, rec = m3.get_session(sid), copy.load(sid)
+                assert rec.runtime_generation == 2
+                if denied:
+                    assert rec.status == "idle" and rt.port is rt._http_thread is rt._http_server is None
+                else:
+                    assert rec.status == "error" and rec.last_error == "unavailable" and rt is None
+                out["D_" + type(error).__name__] = copy.states.copy()
+            m3.shutdown_all()
+        store = Store()
+        one = manager(store)
+        one.create_session(str(cwd))
+        assert attempt(one, sid, w.SessionAlreadyRunningError) == [0, 0, 0, 0]
+        two = manager(store)
+        assert attempt(two, sid) == [1, 2, 1, 0]
+        out["E"] = [x.get_session(sid).record.runtime_generation for x in (one, two)]
+        assert out["E"] == [1, 2]
+        one.shutdown_all()
+        two.shutdown_all()
+        for action in ["close", "abort"]:
+            turn_case(w, manager(), sid, cwd, action, out)
+        fdb = Store()
+        mf = manager(fdb)
+        rt = mf.get_session(mf.create_session(str(cwd)))
+        with patch.object(rt, "_call_provider", side_effect=RuntimeError("provider unavailable")):
+            with check.assertRaises(RuntimeError):
+                rt.run_agent_loop("hello")
+        assert mf.close_session(sid) and not mf.close_session(sid)
+        assert fdb.load(sid).last_error == "provider unavailable"
+        mf.resume_session(sid)
+        assert fdb.load(sid).last_error is None
+        assert [x[0] for x in fdb.states] == ["creating", "idle", "running", "error", "closed", "creating", "idle"]
+        out["G"] = fdb.states.copy()
+        mf.close_session(sid)
+        assert mf.forget_session(sid) and not mf.forget_session(sid)
+        cli = ["/sessions", "/close sess_0001", "/sessions", "/resume sess_0001",
+               "/sessions", "/forget sess_0001", "hello", "q"]
+        output = io.StringIO()
+        with patch.object(Listener, "error", PermissionError()), patch("builtins.input", side_effect=cli):
+            with contextlib.redirect_stdout(output):
+                w.main()
+        log = output.getvalue()
+        for word in ["close session sess_0001 before forgetting", "localhost:None", "offline answer",
+                     "socket binding unavailable", "All runtimes closed"]:
+            assert word in log
+        rows = [line.strip(" ►").split()[1:3] for line in log.splitlines() if line.strip(" ►").startswith(sid)]
+        assert rows == [["idle", "1"], ["closed", "1"], ["idle", "2"]]
+        out["H"] = rows
+        out["I"] = http_case(w, manager(), cwd)
+        stale = Store()
+        stale.create(old)
+        val = stale.load(sid)
+        val.status = "running"
+        val.cwd = str(cwd / "gone")
+        assert stale.load(sid) == old
+        stale.save(val)
+        mk = manager(stale)
+        assert attempt(mk, sid, FileNotFoundError) == [1, 0, 0, 0]
+        assert stale.load(sid).runtime_generation == 1
+        val.cwd = str(cwd)
+        stale.save(val)
+        assert attempt(mk, sid) == [1, 2, 1, 0]
+        assert stale.load(sid).runtime_generation == 2
+        out["K"] = "copy isolated, missing cwd blocked at generation 1, synthetic running resumed as 2"
+    finally:
+        for m in managers:
+            m.shutdown_all()
+    return out
+
+
+def turn_case(w, manager, sid, cwd, action, out):
+    rt = manager.get_session(manager.create_session(str(cwd)))
+    entered = threading.Event()
+    release = threading.Event()
+    result = []
+
+    def block(**kwargs):
+        entered.set()
+        assert release.wait(3)
+        return SimpleNamespace(content=[SimpleNamespace(type="text", text="late answer")], stop_reason="end_turn")
+
+    with patch.object(Client, "create", side_effect=block) as mock:
+        t = threading.Thread(target=lambda: result.append(rt.run_agent_loop("hello")))
+        t.start()
+        try:
+            assert entered.wait(3)
+            with check.assertRaisesRegex(w.SessionLifecycleError, "running turn"):
+                rt.run_agent_loop("second")
+            assert mock.call_count == 1
+            if action == "close":
+                manager.close_session(sid)
+            else:
+                rt.abort()
+            assert t.is_alive()
+        finally:
+            release.set()
+            t.join(timeout=3)
+        assert not t.is_alive()
+    rec = manager.load_record(sid)
+    if action == "close":
+        assert result == ["(turn discarded because the session runtime closed)"] and not rec.messages
+        assert rec.status == "closed"
+    else:
+        assert result == ["late answer"] and len(rec.messages) == 2 and rec.status == "idle"
+    out["F_" + action] = [result[0], rec.status, len(rec.messages)]
+    manager.shutdown_all()
+
+
+def http_case(w, manager, cwd):
+    rt = manager.get_session(manager.create_session(str(cwd)))
+    handler = object.__new__(w.ACPRequestHandler)
+    handler.server = rt._http_server
+    answer = []
+    handler._json = lambda status, body: answer.append((status, body))
+
+    def request(path, code, method="POST", data=b'{"message":"hello"}'):
+        handler.path = "/agent/" + path
+        handler.headers = {"Content-Length": str(len(data))}
+        handler.rfile = io.BytesIO(data)
+        getattr(handler, "do_" + method)()
+        assert answer[-1][0] == code
+        return answer[-1][1]
+
+    request("send", 400, data=b'{"message":" "}')
+    request("unknown", 404)
+    with rt._turn_lock:
+        request("send", 409)
+    with patch.object(rt, "run_agent_loop", side_effect=RuntimeError("synthetic")):
+        request("send", 500)
+    assert request("send", 200)["response"] == "offline answer"
+    assert request("status", 200, "GET")["messages"] == 2
+    assert len(request("messages", 200, "GET")["messages"]) == 2
+    assert request("abort", 200)["status"] == "abort_requested" and rt._abort_requested.is_set()
+    rt.messages.append({"content": [SimpleNamespace(type="tool_use")]})
+    with check.assertRaises(AttributeError):
+        request("messages", 200, "GET")
+    manager.shutdown_all()
+    return [code for code, body in answer] + ["AttributeError"]
+
+
+def demo(w, files, p):
+    tree = ast.parse(files["mini_workbuddy/chapter_demo.py"])
+    tree.body = [n for n in tree.body if isinstance(n, ast.FunctionDef)
+                 and n.name in {"maybe_run_chapter_demo", "run_chapter_demo"}]
+    d = dict(sys=sys, Path=Path)
+    exec(compile(tree, "mini_workbuddy/chapter_demo.py", "exec"), d)
+    log = io.StringIO()
+    with patch.object(sys, "argv", ["code.py", "--demo"]), contextlib.redirect_stdout(log):
+        with check.assertRaises(SystemExit) as exc:
+            d["maybe_run_chapter_demo"](str(p / SOURCE / "code.py"), w.PROGRESSION)
+    assert exc.exception.code == 0
+    assert "s06_sidecar_server" in log.getvalue() and "配图: 有" in log.getvalue()
+    assert "Default session" not in log.getvalue()
+    return "structure only"
+
+
+def prohibit(event, args):
+    if event.startswith(("socket.", "subprocess.")) or event in ("os.system", "os.exec", "os.spawn"):
+        raise AssertionError("unexpected external operation")
+    if event == "open" and isinstance(args[0], (str, bytes)):
+        path = Path(os.fsdecode(args[0]))
+        if path.name.startswith(".env") or "config" in path.parts:
+            raise AssertionError("unexpected configuration access")
+
+
+if __name__ == "__main__":
+    if not (sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode and __debug__):
+        sys.exit("Use env -i /absolute/python3 -I -S -B verify.py UPSTREAM")
+    os.environ.clear()
+    sys.addaudithook(prohibit)
+    p = Path(sys.argv[1]).resolve()
+    files = originals(p)
+    w = chapter(files[SOURCE + "code.py"])
+    base = Path.cwd()
+    try:
+        with tempfile.TemporaryDirectory(dir=HERE) as folder, contextlib.redirect_stdout(io.StringIO()):
+            os.chdir(folder)
+            data = {"T_J": tests(w, files, Path(folder)), "V": demo(w, files, p)}
+            data.update(run(w, Path(folder)))
+            os.chdir(base)
+    finally:
+        os.chdir(base)
+    assert threading.enumerate() == [threading.main_thread()]
+    data["threads_left"] = 0
+    print(json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True))

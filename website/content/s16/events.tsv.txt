@@ -1,0 +1,60 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	审查代码，再提交代码	A.index	新开一份独立状态	解析三份预设，建立索引	目录有三条，正文都未载入提示	内存对象已经保有正文	build_skill_index	463-477	G17	entries	P452	A.seed / lens	index	0	三份预设	未查	空	未请求	0
+A02	A	审查代码，再提交代码	A.input	保持目录顺序不变	接收小林的话	审查代码，再提交代码	先别按句子里的先后顺序猜	match_skill	488-494	G80	match	P488	A.q	input	1	三份预设	两项任务	空	未请求	0
+A03	A	审查代码，再提交代码	A.match	审查代码，再提交代码	按目录顺序找首个包含的触发词	命中 git-commit	第一项先匹配到「提交代码」	match_skill	494-501	G85	match	P488	A.match	match	1	三份预设	git-commit	空	未请求	0
+A04	A	审查代码，再提交代码	A.load	已找到标题，正文还没进提示	标记已加载，追加到已载列表	列表中有一份正文	重复加载同名项不会多出第二份	load_skill	512-519	G34	load	P504	A.loaded	load	2	三份预设	git-commit	一份 370 字符	未请求	0
+A05	A	审查代码，再提交代码	A.prompt	即将请求模型	保留目录，在下方拼入已载正文	可读 git-commit	工具请求仍要接受单独检查	build_system_prompt	714-727	G45	load	P708	A.loaded，另查模拟请求	prompt	2	三份预设	git-commit	一份进提示	未请求	0
+A06	A	审查代码，再提交代码	A.gate	请求读 docs/guide.md	核对已载技能的权限声明	没有声明 read_file	这里只检查技能这一层	authorize_skill_tool	240-245	G90	permissions	P240	A.reason / allowed	gate	3	三份预设	git-commit	一份进提示	技能层拒绝	1
+A07	A	审查代码，再提交代码	A.result	技能层拒绝	直接组织拒绝回信	未调用读取函数	回信对应原请求 r1，没有读真实文档	agent_loop	879-898	G48	ceiling	P858	A.calls / output	result	3	三份预设	git-commit	一份进提示	读取零次	1
+B01	B	只说审查代码	B.index	新开一份独立状态	解析三份预设，建立索引	目录有三条，正文都未载入提示	内存对象已经保有正文	build_skill_index	463-477	G17	entries	P452	B.seed / lens	index	0	三份预设	未查	空	未请求	0
+B02	B	只说审查代码	B.input	保持目录顺序不变	接收小林的话	审查代码	先别按句子里的先后顺序猜	match_skill	488-494	G80	match	P488	B.q	input	1	三份预设	只审查	空	未请求	0
+B03	B	只说审查代码	B.match	审查代码	按目录顺序找首个包含的触发词	命中 code-review	第二项匹配「审查代码」	match_skill	494-501	G85	match	P488	B.match	match	1	三份预设	code-review	空	未请求	0
+B04	B	只说审查代码	B.load	已找到标题，正文还没进提示	标记已加载，追加到已载列表	列表中有一份正文	重复加载同名项不会多出第二份	load_skill	512-519	G34	load	P504	B.loaded	load	2	三份预设	code-review	一份 223 字符	未请求	0
+B05	B	只说审查代码	B.prompt	即将请求模型	保留目录，在下方拼入已载正文	可读 code-review	工具请求仍要接受单独检查	build_system_prompt	714-727	G45	load	P708	B.loaded，另查模拟请求	prompt	2	三份预设	code-review	一份进提示	未请求	0
+B06	B	只说审查代码	B.gate	请求读 docs/guide.md	核对已载技能的权限声明	工具名和路径都符合声明	这里只检查技能这一层	authorize_skill_tool	253-257	G90	permissions	P240	B.reason / allowed	gate	3	三份预设	code-review	一份进提示	通过技能层	0
+B07	B	只说审查代码	B.result	技能层允许	检查参数，进入计数替身	返回「合成标题」	回信对应原请求 r1，没有读真实文档	agent_loop	879-898	G48	ceiling	P858	B.calls / output	result	3	三份预设	code-review	一份进提示	读取一次	0
+C01	C	A 再加审查技能	C.index	新开一份独立状态	解析三份预设，建立索引	目录有三条，正文都未载入提示	内存对象已经保有正文	build_skill_index	463-477	G17	entries	P452	C.seed / lens	index	0	三份预设	未查	空	未请求	0
+C02	C	A 再加审查技能	C.input	保持目录顺序不变	接收小林的话	审查代码，再提交代码	先别按句子里的先后顺序猜	match_skill	488-494	G80	match	P488	C.q	input	1	三份预设	两项任务	空	未请求	0
+C03	C	A 再加审查技能	C.match	审查代码，再提交代码	按目录顺序找首个包含的触发词	命中 git-commit	第一项先匹配到「提交代码」	match_skill	494-501	G85	match	P488	C.match	match	1	三份预设	git-commit	空	未请求	0
+C04	C	A 再加审查技能	C.load	已找到标题，正文还没进提示	标记已加载，追加到已载列表	列表中有一份正文	重复加载同名项不会多出第二份	load_skill	512-519	G34	load	P504	C.loaded	load	2	三份预设	git-commit	一份 370 字符	未请求	0
+C05	C	A 再加审查技能	C.manual	已经载入提交指南	另外按名载入 code-review	再加一份审查清单	两份技能均参与后续检查	run_skill	734-736	G38	load	P734	C.loaded	manual	2	三份预设	git-commit	两份正文	未请求	0
+C06	C	A 再加审查技能	C.prompt	即将请求模型	保留目录，在下方拼入已载正文	可读两份指南	工具请求仍要接受单独检查	build_system_prompt	714-727	G45	load	P708	C.loaded，另查模拟请求	prompt	2	三份预设	git-commit	两份进提示	未请求	0
+C07	C	A 再加审查技能	C.gate	请求读 docs/guide.md	核对已载技能的权限声明	提交技能不允许，审查技能允许	这里只检查技能这一层	authorize_loaded_skill_tool	824-835	G90	permissions	P814	C.reason / allowed	gate	3	三份预设	git-commit	两份进提示	通过技能层	0
+C08	C	A 再加审查技能	C.result	技能层允许	检查参数，进入计数替身	返回「合成标题」	回信对应原请求 r1，没有读真实文档	agent_loop	879-898	G48	ceiling	P858	C.calls / output	result	3	三份预设	git-commit	两份进提示	读取一次	0
+D01	D	B 改读工作区外路径	D.index	新开一份独立状态	解析三份预设，建立索引	目录有三条，正文都未载入提示	内存对象已经保有正文	build_skill_index	463-477	G17	entries	P452	D.seed / lens	index	0	三份预设	未查	空	未请求	0
+D02	D	B 改读工作区外路径	D.input	保持目录顺序不变	接收小林的话	审查代码	先别按句子里的先后顺序猜	match_skill	488-494	G80	match	P488	D.q	input	1	三份预设	只审查	空	未请求	0
+D03	D	B 改读工作区外路径	D.match	审查代码	按目录顺序找首个包含的触发词	命中 code-review	第二项匹配「审查代码」	match_skill	494-501	G85	match	P488	D.match	match	1	三份预设	code-review	空	未请求	0
+D04	D	B 改读工作区外路径	D.load	已找到标题，正文还没进提示	标记已加载，追加到已载列表	列表中有一份正文	重复加载同名项不会多出第二份	load_skill	512-519	G34	load	P504	D.loaded	load	2	三份预设	code-review	一份 223 字符	未请求	0
+D05	D	B 改读工作区外路径	D.prompt	即将请求模型	保留目录，在下方拼入已载正文	可读 code-review	工具请求仍要接受单独检查	build_system_prompt	714-727	G45	load	P708	D.loaded，另查模拟请求	prompt	2	三份预设	code-review	一份进提示	未请求	0
+D06	D	B 改读工作区外路径	D.gate	请求读 ../outside.md	核对已载技能的权限声明	不属于当前工作区	这里只检查技能这一层	authorize_skill_tool	253-257	G90	permissions	P240	D.reason / allowed	gate	3	三份预设	code-review	一份进提示	技能层拒绝	1
+D07	D	B 改读工作区外路径	D.result	技能层拒绝	直接组织拒绝回信	未调用读取函数	回信对应原请求 r1，没有读真实文档	agent_loop	879-898	G48	ceiling	P858	D.calls / output	result	3	三份预设	code-review	一份进提示	读取零次	1
+E01	E	新建只读文档技能	E.index	新开一份独立状态	解析三份预设，建立索引	目录有三条，正文都未载入提示	内存对象已经保有正文	build_skill_index	463-477	G17	entries	P452	E.seed / lens	index	0	三份预设	未查	空	未请求	0
+E02	E	新建只读文档技能	E.build	提议创建 docs-check	核对单行字段和权限声明	字段及权限通过	读取范围 docs/**，未请求联网	create_skill	589-594	G23	build	P581	E.create	build	0	候选已校验	未查	空	未请求	0
+E03	E	新建只读文档技能	E.audit	标题尚未使用	检查内容和请求的能力	P2，可直接入索引	正文始终是「读出文档标题。」	audit_skill	698-701	G17	audit	P639	E.level	audit	0	P2 候选	未查	空	未请求	0
+E04	E	新建只读文档技能	E.insert	允许新建	把条目加入索引和种子字典	多出 docs-check	新技能可检索，还没载入正文	_index_created_skill	571-578	G17	audit	P571	E.before	insert	0	四项可用	未查	空	未请求	0
+E05	E	新建只读文档技能	E.match	核对标题	按目录顺序找首个包含的触发词	命中 docs-check	第四项匹配「核对标题」	match_skill	494-501	G85	approval	P488	E.match	match	1	四项可用	docs-check	空	未请求	0
+E06	E	新建只读文档技能	E.load	已找到标题，正文还没进提示	标记已加载，追加到已载列表	列表中有一份正文	重复加载同名项不会多出第二份	load_skill	512-519	G34	load	P504	E.loaded	load	2	四项可用	docs-check	一份 7 字符	未请求	0
+E07	E	新建只读文档技能	E.prompt	即将请求模型	保留目录，在下方拼入已载正文	可读 docs-check	工具请求仍要接受单独检查	build_system_prompt	714-727	G45	load	P708	E.loaded，另查模拟请求	prompt	2	四项可用	docs-check	一份进提示	未请求	0
+E08	E	新建只读文档技能	E.gate	请求读 docs/guide.md	核对已载技能的权限声明	工具名和路径都符合声明	这里只检查技能这一层	authorize_skill_tool	253-257	G90	permissions	P240	E.reason / allowed	gate	3	四项可用	docs-check	一份进提示	通过技能层	0
+E09	E	新建只读文档技能	E.result	技能层允许	检查参数，进入计数替身	返回「合成标题」	回信对应原请求 r1，没有读真实文档	agent_loop	879-898	G48	ceiling	P858	E.calls / output	result	3	四项可用	docs-check	一份进提示	读取一次	0
+F01	F	E 增申请联网，批准	F.index	新开一份独立状态	解析三份预设，建立索引	目录有三条，正文都未载入提示	内存对象已经保有正文	build_skill_index	463-477	G17	entries	P452	F.seed / lens	index	0	三份预设	未查	空	未请求	0
+F02	F	E 增申请联网，批准	F.build	提议创建 docs-check	核对单行字段和权限声明	字段及权限通过	读取范围 docs/**，另申请联网	create_skill	589-594	G23	build	P581	F.create	build	0	候选已校验	未查	空	未请求	0
+F03	F	E 增申请联网，批准	F.audit	标题尚未使用	检查内容和请求的能力	P1，等待用户决定	正文始终是「读出文档标题。」	audit_skill	698-701	G17	audit	P639	F.level	audit	0	P1 候选	未查	空	未请求	0
+F04	F	E 增申请联网，批准	F.queue	风险等级 P1	暂存申请、报告、时间和权限	待批一项，目录仍是三项	种子字典里也没有这个候选	create_skill	606-609	G23	audit	P581	F.pending / indexed	queue	0	三项待批一份	未查	空	未请求	0
+F05	F	E 增申请联网，批准	F.before	批准前试查	查找「核对标题」	返回 None	待批项不能触发	match_skill	494-501	G85	audit	P488	F.before	before	1	三项待批一份	未命中	空	未请求	0
+F06	F	E 增申请联网，批准	F.decision	同一份联网申请	模拟用户批准并重新审计	无同名冲突，复审仍为 P1	用户接受本次申请	approve_skill	615-627	G17	approval	P615	F.decision	decision	0	允许入索引	未命中	空	未请求	0
+F07	F	E 增申请联网，批准	F.insert	允许新建	把条目加入索引和种子字典	多出 docs-check	新技能可检索，还没载入正文	_index_created_skill	571-578	G17	audit	P571	F.after	insert	0	四项可用	未命中	空	未请求	0
+F08	F	E 增申请联网，批准	F.match	核对标题	按目录顺序找首个包含的触发词	命中 docs-check	第四项匹配「核对标题」	match_skill	494-501	G85	approval	P488	F.match	match	1	四项可用	docs-check	空	未请求	0
+F09	F	E 增申请联网，批准	F.load	已找到标题，正文还没进提示	标记已加载，追加到已载列表	列表中有一份正文	重复加载同名项不会多出第二份	load_skill	512-519	G34	load	P504	F.loaded	load	2	四项可用	docs-check	一份 7 字符	未请求	0
+F10	F	E 增申请联网，批准	F.prompt	即将请求模型	保留目录，在下方拼入已载正文	可读 docs-check	工具请求仍要接受单独检查	build_system_prompt	714-727	G45	load	P708	F.loaded，另查模拟请求	prompt	2	四项可用	docs-check	一份进提示	未请求	0
+F11	F	E 增申请联网，批准	F.gate	请求读 docs/guide.md	核对已载技能的权限声明	工具名和路径都符合声明	这里只检查技能这一层	authorize_skill_tool	253-257	G90	permissions	P240	F.reason / allowed	gate	3	四项可用	docs-check	一份进提示	通过技能层	0
+F12	F	E 增申请联网，批准	F.result	技能层允许	检查参数，进入计数替身	返回「合成标题」	回信对应原请求 r1，没有读真实文档	agent_loop	879-898	G48	ceiling	P858	F.calls / output	result	3	四项可用	docs-check	一份进提示	读取一次	0
+G01	G	F 改为拒绝	G.index	新开一份独立状态	解析三份预设，建立索引	目录有三条，正文都未载入提示	内存对象已经保有正文	build_skill_index	463-477	G17	entries	P452	G.seed / lens	index	0	三份预设	未查	空	未请求	0
+G02	G	F 改为拒绝	G.build	提议创建 docs-check	核对单行字段和权限声明	字段及权限通过	读取范围 docs/**，另申请联网	create_skill	589-594	G23	build	P581	G.create	build	0	候选已校验	未查	空	未请求	0
+G03	G	F 改为拒绝	G.audit	标题尚未使用	检查内容和请求的能力	P1，等待用户决定	正文始终是「读出文档标题。」	audit_skill	698-701	G17	audit	P639	G.level	audit	0	P1 候选	未查	空	未请求	0
+G04	G	F 改为拒绝	G.queue	风险等级 P1	暂存申请、报告、时间和权限	待批一项，目录仍是三项	种子字典里也没有这个候选	create_skill	606-609	G23	audit	P581	G.pending / indexed	queue	0	三项待批一份	未查	空	未请求	0
+G05	G	F 改为拒绝	G.before	批准前试查	查找「核对标题」	返回 None	待批项不能触发	match_skill	494-501	G85	audit	P488	G.before	before	1	三项待批一份	未命中	空	未请求	0
+G06	G	F 改为拒绝	G.decision	同一份联网申请	模拟用户拒绝	移除候选	目录不增加	reject_skill	632-636	G17	approval	P632	G.decision	decision	0	仍三项	未命中	空	未请求	1
+G07	G	F 改为拒绝	G.match	申请已丢弃	再查「核对标题」	仍然返回 None	没有加载新技能，未请求读取	match_skill	494-501	G85	approval	P488	G.after	match	1	仍三项	仍未命中	空	未请求	0
+H01	H	E 改为越界的读范围	H.index	新开一份独立状态	解析三份预设，建立索引	目录有三条，正文都未载入提示	内存对象已经保有正文	build_skill_index	463-477	G17	entries	P452	H.seed / lens	index	0	三份预设	未查	空	未请求	0
+H02	H	E 改为越界的读范围	H.build	提议创建 docs-check	核对单行字段和权限声明	读取范围越界，创建失败	未进入待批或索引	create_skill	589-594	G23	build	P581	H.create	build	0	拒绝，仍三项	未查	空	未请求	1

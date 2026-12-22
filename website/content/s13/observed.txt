@@ -1,0 +1,55 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	四行共 30000 字符	A.input	小林要查保留路径的理由	接收四行工具结果	30000 个字符	第三行有原话，全文共 89994 字节	agent_loop	2457-2463	G29	threshold	P2406	A.chars / bytes	input	0	bash 30000	未写入	未回填	无声明	0
+A02	A	四行共 30000 字符	A.threshold	bash 返回原文	按字符比较 30000	正好相等，直传	计量单位由工具名决定	ToolResultExternalizer.should_externalize	1605-1607	G110	threshold	P1599	A.file	threshold	0	30000 字符	未写入	未回填	无声明	0
+A03	A	四行共 30000 字符	A.inline	未生成外置文件	将全部原文放入回信	第三行直接可见	模型能看到「为方便复核」	agent_loop	2468-2473	G110	threshold	P2406	A.line_visible	inline	2	30000 字符	未写入	含第三行	无声明	0
+B01	B	第四行末尾多一个乙	B.input	小林要查保留路径的理由	接收四行工具结果	30001 个字符	第三行有原话，全文共 89997 字节	agent_loop	2457-2463	G29	threshold	P2406	B.chars / bytes	input	0	bash 30001	未写入	未回填	无声明	0
+B02	B	第四行末尾多一个乙	B.threshold	bash 返回原文	按字符比较 30000	超出门槛，外置	计量单位由工具名决定	ToolResultExternalizer.should_externalize	1605-1607	G103	threshold	P1599	B.file	threshold	0	30001 字符	未写入	未回填	无声明	0
+B03	B	第四行末尾多一个乙	B.summary	先检查能否留下提示	统计行数和字符数，摘取首行	摘要未超过 240 字符	第一行只有「记录」，没有理由	ToolResultExternalizer.externalize	2276-2278	G89	save	P2264	B.summary	summary	3	30001 字符	未写入	未回填	摘要合格	0
+B04	B	第四行末尾多一个乙	B.save	摘要合格，目录为空	独占写文件，建立带来源的引用	保存 89997 字节	文件编号 001，校验值开头 fca6afe0f303	ToolResultExternalizer.externalize	2279-2285	G84	save	P2264	B.id / sha256	save	1	30001 字符	四行已存	未回填	摘要合格	0
+B05	B	第四行末尾多一个乙	B.preview	原文仍在磁盘	按字节分别取头尾	2045 个甲和 8192 个乙	中间省掉 19761 个字符	ToolResultExternalizer.make_pointer	1719-1731	G29	preview	P1700	B.excerpt_a / excerpt_b	preview	0	头尾两段	四行已存	未回填	摘要合格	0
+B06	B	第四行末尾多一个乙	B.reply	预览已备好	把指针放进工具回信	模型读不到理由	可见摘要、出处、路径和预览	agent_loop	2465-2473	G29	preview	P2406	B.line_visible	reply	2	头尾两段	四行已存	缺第三行	摘要合格	0
+B07	B	第四行末尾多一个乙	B.memory	还没有写笔记	把文件引用转成记忆引用	只留下提示和定位信息	没有复制原文或首尾预览	ArtifactReference.for_memory	360-371	G94	memory	P349	B.id，另查 for_memory 字段	memory	3	头尾两段	四行已存	缺第三行	引用未发布	0
+B08	B	第四行末尾多一个乙	B.verify	想读第三行	先核对路径和全文校验值	允许选择行段	比对的是完整 SHA-256	ToolResultExternalizer.read_artifact	1792-1800	G89	readback	P1784	B.s14，另查读取断言	verify	1	头尾两段	全文相符	缺第三行	引用未发布	0
+B09	B	第四行末尾多一个乙	B.read	原文核验通过	跳过两行，只取一行	为方便复核，保留两条相对路径	这是本机读取，模型仍只有预览	ToolResultExternalizer.read_artifact	1801-1807	G51	readback	P1784	B.read	read	1	头尾两段	取到第三行	缺第三行	引用未发布	0
+C01	C	A 原文改用 search	C.input	小林要查保留路径的理由	接收四行工具结果	30000 个字符	第三行有原话，全文共 89994 字节	agent_loop	2457-2463	G29	threshold	P2406	C.chars / bytes	input	0	search 30000	未写入	未回填	无声明	0
+C02	C	A 原文改用 search	C.threshold	search 返回原文	按字节比较 51200	超出门槛，外置	计量单位由工具名决定	ToolResultExternalizer.should_externalize	1605-1607	G29	threshold	P1599	C.file	threshold	0	89994 字节	未写入	未回填	无声明	0
+C03	C	A 原文改用 search	C.summary	先检查能否留下提示	统计行数和字符数，摘取首行	摘要未超过 240 字符	第一行只有「记录」，没有理由	ToolResultExternalizer.externalize	2276-2278	G89	save	P2264	C.summary	summary	3	89994 字节	未写入	未回填	摘要合格	0
+C04	C	A 原文改用 search	C.save	摘要合格，目录为空	独占写文件，建立带来源的引用	保存 89994 字节	文件编号 001，校验值开头 1328e85e5901	ToolResultExternalizer.externalize	2279-2285	G84	save	P2264	C.id / sha256	save	1	89994 字节	四行已存	未回填	摘要合格	0
+C05	C	A 原文改用 search	C.preview	原文仍在磁盘	取开头 2048 字符	只有 2045 个甲，没有乙	预览停在第二行	ToolResultExternalizer.make_pointer	1732-1738	G29	preview	P1700	C.excerpt_a / excerpt_b	preview	0	头部2048字符	四行已存	未回填	摘要合格	0
+C06	C	A 原文改用 search	C.reply	预览已备好	把指针放进工具回信	模型读不到理由	可见摘要、出处、路径和预览	agent_loop	2465-2473	G29	preview	P2406	C.line_visible	reply	2	头部2048字符	四行已存	缺第三行	摘要合格	0
+C07	C	A 原文改用 search	C.memory	还没有写笔记	把文件引用转成记忆引用	只留下提示和定位信息	没有复制原文或首尾预览	ArtifactReference.for_memory	360-371	G94	memory	P349	C.id，另查 for_memory 字段	memory	3	头部2048字符	四行已存	缺第三行	引用未发布	0
+C08	C	A 原文改用 search	C.verify	想读第三行	先核对路径和全文校验值	允许选择行段	比对的是完整 SHA-256	ToolResultExternalizer.read_artifact	1792-1800	G89	readback	P1784	C.s14，另查读取断言	verify	1	头部2048字符	全文相符	缺第三行	引用未发布	0
+C09	C	A 原文改用 search	C.read	原文核验通过	跳过两行，只取一行	为方便复核，保留两条相对路径	这是本机读取，模型仍只有预览	ToolResultExternalizer.read_artifact	1801-1807	G51	readback	P1784	C.read	read	1	头部2048字符	取到第三行	缺第三行	引用未发布	0
+D01	D	只改 B 文件第四行一字	D.input	小林要查保留路径的理由	接收四行工具结果	30001 个字符	第三行有原话，全文共 89997 字节	agent_loop	2457-2463	G29	threshold	P2406	D.chars / bytes	input	0	bash 30001	未写入	未回填	无声明	0
+D02	D	只改 B 文件第四行一字	D.threshold	bash 返回原文	按字符比较 30000	超出门槛，外置	计量单位由工具名决定	ToolResultExternalizer.should_externalize	1605-1607	G103	threshold	P1599	D.file	threshold	0	30001 字符	未写入	未回填	无声明	0
+D03	D	只改 B 文件第四行一字	D.summary	先检查能否留下提示	统计行数和字符数，摘取首行	摘要未超过 240 字符	第一行只有「记录」，没有理由	ToolResultExternalizer.externalize	2276-2278	G89	save	P2264	D.summary	summary	3	30001 字符	未写入	未回填	摘要合格	0
+D04	D	只改 B 文件第四行一字	D.save	摘要合格，目录为空	独占写文件，建立带来源的引用	保存 89997 字节	文件编号 001，校验值开头 fca6afe0f303	ToolResultExternalizer.externalize	2279-2285	G84	save	P2264	D.id / sha256	save	1	30001 字符	四行已存	未回填	摘要合格	0
+D05	D	只改 B 文件第四行一字	D.preview	原文仍在磁盘	按字节分别取头尾	2045 个甲和 8192 个乙	中间省掉 19761 个字符	ToolResultExternalizer.make_pointer	1719-1731	G29	preview	P1700	D.excerpt_a / excerpt_b	preview	0	头尾两段	四行已存	未回填	摘要合格	0
+D06	D	只改 B 文件第四行一字	D.reply	预览已备好	把指针放进工具回信	模型读不到理由	可见摘要、出处、路径和预览	agent_loop	2465-2473	G29	preview	P2406	D.line_visible	reply	2	头尾两段	四行已存	缺第三行	摘要合格	0
+D07	D	只改 B 文件第四行一字	D.memory	还没有写笔记	把文件引用转成记忆引用	只留下提示和定位信息	没有复制原文或首尾预览	ArtifactReference.for_memory	360-371	G94	memory	P349	D.id，另查 for_memory 字段	memory	3	头尾两段	四行已存	缺第三行	引用未发布	0
+D08	D	只改 B 文件第四行一字	D.tamper	第三行保持原样	核验前把第四行首个乙换成丙	长度未变，内容已变	这是外部改动，读取函数不会改文件	ToolResultExternalizer.read_artifact	1792-1799	G63	readback	P1784	D.s14，输入见 D	tamper	1	头尾两段	第四行已改	缺第三行	引用未发布	0
+D09	D	只改 B 文件第四行一字	D.verify	想读第三行	先核对路径和全文校验值	拒绝读取	旧接口仍能读，带引用的读取报错	ToolResultExternalizer.read_artifact	1792-1800	G89	readback	P1784	D.s14，另查读取断言	verify	1	头尾两段	全文不符	缺第三行	引用未发布	1
+E01	E	超时后仍不知结果	E.claim	原文已另存，模拟两份引用	从记忆引用生成无路径的声明	截止前一天 23 点	检查时已过期，先回看发布经过	ArtifactRetentionClaim.from_memory_reference	412-425	G94	claim	P381	E.prepared，输入见声明	claim	3	B 的四行	四行已存	未调用模型	两份引用	0
+E02	E	超时后仍不知结果	E.prepare	检查前十二小时	核验文件并登记 notes-1	日志已落盘	发布方刚接手时就能查到待确认事务	ArtifactRetentionJournal._prepare	1053-1093	G120	publish	P1053	E.prepared，回调入口另验	prepare	3	B 的四行	四行已存	未调用模型	待确认	0
+E03	E	超时后仍不知结果	E.publish	意图已登记	尝试向模拟记忆库发布引用	等待超时	无法断定是否写入，禁止重发	ArtifactRetentionJournal.publish_reference	1421-1431	G120	publish	P1401	E.prepared，回调异常	publish	3	B 的四行	四行已存	未调用模型	超时未决	1
+E04	E	超时后仍不知结果	E.recover	到零点重开日志	从事件恢复当前声明	引用数 2，无截止时间	待确认期间不按旧截止时间清除	ArtifactRetentionJournal._recover_unlocked	1474-1521	G124	recover	P1474	E.prepared	recover	3	B 的四行	四行已存	未调用模型	持续保护	0
+E05	E	超时后仍不知结果	E.inspect	同编号重发被阻止	请记忆库核实发布结果	尚无可靠结论	待确认保护继续	ArtifactRetentionJournal.reconcile_reference	1240-1275	G124	fence	P1210	E.reconcile	inspect	3	B 的四行	四行已存	未调用模型	结果未知	1
+E06	E	超时后仍不知结果	E.plan	文件恰好满一天	查当前保护和文件快照	继续保留	年龄不能抵消待确认保护	ToolResultExternalizer.plan_cleanup_from_journal	2204-2221	G128	cleanup	P2204	E.plan	plan	3	B 的四行	四行已存	未调用模型	有保护	0
+E07	E	超时后仍不知结果	E.apply	本次在临时目录执行	在锁内恢复声明，按计划处理	保留 1 份	按出处仍可找到文件	ToolResultExternalizer.apply_cleanup_from_journal	2222-2239	G128	cleanup	P2222	E.report / source	apply	1	B 的四行	原文保留	未调用模型	有保护	0
+F01	F	写入前明确拒绝	F.claim	原文已另存，模拟两份引用	从记忆引用生成无路径的声明	截止前一天 23 点	检查时已过期，先回看发布经过	ArtifactRetentionClaim.from_memory_reference	412-425	G94	claim	P381	F.prepared，输入见声明	claim	3	B 的四行	四行已存	未调用模型	两份引用	0
+F02	F	写入前明确拒绝	F.prepare	检查前十二小时	核验文件并登记 notes-1	日志已落盘	发布方刚接手时就能查到待确认事务	ArtifactRetentionJournal._prepare	1053-1093	G120	publish	P1053	F.prepared，回调入口另验	prepare	3	B 的四行	四行已存	未调用模型	待确认	0
+F03	F	写入前明确拒绝	F.publish	意图已登记	尝试向模拟记忆库发布引用	拒绝且无在途写入	可以终止	ArtifactRetentionJournal.publish_reference	1421-1431	G120	publish	P1401	F.prepared，回调异常	publish	3	B 的四行	四行已存	未调用模型	明确拒绝	1
+F04	F	写入前明确拒绝	F.abort	确认没有迟到写入	记录终止	这笔事务不再保护文件	普通超时不能走这条路	ArtifactRetentionJournal.publish_reference	1424-1429	G120	publish	P1401	F.prepared	abort	3	B 的四行	四行已存	未调用模型	已终止	0
+F05	F	写入前明确拒绝	F.recover	到零点重开日志	从事件恢复当前声明	没有待确认事务	旧声明已经过期	ArtifactRetentionJournal._recover_unlocked	1474-1521	G124	recover	P1474	F.prepared	recover	3	B 的四行	四行已存	未调用模型	无保护	0
+F06	F	写入前明确拒绝	F.inspect	同编号重发被阻止	查看待办快照	已终止，无须再查	单查仍是已终止	ArtifactRetentionJournal.reconcile_pending	1345-1362	G124	fence	P1345	F.reconcile	inspect	3	B 的四行	四行已存	未调用模型	无待办	0
+F07	F	写入前明确拒绝	F.plan	文件恰好满一天	查当前保护和文件快照	计划删除	早一秒还不够一天	ToolResultExternalizer.plan_cleanup_from_journal	2204-2221	G128	cleanup	P2204	F.plan	plan	3	B 的四行	四行已存	未调用模型	无保护	0
+F08	F	写入前明确拒绝	F.apply	本次在临时目录执行	在锁内恢复声明，按计划处理	重验后删除 1 份	按出处查询，原件已缺失	ToolResultExternalizer.apply_cleanup_from_journal	2222-2239	G128	cleanup	P2222	F.report / source	apply	1	B 的四行	已删除	未调用模型	无保护	0
+G01	G	超时后未写且已封存	G.claim	原文已另存，模拟两份引用	从记忆引用生成无路径的声明	截止前一天 23 点	检查时已过期，先回看发布经过	ArtifactRetentionClaim.from_memory_reference	412-425	G94	claim	P381	G.prepared，输入见声明	claim	3	B 的四行	四行已存	未调用模型	两份引用	0
+G02	G	超时后未写且已封存	G.prepare	检查前十二小时	核验文件并登记 notes-1	日志已落盘	发布方刚接手时就能查到待确认事务	ArtifactRetentionJournal._prepare	1053-1093	G120	publish	P1053	G.prepared，回调入口另验	prepare	3	B 的四行	四行已存	未调用模型	待确认	0
+G03	G	超时后未写且已封存	G.publish	意图已登记	尝试向模拟记忆库发布引用	等待超时	无法断定是否写入，禁止重发	ArtifactRetentionJournal.publish_reference	1421-1431	G120	publish	P1401	G.prepared，回调异常	publish	3	B 的四行	四行已存	未调用模型	超时未决	1
+G04	G	超时后未写且已封存	G.recover	到零点重开日志	从事件恢复当前声明	引用数 2，无截止时间	待确认期间不按旧截止时间清除	ArtifactRetentionJournal._recover_unlocked	1474-1521	G124	recover	P1474	G.prepared	recover	3	B 的四行	四行已存	未调用模型	持续保护	0
+G05	G	超时后未写且已封存	G.inspect	同编号重发被阻止	请记忆库核实发布结果	未写，尚可迟到	还不能解除保护	ArtifactRetentionJournal.reconcile_reference	1299-1306	G124	fence	P1210	G.reconcile	inspect	3	B 的四行	四行已存	未调用模型	查到未写	0
+G06	G	超时后未写且已封存	G.seal	旧写入仍可能抵达	按当前版本封住同一编号	版本推进到 1	模拟记忆库拒绝迟到写入	ArtifactRetentionJournal.reconcile_reference	1301-1329	G124	fence	P1210	G.reconcile，封存另验	seal	3	B 的四行	四行已存	未调用模型	已封存	0
+G07	G	超时后未写且已封存	G.abort	记忆库已封存	日志追加终止记录	解除本次保护	重查仍是已终止	ArtifactRetentionJournal.reconcile_reference	1331-1343	G120	fence	P1210	G.reconcile	abort	3	B 的四行	四行已存	未调用模型	已终止	0
+G08	G	超时后未写且已封存	G.plan	文件恰好满一天	查当前保护和文件快照	计划删除	早一秒还不够一天	ToolResultExternalizer.plan_cleanup_from_journal	2204-2221	G128	cleanup	P2204	G.plan	plan	3	B 的四行	四行已存	未调用模型	无保护	0
+G09	G	超时后未写且已封存	G.apply	本次在临时目录执行	在锁内恢复声明，按计划处理	重验后删除 1 份	按出处查询，原件已缺失	ToolResultExternalizer.apply_cleanup_from_journal	2222-2239	G128	cleanup	P2222	G.report / source	apply	1	B 的四行	已删除	未调用模型	无保护	0

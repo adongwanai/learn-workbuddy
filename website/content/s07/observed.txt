@@ -1,0 +1,206 @@
+{
+  "A": {
+    "clients_after_next_turn": 2,
+    "delta": [
+      1,
+      2,
+      1,
+      0
+    ],
+    "messages": [
+      {
+        "content": "hello",
+        "role": "user"
+      },
+      {
+        "content": "[{\"type\": \"text\", \"text\": \"offline answer\"}]",
+        "role": "assistant"
+      }
+    ],
+    "new_objects": true,
+    "old_listener": [
+      "shutdown",
+      "server_close"
+    ],
+    "ports": [
+      31001,
+      31001
+    ],
+    "publications": [
+      [
+        "creating",
+        1,
+        0
+      ],
+      [
+        "idle",
+        1,
+        0
+      ],
+      [
+        "running",
+        1,
+        0
+      ],
+      [
+        "running",
+        1,
+        2
+      ],
+      [
+        "idle",
+        1,
+        2
+      ],
+      [
+        "closing",
+        1,
+        2
+      ],
+      [
+        "closed",
+        1,
+        2
+      ],
+      [
+        "creating",
+        2,
+        2
+      ],
+      [
+        "idle",
+        2,
+        2
+      ]
+    ]
+  },
+  "B": "SessionAlreadyRunningError [0,0,0,0], wrong load count detected",
+  "C": "SessionNotFoundError [1,0,0,0]",
+  "D_OSError": [
+    [
+      "closed",
+      1,
+      2
+    ],
+    [
+      "creating",
+      2,
+      2
+    ],
+    [
+      "error",
+      2,
+      2
+    ]
+  ],
+  "D_PermissionError": [
+    [
+      "closed",
+      1,
+      2
+    ],
+    [
+      "creating",
+      2,
+      2
+    ],
+    [
+      "idle",
+      2,
+      2
+    ]
+  ],
+  "E": [
+    1,
+    2
+  ],
+  "F_abort": [
+    "late answer",
+    "idle",
+    2
+  ],
+  "F_close": [
+    "(turn discarded because the session runtime closed)",
+    "closed",
+    0
+  ],
+  "G": [
+    [
+      "creating",
+      1,
+      0
+    ],
+    [
+      "idle",
+      1,
+      0
+    ],
+    [
+      "running",
+      1,
+      0
+    ],
+    [
+      "error",
+      1,
+      0
+    ],
+    [
+      "closed",
+      1,
+      0
+    ],
+    [
+      "creating",
+      2,
+      0
+    ],
+    [
+      "idle",
+      2,
+      0
+    ]
+  ],
+  "H": [
+    [
+      "idle",
+      "1"
+    ],
+    [
+      "closed",
+      "1"
+    ],
+    [
+      "idle",
+      "2"
+    ]
+  ],
+  "I": [
+    400,
+    404,
+    409,
+    500,
+    200,
+    200,
+    200,
+    200,
+    "AttributeError"
+  ],
+  "K": "copy isolated, missing cwd blocked at generation 1, synthetic running resumed as 2",
+  "T_J": [
+    "create_separates_logical_record_from_runtime_resources",
+    "turn_state_is_published_and_transcript_survives_close_resume",
+    "new_manager_can_resume_shared_store_without_reusing_runtime",
+    "resume_rejects_duplicate_live_runtime",
+    "close_is_idempotent_but_forget_is_explicit",
+    "create_validates_runtime_options/invalid",
+    "create_validates_runtime_options/craft",
+    "provider_failure_is_recorded_and_can_be_resumed",
+    "late_provider_result_cannot_overwrite_closed_record",
+    "transport_messages_not_python_repr",
+    "transport_messages_preserves_blocks_and_tool_fields",
+    "transport_messages_preserves_strings_roles_and_empty_list"
+  ],
+  "V": "structure only",
+  "threads_left": 0
+}

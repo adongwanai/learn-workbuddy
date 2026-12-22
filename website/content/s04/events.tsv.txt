@@ -1,0 +1,49 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation
+A01	A	notes 指向工作区外	W	助手已请求改写说明	接收 W，触发 PreToolUse	记下 request 和 write_file	审计 1 条，尚未审批或执行	GovernedToolRunner.run	605-606	G27,G86	request	P168,P605	observed.json cases.A.order，trace L608 前 1 条
+A02	A	notes 指向工作区外	W	参数是对象，path 非空	检查路径 notes/cover.md 的实际去向	目标在区外	notes 指向区外	WorkspaceScope.contains	256-268	G32,G35	scope	P256,P309	observed.json cases.A.scope，trace L265
+A03	A	notes 指向工作区外	W	目标在区外	采用第一条命中的规则	DENY · path.outside_workspace	解析后的路径越界，还没有用户答复	PermissionPolicy._build_rules	361-369	G44,G52,G54	policy	P328,P352	observed.json cases.A.decision，records[1].rule_id
+A04	A	notes 指向工作区外	W	DENY，审计 1 条	不询问，规则不允许改判	not_required，allowed=False	审批 0 次，处理函数 0 次	resolve_permission	427-428	G65	approval	P419	observed.json cases.A.asked、permission、allowed，trace L610
+A05	A	notes 指向工作区外	W	审批状态 not_required	触发 PermissionDecision，交付完整许可结果	记下 permission 和 denied	审计 2 条，处理函数还没运行	GovernedToolRunner.run	608-610	G90	audit	P504,P605	observed.json cases.A.records[1]，trace L612 前 2 条
+A06	A	notes 指向工作区外	W	allowed=False	跳过查找和调用处理函数	生成 blocked 结果	进入处理函数 0 次，审计仍为 2 条	GovernedToolRunner.run	612-621	G70	execute	P612	observed.json cases.A.entered 和 after，trace L622 前 2 条
+A07	A	notes 指向工作区外	W	结果已生成，审计 2 条	触发 PostToolUse，先记录再检查长度	记下 result 和 blocked	审计 3 条，文件保留旧标题	GovernedToolRunner.run	622-623	G94,G99	audit	P522,P542	observed.json cases.A.records[2]，trace L762 前 3 条
+A08	A	notes 指向工作区外	W	已有 blocked 结果	转为结果块，整批写回 user 消息	W 的结果带 is_error=true	下一轮请求收到 3 条消息	agent_loop	759-764	G76,G77	loop	P576,P755	observed.json cases.A.protocol、sent=[1,3]
+B01	B	相对 A，notes 改成区内目录	W	助手已请求改写说明	接收 W，触发 PreToolUse	记下 request 和 write_file	审计 1 条，尚未审批或执行	GovernedToolRunner.run	605-606	G27,G86	request	P168,P605	observed.json cases.B.order，trace L608 前 1 条
+B02	B	相对 A，notes 改成区内目录	W	参数是对象，path 非空	检查路径 notes/cover.md 的实际去向	目标在区内	notes 是区内目录	WorkspaceScope.contains	256-268	G32,G35	scope	P256,P309	observed.json cases.B.scope，trace L265
+B03	B	相对 A，notes 改成区内目录	W	目标在区内	采用第一条命中的规则	ASK · path.write_requires_approval	将修改区内文件，还没有用户答复	PermissionPolicy._build_rules	376-383	G44,G50,G54	policy	P328,P352	observed.json cases.B.decision，records[1].rule_id
+B04	B	相对 A，notes 改成区内目录	W	ASK，审计 1 条	询问一次，用户拒绝	rejected，allowed=False	审批 1 次，处理函数 0 次	resolve_permission	429-440	G57,G58,G67	approval	P419	observed.json cases.B.asked、permission、allowed，trace L610
+B05	B	相对 A，notes 改成区内目录	W	审批状态 rejected	触发 PermissionDecision，交付完整许可结果	记下 permission 和 rejected	审计 2 条，处理函数还没运行	GovernedToolRunner.run	608-610	G90	audit	P504,P605	observed.json cases.B.records[1]，trace L612 前 2 条
+B06	B	相对 A，notes 改成区内目录	W	allowed=False	跳过查找和调用处理函数	生成 blocked 结果	进入处理函数 0 次，审计仍为 2 条	GovernedToolRunner.run	612-621	G70	execute	P612	observed.json cases.B.entered 和 after，trace L622 前 2 条
+B07	B	相对 A，notes 改成区内目录	W	结果已生成，审计 2 条	触发 PostToolUse，先记录再检查长度	记下 result 和 blocked	审计 3 条，文件保留旧标题	GovernedToolRunner.run	622-623	G94,G99	audit	P522,P542	observed.json cases.B.records[2]，trace L762 前 3 条
+B08	B	相对 A，notes 改成区内目录	W	已有 blocked 结果	转为结果块，整批写回 user 消息	W 的结果带 is_error=true	下一轮请求收到 3 条消息	agent_loop	759-764	G76,G77	loop	P576,P755	observed.json cases.B.protocol、sent=[1,3]
+C01	C	相对 B，改为同意	W	助手已请求改写说明	接收 W，触发 PreToolUse	记下 request 和 write_file	审计 1 条，尚未审批或执行	GovernedToolRunner.run	605-606	G27,G86	request	P168,P605	observed.json cases.C.order，trace L608 前 1 条
+C02	C	相对 B，改为同意	W	参数是对象，path 非空	检查路径 notes/cover.md 的实际去向	目标在区内	notes 是区内目录	WorkspaceScope.contains	256-268	G32,G35	scope	P256,P309	observed.json cases.C.scope，trace L265
+C03	C	相对 B，改为同意	W	目标在区内	采用第一条命中的规则	ASK · path.write_requires_approval	将修改区内文件，还没有用户答复	PermissionPolicy._build_rules	376-383	G44,G50,G54	policy	P328,P352	observed.json cases.C.decision，records[1].rule_id
+C04	C	相对 B，改为同意	W	ASK，审计 1 条	询问一次，用户同意	approved，allowed=True	审批 1 次，处理函数 0 次	resolve_permission	429-440	G57,G58,G67	approval	P419	observed.json cases.C.asked、permission、allowed，trace L610
+C05	C	相对 B，改为同意	W	审批状态 approved	触发 PermissionDecision，交付完整许可结果	记下 permission 和 approved	审计 2 条，处理函数还没运行	GovernedToolRunner.run	608-610	G90	audit	P504,P605	observed.json cases.C.records[1]，trace L612 前 2 条
+C06	C	相对 B，改为同意	W	allowed=True	执行写入，用新标题覆盖旧标题	生成 succeeded 结果	进入处理函数 1 次，审计仍为 2 条	GovernedToolRunner.run	625-645	G70	execute	P625	observed.json cases.C.entered 和 after，trace L646 前 2 条
+C07	C	相对 B，改为同意	W	结果已生成，审计 2 条	触发 PostToolUse，先记录再检查长度	记下 result 和 succeeded	审计 3 条，文件内容为新标题	GovernedToolRunner.run	645-647	G94,G99	audit	P522,P542	observed.json cases.C.records[2]，trace L762 前 3 条
+C08	C	相对 B，改为同意	W	已有 succeeded 结果	转为结果块，整批写回 user 消息	W 的结果省略 is_error	下一轮请求收到 3 条消息	agent_loop	759-764	G76,G77	loop	P576,P755	observed.json cases.C.protocol、sent=[1,3]
+D01	D	相对 C，写入前抛出异常	W	助手已请求改写说明	接收 W，触发 PreToolUse	记下 request 和 write_file	审计 1 条，尚未审批或执行	GovernedToolRunner.run	605-606	G27,G86	request	P168,P605	observed.json cases.D.order，trace L608 前 1 条
+D02	D	相对 C，写入前抛出异常	W	参数是对象，path 非空	检查路径 notes/cover.md 的实际去向	目标在区内	notes 是区内目录	WorkspaceScope.contains	256-268	G32,G35	scope	P256,P309	observed.json cases.D.scope，trace L265
+D03	D	相对 C，写入前抛出异常	W	目标在区内	采用第一条命中的规则	ASK · path.write_requires_approval	将修改区内文件，还没有用户答复	PermissionPolicy._build_rules	376-383	G44,G50,G54	policy	P328,P352	observed.json cases.D.decision，records[1].rule_id
+D04	D	相对 C，写入前抛出异常	W	ASK，审计 1 条	询问一次，用户同意	approved，allowed=True	审批 1 次，处理函数 0 次	resolve_permission	429-440	G57,G58,G67	approval	P419	observed.json cases.D.asked、permission、allowed，trace L610
+D05	D	相对 C，写入前抛出异常	W	审批状态 approved	触发 PermissionDecision，交付完整许可结果	记下 permission 和 approved	审计 2 条，处理函数还没运行	GovernedToolRunner.run	608-610	G90	audit	P504,P605	observed.json cases.D.records[1]，trace L612 前 2 条
+D06	D	相对 C，写入前抛出异常	W	allowed=True	进入写入函数，写入前抛出 disk full	生成 failed 结果	进入处理函数 1 次，审计仍为 2 条	GovernedToolRunner.run	625-645	G70	execute	P625	observed.json cases.D.entered 和 after，trace L646 前 2 条
+D07	D	相对 C，写入前抛出异常	W	结果已生成，审计 2 条	触发 PostToolUse，先记录再检查长度	记下 result 和 failed	审计 3 条，文件保留旧标题	GovernedToolRunner.run	645-647	G94,G99	audit	P522,P542	observed.json cases.D.records[2]，trace L762 前 3 条
+D08	D	相对 C，写入前抛出异常	W	已有 failed 结果	转为结果块，整批写回 user 消息	W 的结果带 is_error=true	下一轮请求收到 3 条消息	agent_loop	759-764	G76,G77	loop	P576,P755	observed.json cases.D.protocol、sent=[1,3]
+E01	E	改为读取同一文件	R	助手已请求读取说明	接收 R，触发 PreToolUse	记下 request 和 read_file	审计 1 条，尚未审批或执行	GovernedToolRunner.run	605-606	G27,G86	request	P168,P605	observed.json cases.E.order，trace L608 前 1 条
+E02	E	改为读取同一文件	R	参数是对象，path 非空	检查路径 notes/cover.md 的实际去向	目标在区内	notes 是区内目录	WorkspaceScope.contains	256-268	G32,G35	scope	P256,P309	observed.json cases.E.scope，trace L265
+E03	E	改为读取同一文件	R	目标在区内	采用第一条命中的规则	ALLOW · path.read_allow	只读且在区内，还没有用户答复	PermissionPolicy._build_rules	370-375	G44,G48,G54	policy	P328,P352	observed.json cases.E.decision，records[1].rule_id
+E04	E	改为读取同一文件	R	ALLOW，审计 1 条	无需询问，规则允许	not_required，allowed=True	审批 0 次，处理函数 0 次	resolve_permission	425-426	G63	approval	P419	observed.json cases.E.asked、permission、allowed，trace L610
+E05	E	改为读取同一文件	R	审批状态 not_required	触发 PermissionDecision，交付完整许可结果	记下 permission 和 allowed	审计 2 条，处理函数还没运行	GovernedToolRunner.run	608-610	G90	audit	P504,P605	observed.json cases.E.records[1]，trace L612 前 2 条
+E06	E	改为读取同一文件	R	allowed=True	读取文件，得到旧标题	生成 succeeded 结果	进入处理函数 1 次，审计仍为 2 条	GovernedToolRunner.run	625-645	G70	execute	P625	observed.json cases.E.entered 和 after，trace L646 前 2 条
+E07	E	改为读取同一文件	R	结果已生成，审计 2 条	触发 PostToolUse，先记录再检查长度	记下 result 和 succeeded	审计 3 条，文件保留旧标题	GovernedToolRunner.run	645-647	G94,G99	audit	P522,P542	observed.json cases.E.records[2]，trace L762 前 3 条
+E08	E	改为读取同一文件	R	已有 succeeded 结果	转为结果块，整批写回 user 消息	R 的结果省略 is_error	下一轮请求收到 3 条消息	agent_loop	759-764	G76,G77	loop	P576,P755	observed.json cases.E.protocol、sent=[1,3]
+F01	F	相对 B，改为审批中断	W	助手已请求改写说明	接收 W，触发 PreToolUse	记下 request 和 write_file	审计 1 条，尚未审批或执行	GovernedToolRunner.run	605-606	G27,G86	request	P168,P605	observed.json cases.F.order，trace L608 前 1 条
+F02	F	相对 B，改为审批中断	W	参数是对象，path 非空	检查路径 notes/cover.md 的实际去向	目标在区内	notes 是区内目录	WorkspaceScope.contains	256-268	G32,G35	scope	P256,P309	observed.json cases.F.scope，trace L265
+F03	F	相对 B，改为审批中断	W	目标在区内	采用第一条命中的规则	ASK · path.write_requires_approval	将修改区内文件，还没有用户答复	PermissionPolicy._build_rules	376-383	G44,G50,G54	policy	P328,P352	observed.json cases.F.decision，records[1].rule_id
+F04	F	相对 B，改为审批中断	W	ASK，审计 1 条	询问一次，输入中断	cancelled，allowed=False	审批 1 次，处理函数 0 次	resolve_permission	429-440	G57,G58,G67	approval	P419	observed.json cases.F.asked、permission、allowed，trace L610
+F05	F	相对 B，改为审批中断	W	审批状态 cancelled	触发 PermissionDecision，交付完整许可结果	记下 permission 和 cancelled	审计 2 条，处理函数还没运行	GovernedToolRunner.run	608-610	G90	audit	P504,P605	observed.json cases.F.records[1]，trace L612 前 2 条
+F06	F	相对 B，改为审批中断	W	allowed=False	跳过查找和调用处理函数	生成 blocked 结果	进入处理函数 0 次，审计仍为 2 条	GovernedToolRunner.run	612-621	G70	execute	P612	observed.json cases.F.entered 和 after，trace L622 前 2 条
+F07	F	相对 B，改为审批中断	W	结果已生成，审计 2 条	触发 PostToolUse，先记录再检查长度	记下 result 和 blocked	审计 3 条，文件保留旧标题	GovernedToolRunner.run	622-623	G94,G99	audit	P522,P542	observed.json cases.F.records[2]，trace L762 前 3 条
+F08	F	相对 B，改为审批中断	W	已有 blocked 结果	转为结果块，整批写回 user 消息	W 的结果带 is_error=true	下一轮请求收到 3 条消息	agent_loop	759-764	G76,G77	loop	P576,P755	observed.json cases.F.protocol、sent=[1,3]

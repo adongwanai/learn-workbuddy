@@ -1,0 +1,29 @@
+pinned files 18 chapter source and figures 3
+test_context_compaction 25
+test_s14_adversarial 6
+test_s14_adversarial_r2 10
+test_s14_pending_lifecycle_adversarial_r2 2
+test_s14_read_file_reaches_layer1 15
+original parameter cases 58
+A 79999 short calls 0 applied - after 79999 return original+state intact
+B 80000 short 1/0/80000/5 2/0/80000/5 3/0/80000/5 4/79969/31/6 calls 1 applied 4 after 31 return original+state intact
+C 80000 blank 1/0/80000/5 2/0/80000/5 3/0/80000/5 4/0/80000/5 calls 1 applied - after 80000 return original+state intact
+D 119999 error 1/0/119999/5 2/0/119999/5 3/0/119999/5 4/0/119999/5 calls 1 applied - after 119999 return original+state intact
+E 120000 error 1/0/120000/5 2/0/120000/5 3/0/120000/5 4/0/120000/5 calls 1 applied - after 120000 reject original+state intact
+F 120000 short 1/0/120000/5 2/0/120000/5 3/0/120000/5 4/119969/31/6 calls 1 applied 4 after 31 return original+state intact
+J 80000 tie 1/0/80000/5 2/0/80000/5 3/0/80000/5 4/0/80000/5 calls 1 applied - after 80000 return original+state intact
+G 120000 short 1/0/120000/1 2/0/120000/1 3/0/120000/1 4/0/120000/1 calls 0 applied - after 120000 reject original+state intact
+H119999 120013 error 1/0/120013/8 2/0/120013/8 3/14/119999/7 4/0/119999/7 calls 1 applied 3 after 119999 return original+state intact
+H120000 120014 error 1/0/120014/8 2/0/120014/8 3/14/120000/7 4/0/120000/7 calls 1 applied 3 after 120000 reject original+state intact
+I protocol error before estimate
+K 20003 saved 0 net growth 0
+K 20004 saved 1 net growth 10
+L 80846 short 1/1000/79857/3 calls 0 applied 1 after 79857 return original+state intact
+M 80042 short 1/0/80042/5 2/71/79971/3 calls 0 applied 2 after 79971 return original+state intact
+N 80000 short 1/0/80000/8 2/0/80000/8 3/4/79996/7 calls 0 applied 3 after 79996 return original+state intact
+O 87197 short 1/1000/86208/12 2/5057/81151/10 3/127/81024/7 4/80993/31/6 calls 1 applied 1234 after 31 return original+state intact
+P demo+stats passed; blocked -> open/done clears reason; equal instant rejected; reused pointer accepted
+Q shown d0,d1,d2 and open,blocked; archive d0,d3; keep d1,d2,open,blocked; repeat empty
+R bytes and original intact; 2 distinct pointers, 5 statuses; stale same-set accepted; refresh missing
+S scores 0.923456/0.99 ranks 1/3; order and conflict retained; no recalled body; duplicate rejected
+T stub main request counts 1/0; default render has no source_status; no network

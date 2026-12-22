@@ -1,0 +1,33 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	已建会话正常回复	A.3	第 2 号已创建 sess_1000	请求编号加一，带上会话编号和问题	第 3 号请求已发送	agent/send → sess_1000	MainProcessClient.call	441-448	G14	connect	P441	替身捕获 A.request	send	0	agent/send	Main	running 0	等待回复	0
+A02	A	已建会话正常回复	A.3	字节到达服务端	在第一个换行处切开，解析前一行	取到方法、参数和编号	请求编号 3，文字为检查配图说明	RPCConnection.recv_message	162-170	G29	frame	P157,P162	依据收发源码，替身传完整行	frame	1	agent/send	连接	running 0	等待回复	0
+A03	A	已建会话正常回复	A.3	请求解析完毕	先记日志，再按完整的方法名找处理函数	找到发送函数	RPC: agent/send (id=3)	SidecarServer.handle_connection	376-385	G23	route	P203,P376	A.logs，按原表查名	route	1	agent/send	方法表	running 0	查到函数	0
+A04	A	已建会话正常回复	A.3	进入发送函数	用 sess_1000 查会话表	找到 /proj，写入提问预览	预览行出现，尚未保存新消息	SidecarServer._handle_agent_send	284-296	G35	route	P284	A.logs，A.model，预览前后顺序据源码	lookup	1	sess_1000	会话表	running 0	找到项目	0
+A05	A	已建会话正常回复	A.3	会话原历史为空	把目录放进指令，带临时问题列表调用模型替身	模型答「已收到。」且未请求工具	替身收到 1 条消息，工具说明只有 bash	SidecarServer._run_agent_loop	316-335	G23	agent	P316,P327	A.model，替身记录调用	model	1	检查配图说明	助手循环	running 0	收到文本	0
+A06	A	已建会话正常回复	A.3	临时列表里已有一问一答	把列表存回会话，状态改为空闲	会话有两条消息	取出最后的文本块	SidecarServer._run_agent_loop	352-361	G35	agent	P352	A.turns，A.state，按源码区分临时列表	save	2	检查配图说明	会话表	idle 2	准备回复	0
+A07	A	已建会话正常回复	A.3	处理函数返回了回答	把回答装进 result	Main 收到同为第 3 号的回复	result.response 为已收到。	SidecarServer.handle_connection	385-386	G14	agent	P382	A.response，接收见 L447–448	reply	3	id=3	Main	idle 2	已收到。	0
+B01	B	只改会话编号	B.3	第 2 号已创建 sess_1000	请求编号加一，带上会话编号和问题	第 3 号请求已发送	agent/send → sess_9999	MainProcessClient.call	441-448	G14	connect	P441	替身捕获 B.request	send	0	agent/send	Main	running 0	等待回复	0
+B02	B	只改会话编号	B.3	字节到达服务端	在第一个换行处切开，解析前一行	取到方法、参数和编号	请求编号 3，文字为检查配图说明	RPCConnection.recv_message	162-170	G29	frame	P157,P162	依据收发源码，替身传完整行	frame	1	agent/send	连接	running 0	等待回复	0
+B03	B	只改会话编号	B.3	请求解析完毕	先记日志，再按完整的方法名找处理函数	找到发送函数	RPC: agent/send (id=3)	SidecarServer.handle_connection	376-385	G23	route	P203,P376	B.logs，按原表查名	route	1	agent/send	方法表	running 0	查到函数	0
+B04	B	只改会话编号	B.3	进入发送函数	用 sess_9999 查会话表	直接返回带 error 的字典	没有提问预览，未调用模型	SidecarServer._handle_agent_send	284-296	G35	errors	P284	B.logs，B.model，预览前后顺序据源码	lookup	1	sess_9999	会话表	running 0	会话不存在	1
+B05	B	只改会话编号	B.3	会话不存在，处理函数正常返回	把带 error 的字典装进 result	Main 收到同为第 3 号的回复	result.error 为 session not found	SidecarServer.handle_connection	385-386	G14	errors	P382,P284	B.response，接收见 L447–448	reply	3	id=3	Main	running 0	result.error	1
+C01	C	只改方法名	C.3	第 2 号已创建 sess_1000	请求编号加一，带上会话编号和问题	第 3 号请求已发送	session/send → sess_1000	MainProcessClient.call	441-448	G14	connect	P441	替身捕获 C.request	send	0	session/send	Main	running 0	等待回复	0
+C02	C	只改方法名	C.3	字节到达服务端	在第一个换行处切开，解析前一行	取到方法、参数和编号	请求编号 3，文字为检查配图说明	RPCConnection.recv_message	162-170	G29	frame	P157,P162	依据收发源码，替身传完整行	frame	1	session/send	连接	running 0	等待回复	0
+C03	C	只改方法名	C.3	请求解析完毕	先记日志，再按完整的方法名找处理函数	没有登记该方法	RPC: session/send (id=3)	SidecarServer.handle_connection	376-385	G23	errors	P203,P376	C.logs，按原表查名	route	1	session/send	方法表	running 0	方法不存在	1
+C04	C	只改方法名	C.3	没有对应的函数	直接发送外层错误	Main 收到同为第 3 号的回复	error.code 为 -32601，未查会话	SidecarServer.handle_connection	391-394	G14	errors	P391	C.response，接收见 L447–448	reply	3	id=3	Main	running 0	-32601	1
+D01	D	只让模型抛异常	D.3	第 2 号已创建 sess_1000	请求编号加一，带上会话编号和问题	第 3 号请求已发送	agent/send → sess_1000	MainProcessClient.call	441-448	G14	connect	P441	替身捕获 D.request	send	0	agent/send	Main	running 0	等待回复	0
+D02	D	只让模型抛异常	D.3	字节到达服务端	在第一个换行处切开，解析前一行	取到方法、参数和编号	请求编号 3，文字为检查配图说明	RPCConnection.recv_message	162-170	G29	frame	P157,P162	依据收发源码，替身传完整行	frame	1	agent/send	连接	running 0	等待回复	0
+D03	D	只让模型抛异常	D.3	请求解析完毕	先记日志，再按完整的方法名找处理函数	找到发送函数	RPC: agent/send (id=3)	SidecarServer.handle_connection	376-385	G23	route	P203,P376	D.logs，按原表查名	route	1	agent/send	方法表	running 0	查到函数	0
+D04	D	只让模型抛异常	D.3	进入发送函数	用 sess_1000 查会话表	找到 /proj，写入提问预览	预览行出现，尚未保存新消息	SidecarServer._handle_agent_send	284-296	G35	route	P284	D.logs，D.model，预览前后顺序据源码	lookup	1	sess_1000	会话表	running 0	找到项目	0
+D05	D	只让模型抛异常	D.3	会话原历史为空	把目录放进指令，带临时问题列表调用模型替身	普通异常中断，未保存消息	offline failure	SidecarServer._run_agent_loop	316-335	G23	errors	P316,P327	D.model，替身记录调用	model	1	检查配图说明	助手循环	running 0	模型异常	1
+D06	D	只让模型抛异常	D.3	模型替身抛出普通异常	记下异常，发送外层错误	Main 收到同为第 3 号的回复	error.code 为 -32603，原会话仍为空	SidecarServer.handle_connection	387-390	G14	errors	P387	D.response，接收见 L447–448	reply	3	id=3	Main	running 0	-32603	1
+E01	E	容量 6 字节	E.ring	还没有日志	按容量分配字节数组	累计 0，有效 0	下次写格 0	RingBuffer.__init__	97-102	G62	ring	P097	E.states，直接调用	alloc	0	6 字节	格 0	000000000000	空	0
+E02	E	容量 6 字节	E.ring	下次写格 0	先写 ab	累计 2，有效 2	下次写格 2，读取只取有效前缀	RingBuffer.write	104-112	G49	ring	P104,P114	E.states，直接调用	prefix	1	ab	格 2	616200000000	ab	0
+E03	E	容量 6 字节	E.ring	两个字节已占格 0 和格 1	把中文编码后写入六个字节	累计 8，有效 6，下次写格 2	物理槽位依序为 9687E4B8ADE6	RingBuffer.write	104-112	G49,G56	ring	P104,P126	E.states，直接调用	write	2	中文	格 2	9687E4B8ADE6	等待读取	0
+E04	E	容量 6 字节	E.ring	累计量已达到容量	先取写入位置到末尾，再接上开头那段	得到从旧到新的字节	读出顺序 E4B8ADE69687	RingBuffer.read_all	116-123	G53	ring	P114	E.ordered，按源码从槽位重排	order	1	中文	从格 2 读	9687E4B8ADE6	E4B8ADE69687	0
+E05	E	容量 6 字节	E.ring	读序已排好	整段按 UTF-8 解码一次	六个字节都在	中文	RingBuffer.read_all	123-124	G62	ring	P114,T077	E.states，直接调用，原测试同例	decode	3	中文	格 2	9687E4B8ADE6	中文	0
+F01	F	只改为 5 字节	F.ring	还没有日志	按容量分配字节数组	累计 0，有效 0	下次写格 0	RingBuffer.__init__	97-102	G62	loss	P097	F.states，直接调用	alloc	0	5 字节	格 0	0000000000	空	0
+F02	F	只改为 5 字节	F.ring	下次写格 0	先写 ab	累计 2，有效 2	下次写格 2，读取只取有效前缀	RingBuffer.write	104-112	G49	loss	P104,P114	F.states，直接调用	prefix	1	ab	格 2	6162000000	ab	0
+F03	F	只改为 5 字节	F.ring	两个字节已占格 0 和格 1	把中文编码后写入六个字节	累计 8，有效 5，下次写格 3	物理槽位依序为 E69687B8AD	RingBuffer.write	104-112	G49,G56	loss	P104,P126	F.states，直接调用	write	2	中文	格 3	E69687B8AD	等待读取	0
+F04	F	只改为 5 字节	F.ring	累计量已达到容量	先取写入位置到末尾，再接上开头那段	得到从旧到新的字节	读出顺序 B8ADE69687	RingBuffer.read_all	116-123	G53	loss	P114	F.ordered，按源码从槽位重排	order	1	中文	从格 3 读	E69687B8AD	B8ADE69687	0
+F05	F	只改为 5 字节	F.ring	读序已排好	整段按 UTF-8 解码一次	最早的 E4 已被覆盖	两个 U+FFFD 后面接文	RingBuffer.read_all	123-124	G62	loss	P114,T100	F.states，直接调用，保留 ab 前缀的对照变式	decode	3	中文	格 3	E69687B8AD	替换符×2和文	0

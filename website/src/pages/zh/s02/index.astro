@@ -1,0 +1,40 @@
+---
+import { adjacent } from "../../../navigation";
+import Records from "../../../components/Records.astro";
+import Dispatch from "../../../components/s02/Dispatch";
+import ChapterFrame from "../../../components/ChapterFrame.astro";
+import { Content } from "../../../../.tmp/data/s02.md";
+import "../../../styles/reading.css";
+---
+<ChapterFrame title="s02 工具分发">
+  <header class="heading">
+    <div><b>s02</b><h1>Tool Dispatch</h1><span>Agent 核心循环</span></div>
+    <p>工具分发 · 模型想读两份文件，谁来执行？</p>
+    <div class="facts"><code>607 LOC</code><span>5 个工具</span><small>工具注册表</small></div>
+    <blockquote>如果第二个请求没有路径，程序会先查参数，还是先决定能否并发？</blockquote>
+  </header>
+  <section class="demo" aria-labelledby="diagram">
+    <h2 id="diagram">工具分发图</h2>
+    <Dispatch client:visible />
+  </section>
+  <nav class="views" aria-label="学习入口">
+    <a href="#learn" aria-current="page">学习</a>
+    <a href="#diagram" title="查看批次推演">模拟</a>
+    <a href="/zh/s02/source/">源码</a>
+    <a href="#next" title="本章设计取舍">深入探索</a>
+  </nav>
+  <div id="workshop"></div>
+  <article id="learn" class="lesson">
+    <p class="trail"><a href={adjacent("s01")}>s01</a> → <code>s02</code> → <a href={adjacent("s03")}>s03</a> → s04 → … → s24</p>
+    <p>一次回复里有两个请求，原来的循环已经能依次处理两个 <code>bash</code>。现在给它一项新要求：读文件时能一起读，遇到写入却要按顺序来。程序从哪里知道每个工具能做什么？</p>
+    <p class="trail"><a href="/zh/s01/#batch">回看 s01 的两条命令</a> · 从这里开始也可以，下面只用文件名和调用编号就能跟上。</p>
+    <Content/>
+    <h2>给这篇对读笔记配张图</h2>
+    <p>对照笔记写完了。读两份说明时，模型只需要知道 <code>read_file</code> 接受路径。现在你想给笔记加一张头图。假如程序早就登记了 <code>image_gen</code>，模型是不是从第一轮起就得带着画图的全部参数？</p>
+    <p><a href="/zh/s03/">进入 s03，试试只知道工具名够不够 →</a></p>
+  </article>
+  <Records/>
+<script>
+  import '../../../lesson.js';
+</script>
+</ChapterFrame>

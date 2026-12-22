@@ -1,0 +1,89 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	读取 chart，提交四季柱形图	A.guide	助手的调用标记起初为假	通过工具分发请求 chart	调用标记为真	标记先更新，才交给设计对象查模块。	VisualizerAgent.handle_tool_call	435-440	G19	guide	P435	A.flag	guide	0	已调用	待提供	0 次	0 次	0
+A02	A	读取 chart，提交四季柱形图	A.guide	检查设计对象的加载集合	按名称取规则	载入 浅色 chart	本次指引来自 chart，颜色采用浅色主题。	DesignGuide.read_me	212-225	G52	module	P205	A.modules	module	0	浅色 chart	待提供	0 次	0 次	0
+A03	A	读取 chart，提交四季柱形图	A.input	四季数量为 12、18、24、16	由数值和配色生成四根柱子	宽 680，2320 字符	柱高为 140、210、280、186。	svg_bar_chart	268-298	G85	code	P268	A.input_size	code	1	浅色 chart	宽 680	0 次	0 次	0
+A04	A	读取 chart，提交四季柱形图	A.show	收到 show_widget 请求	只看助手的调用标记	进入渲染器	这里没有检查具体加载了哪个模块。	VisualizerAgent.handle_tool_call	442-448	G27	gate	P442	A.render、flag	gate	0	浅色 chart	宽 680	0 次	0 次	0
+A05	A	读取 chart，提交四季柱形图	A.show	请求中给了两条消息	逐条记录等待请求	两次，各 0.3 秒	等待接口是替身。打印提示发生在格式检查之前。	WidgetRenderer.show_widget	325-331	G90	loading	P317	A.sleeps	loading	1	浅色 chart	宽 680	0 次	0 次	0
+A06	A	读取 chart，提交四季柱形图	A.show	输入为 宽 680	检查去空白后是否以小写 SVG 标签开头	走 SVG 分支	按文本开头区分，尚未验证格式。	WidgetRenderer.show_widget	333-334	G90	kind	P333	A.input_size、answer	kind	1	浅色 chart	SVG 宽 680	0 次	0 次	0
+A07	A	读取 chart，提交四季柱形图	A.show	宽 680	查 viewBox 起始三项	检查通过	前缀为 0 0 680，仍需另行检查几何位置。	WidgetRenderer.show_widget	335-337	G109	validate	P333	A.answer	validate	1	浅色 chart	通过 SVG	0 次	0 次	0
+A08	A	读取 chart，提交四季柱形图	A.show	检查通过	计数加一后写入原始代码	Doc_review_Q.svg	第一次写入 2320 字符。标题空格和正斜线均换为下划线。	WidgetRenderer.show_widget	345-350	G95	save	P345	A.count、writes	save	2	浅色 chart	通过 SVG	1 次	0 次	0
+A09	A	读取 chart，提交四季柱形图	A.show	已保存原始代码	无需写入预览页	保存原始 SVG	SVG 不做 HTML 包装。	WidgetRenderer.show_widget	352-358	G95	wrap	P352	A.writes、files	wrap	2	浅色 chart	通过 SVG	1 次	0 次	0
+A10	A	读取 chart，提交四季柱形图	A.show	已保存，未查预览结果	调用预览替身	替身返回 False	没有真正打开浏览器。	WidgetRenderer.show_widget	360-368	G95	preview	P360	A.preview、exception	preview	3	浅色 chart	通过 SVG	1 次	1 次	0
+A11	A	读取 chart，提交四季柱形图	A.show	核对首次调用返回值	读取状态和输入长度	rendered，size 为 2320	回执不能证明图已显示。	WidgetRenderer.show_widget	370-376	G27	receipt	P370	A.answer、files	receipt	3	浅色 chart	通过 SVG	1 次	1 次	0
+B01	B	只跳过 read_me	B.guide	助手的调用标记起初为假	省去读取指引这一步	标记保持为假	实验仍会提供同一份柱图字符串。	VisualizerAgent.__init__	405-409	G19	guide	P402	B.flag	guide	0	未调用	待提供	0 次	0 次	0
+B02	B	只跳过 read_me	B.guide	检查设计对象的加载集合	保留空集合	未载入任何模块	没有通过助手请求指引。	DesignGuide.__init__	208-210	G52	module	P205	B.modules	module	0	未调用	待提供	0 次	0 次	0
+B03	B	只跳过 read_me	B.input	四季数量为 12、18、24、16	由数值和配色生成四根柱子	宽 680，2320 字符	柱高为 140、210、280、186。	svg_bar_chart	268-298	G85	code	P268	B.input_size	code	1	未调用	宽 680	0 次	0 次	0
+B04	B	只跳过 read_me	B.show	收到 show_widget 请求	只看助手的调用标记	返回先读指引的错误	没有执行进度提示、格式检查或写入。	VisualizerAgent.handle_tool_call	442-448	G27	gate	P442	B.render、flag	gate	0	未调用	宽 680	0 次	0 次	1
+B05	B	只跳过 read_me	B.show	请求中给了两条消息	跳过提示	没有等待	渲染器没有收到请求。	VisualizerAgent.handle_tool_call	443-444	G90	loading	P442	B.sleeps	loading	1	未调用	宽 680	0 次	0 次	0
+B06	B	只跳过 read_me	B.show	输入为 宽 680	不进入类型分支	未判断类型	助手已在检查调用标记时返回。	VisualizerAgent.handle_tool_call	443-444	G90	kind	P442	B.input_size、answer	kind	1	未调用	未分类	0 次	0 次	0
+B07	B	只跳过 read_me	B.show	宽 680	不执行格式检查	缺指引调用	未进入渲染器。	VisualizerAgent.handle_tool_call	443-444	G109	validate	P442	B.answer	validate	1	未调用	缺指引调用	0 次	0 次	0
+B08	B	只跳过 read_me	B.show	缺指引调用	跳过文件写入	没有文件	错误先返回，组件计数也没增加。	VisualizerAgent.handle_tool_call	443-444	G95	save	P442	B.count、writes	save	2	未调用	缺指引调用	0 次	0 次	0
+B09	B	只跳过 read_me	B.show	没有原始文件	跳过包装	未发生第二次写入	流程已在前面结束。	VisualizerAgent.handle_tool_call	443-444	G95	wrap	P442	B.writes、files	wrap	2	未调用	缺指引调用	0 次	0 次	0
+B10	B	只跳过 read_me	B.show	未保存	不发预览请求	预览次数 0	没有真正打开浏览器。	VisualizerAgent.handle_tool_call	443-444	G95	preview	P442	B.preview、exception	preview	3	未调用	缺指引调用	0 次	0 次	0
+B11	B	只跳过 read_me	B.show	核对首次调用返回值	读最早返回的错误	缺指引调用	写入和预览请求均为零。	VisualizerAgent.handle_tool_call	443-444	G27	receipt	P442	B.answer、files	receipt	3	未调用	缺指引调用	0 次	0 次	1
+C01	C	只把宽度改成 681	C.guide	助手的调用标记起初为假	通过工具分发请求 chart	调用标记为真	标记先更新，才交给设计对象查模块。	VisualizerAgent.handle_tool_call	435-440	G19	guide	P435	C.flag	guide	0	已调用	待提供	0 次	0 次	0
+C02	C	只把宽度改成 681	C.guide	检查设计对象的加载集合	按名称取规则	载入 浅色 chart	本次指引来自 chart，颜色采用浅色主题。	DesignGuide.read_me	212-225	G52	module	P205	C.modules	module	0	浅色 chart	待提供	0 次	0 次	0
+C03	C	只把宽度改成 681	C.input	四季数量为 12、18、24、16	由数值和配色生成四根柱子	宽 681，2320 字符	生成后只把宽度从 680 改为 681。	svg_bar_chart	268-298	G85	code	P268	C.input_size	code	1	浅色 chart	宽 681	0 次	0 次	0
+C04	C	只把宽度改成 681	C.show	收到 show_widget 请求	只看助手的调用标记	进入渲染器	这里没有检查具体加载了哪个模块。	VisualizerAgent.handle_tool_call	442-448	G27	gate	P442	C.render、flag	gate	0	浅色 chart	宽 681	0 次	0 次	0
+C05	C	只把宽度改成 681	C.show	请求中给了两条消息	逐条记录等待请求	两次，各 0.3 秒	等待接口是替身。打印提示发生在格式检查之前。	WidgetRenderer.show_widget	325-331	G90	loading	P317	C.sleeps	loading	1	浅色 chart	宽 681	0 次	0 次	0
+C06	C	只把宽度改成 681	C.show	输入为 宽 681	检查去空白后是否以小写 SVG 标签开头	走 SVG 分支	按文本开头区分，尚未验证格式。	WidgetRenderer.show_widget	333-334	G90	kind	P333	C.input_size、answer	kind	1	浅色 chart	SVG 宽 681	0 次	0 次	0
+C07	C	只把宽度改成 681	C.show	宽 681	查 viewBox 起始三项	宽度错误	681 不符合 680 的约束。	WidgetRenderer.show_widget	335-337	G109	validate	P333	C.answer	validate	1	浅色 chart	宽度错误	0 次	0 次	1
+C08	C	只把宽度改成 681	C.show	宽度错误	跳过文件写入	没有文件	错误先返回，组件计数也没增加。	WidgetRenderer.show_widget	335-337	G95	save	P333	C.count、writes	save	2	浅色 chart	宽度错误	0 次	0 次	0
+C09	C	只把宽度改成 681	C.show	没有原始文件	跳过包装	未发生第二次写入	流程已在前面结束。	WidgetRenderer.show_widget	335-337	G95	wrap	P333	C.writes、files	wrap	2	浅色 chart	宽度错误	0 次	0 次	0
+C10	C	只把宽度改成 681	C.show	未保存	不发预览请求	预览次数 0	没有真正打开浏览器。	WidgetRenderer.show_widget	335-337	G95	preview	P333	C.preview、exception	preview	3	浅色 chart	宽度错误	0 次	0 次	0
+C11	C	只把宽度改成 681	C.show	核对首次调用返回值	读最早返回的错误	宽度错误	写入和预览请求均为零。	WidgetRenderer.show_widget	335-337	G27	receipt	P333	C.answer、files	receipt	3	浅色 chart	宽度错误	0 次	0 次	1
+D01	D	只把模块名换成 absent	D.guide	助手的调用标记起初为假	通过工具分发请求 absent	调用标记为真	标记先更新，才交给设计对象查模块。	VisualizerAgent.handle_tool_call	435-440	G19	guide	P435	D.flag	guide	0	已调用	待提供	0 次	0 次	0
+D02	D	只把模块名换成 absent	D.guide	检查设计对象的加载集合	按名称取规则	未载入任何模块	未知模块被忽略，指引返回的模块表为空。	DesignGuide.read_me	212-225	G52	module	P205	D.modules	module	0	空模块	待提供	0 次	0 次	0
+D03	D	只把模块名换成 absent	D.input	四季数量为 12、18、24、16	由数值和配色生成四根柱子	宽 680，2320 字符	柱高为 140、210、280、186。	svg_bar_chart	268-298	G85	code	P268	D.input_size	code	1	空模块	宽 680	0 次	0 次	0
+D04	D	只把模块名换成 absent	D.show	收到 show_widget 请求	只看助手的调用标记	进入渲染器	模块表为空也放行。	VisualizerAgent.handle_tool_call	442-448	G27	gate	P442	D.render、flag	gate	0	空模块	宽 680	0 次	0 次	0
+D05	D	只把模块名换成 absent	D.show	请求中给了两条消息	逐条记录等待请求	两次，各 0.3 秒	等待接口是替身。打印提示发生在格式检查之前。	WidgetRenderer.show_widget	325-331	G90	loading	P317	D.sleeps	loading	1	空模块	宽 680	0 次	0 次	0
+D06	D	只把模块名换成 absent	D.show	输入为 宽 680	检查去空白后是否以小写 SVG 标签开头	走 SVG 分支	按文本开头区分，尚未验证格式。	WidgetRenderer.show_widget	333-334	G90	kind	P333	D.input_size、answer	kind	1	空模块	SVG 宽 680	0 次	0 次	0
+D07	D	只把模块名换成 absent	D.show	宽 680	查 viewBox 起始三项	检查通过	前缀为 0 0 680，仍需另行检查几何位置。	WidgetRenderer.show_widget	335-337	G109	validate	P333	D.answer	validate	1	空模块	通过 SVG	0 次	0 次	0
+D08	D	只把模块名换成 absent	D.show	检查通过	计数加一后写入原始代码	Doc_review_Q.svg	第一次写入 2320 字符。标题空格和正斜线均换为下划线。	WidgetRenderer.show_widget	345-350	G95	save	P345	D.count、writes	save	2	空模块	通过 SVG	1 次	0 次	0
+D09	D	只把模块名换成 absent	D.show	已保存原始代码	无需写入预览页	保存原始 SVG	SVG 不做 HTML 包装。	WidgetRenderer.show_widget	352-358	G95	wrap	P352	D.writes、files	wrap	2	空模块	通过 SVG	1 次	0 次	0
+D10	D	只把模块名换成 absent	D.show	已保存，未查预览结果	调用预览替身	替身返回 False	没有真正打开浏览器。	WidgetRenderer.show_widget	360-368	G95	preview	P360	D.preview、exception	preview	3	空模块	通过 SVG	1 次	1 次	0
+D11	D	只把模块名换成 absent	D.show	核对首次调用返回值	读取状态和输入长度	rendered，size 为 2320	回执不能证明图已显示。	WidgetRenderer.show_widget	370-376	G27	receipt	P370	D.answer、files	receipt	3	空模块	通过 SVG	1 次	1 次	0
+E01	E	只把输入换成 header 片段	E.guide	助手的调用标记起初为假	通过工具分发请求 chart	调用标记为真	标记先更新，才交给设计对象查模块。	VisualizerAgent.handle_tool_call	435-440	G19	guide	P435	E.flag	guide	0	已调用	待提供	0 次	0 次	0
+E02	E	只把输入换成 header 片段	E.guide	检查设计对象的加载集合	按名称取规则	载入 浅色 chart	本次指引来自 chart，颜色采用浅色主题。	DesignGuide.read_me	212-225	G52	module	P205	E.modules	module	0	浅色 chart	待提供	0 次	0 次	0
+E03	E	只把输入换成 header 片段	E.input	实验给出静态片段	准备 widget_code	header，22 字符	只包含 Q3 和 24，未执行内容。	VisualizerAgent.tools	411-426	G27	code	P411	E.input_size	code	1	浅色 chart	header	0 次	0 次	0
+E04	E	只把输入换成 header 片段	E.show	收到 show_widget 请求	只看助手的调用标记	进入渲染器	这里没有检查具体加载了哪个模块。	VisualizerAgent.handle_tool_call	442-448	G27	gate	P442	E.render、flag	gate	0	浅色 chart	header	0 次	0 次	0
+E05	E	只把输入换成 header 片段	E.show	请求中给了两条消息	逐条记录等待请求	两次，各 0.3 秒	等待接口是替身。打印提示发生在格式检查之前。	WidgetRenderer.show_widget	325-331	G90	loading	P317	E.sleeps	loading	1	浅色 chart	header	0 次	0 次	0
+E06	E	只把输入换成 header 片段	E.show	输入为 header	检查去空白后是否以小写 SVG 标签开头	走 HTML 分支	按文本开头区分，尚未验证格式。	WidgetRenderer.show_widget	333-334	G90	kind	P333	E.input_size、answer	kind	1	浅色 chart	HTML header	0 次	0 次	0
+E07	E	只把输入换成 header 片段	E.show	header	查文档外壳标签	检查通过	header 是页眉，标签名没有止于 head。	WidgetRenderer.show_widget	339-343	G109	validate	P339	E.answer	validate	1	浅色 chart	通过 HTML	0 次	0 次	0
+E08	E	只把输入换成 header 片段	E.show	检查通过	计数加一后写入原始代码	Doc_review_Q.html	第一次写入 22 字符。标题空格和正斜线均换为下划线。	WidgetRenderer.show_widget	345-350	G95	save	P345	E.count、writes	save	2	浅色 chart	通过 HTML	1 次	0 次	0
+E09	E	只把输入换成 header 片段	E.show	已保存原始代码	添加整页外壳并覆盖原路径	同一路径变成 218 字符	两次写入只有一个文件。	WidgetRenderer.show_widget	352-358	G95	wrap	P352	E.writes、files	wrap	2	浅色 chart	通过 HTML	2 次	0 次	0
+E10	E	只把输入换成 header 片段	E.show	已保存，未查预览结果	调用预览替身	替身返回 False	没有真正打开浏览器。	WidgetRenderer.show_widget	360-368	G95	preview	P360	E.preview、exception	preview	3	浅色 chart	通过 HTML	2 次	1 次	0
+E11	E	只把输入换成 header 片段	E.show	核对首次调用返回值	读取状态和输入长度	rendered，size 为 22	这里记的是输入长度，实际预览页为 218 字符。	WidgetRenderer.show_widget	370-376	G27	receipt	P370	E.answer、files	receipt	3	浅色 chart	通过 HTML	2 次	1 次	0
+F01	F	只把 E 的 header 换成 head	F.guide	助手的调用标记起初为假	通过工具分发请求 chart	调用标记为真	标记先更新，才交给设计对象查模块。	VisualizerAgent.handle_tool_call	435-440	G19	guide	P435	F.flag	guide	0	已调用	待提供	0 次	0 次	0
+F02	F	只把 E 的 header 换成 head	F.guide	检查设计对象的加载集合	按名称取规则	载入 浅色 chart	本次指引来自 chart，颜色采用浅色主题。	DesignGuide.read_me	212-225	G52	module	P205	F.modules	module	0	浅色 chart	待提供	0 次	0 次	0
+F03	F	只把 E 的 header 换成 head	F.input	实验给出静态片段	准备 widget_code	head，18 字符	只包含 Q3 和 24，未执行内容。	VisualizerAgent.tools	411-426	G27	code	P411	F.input_size	code	1	浅色 chart	head	0 次	0 次	0
+F04	F	只把 E 的 header 换成 head	F.show	收到 show_widget 请求	只看助手的调用标记	进入渲染器	这里没有检查具体加载了哪个模块。	VisualizerAgent.handle_tool_call	442-448	G27	gate	P442	F.render、flag	gate	0	浅色 chart	head	0 次	0 次	0
+F05	F	只把 E 的 header 换成 head	F.show	请求中给了两条消息	逐条记录等待请求	两次，各 0.3 秒	等待接口是替身。打印提示发生在格式检查之前。	WidgetRenderer.show_widget	325-331	G90	loading	P317	F.sleeps	loading	1	浅色 chart	head	0 次	0 次	0
+F06	F	只把 E 的 header 换成 head	F.show	输入为 head	检查去空白后是否以小写 SVG 标签开头	走 HTML 分支	按文本开头区分，尚未验证格式。	WidgetRenderer.show_widget	333-334	G90	kind	P333	F.input_size、answer	kind	1	浅色 chart	HTML head	0 次	0 次	0
+F07	F	只把 E 的 header 换成 head	F.show	head	查文档外壳标签	文档头被拒	head 表示文档头，不能作为这里的片段。	WidgetRenderer.show_widget	339-343	G109	validate	P339	F.answer	validate	1	浅色 chart	文档头被拒	0 次	0 次	1
+F08	F	只把 E 的 header 换成 head	F.show	文档头被拒	跳过文件写入	没有文件	错误先返回，组件计数也没增加。	WidgetRenderer.show_widget	339-343	G95	save	P339	F.count、writes	save	2	浅色 chart	文档头被拒	0 次	0 次	0
+F09	F	只把 E 的 header 换成 head	F.show	没有原始文件	跳过包装	未发生第二次写入	流程已在前面结束。	WidgetRenderer.show_widget	339-343	G95	wrap	P339	F.writes、files	wrap	2	浅色 chart	文档头被拒	0 次	0 次	0
+F10	F	只把 E 的 header 换成 head	F.show	未保存	不发预览请求	预览次数 0	没有真正打开浏览器。	WidgetRenderer.show_widget	339-343	G95	preview	P339	F.preview、exception	preview	3	浅色 chart	文档头被拒	0 次	0 次	0
+F11	F	只把 E 的 header 换成 head	F.show	核对首次调用返回值	读最早返回的错误	文档头被拒	写入和预览请求均为零。	WidgetRenderer.show_widget	339-343	G27	receipt	P339	F.answer、files	receipt	3	浅色 chart	文档头被拒	0 次	0 次	1
+G01	G	只让预览接口抛出异常	G.guide	助手的调用标记起初为假	通过工具分发请求 chart	调用标记为真	标记先更新，才交给设计对象查模块。	VisualizerAgent.handle_tool_call	435-440	G19	guide	P435	G.flag	guide	0	已调用	待提供	0 次	0 次	0
+G02	G	只让预览接口抛出异常	G.guide	检查设计对象的加载集合	按名称取规则	载入 浅色 chart	本次指引来自 chart，颜色采用浅色主题。	DesignGuide.read_me	212-225	G52	module	P205	G.modules	module	0	浅色 chart	待提供	0 次	0 次	0
+G03	G	只让预览接口抛出异常	G.input	四季数量为 12、18、24、16	由数值和配色生成四根柱子	宽 680，2320 字符	柱高为 140、210、280、186。	svg_bar_chart	268-298	G85	code	P268	G.input_size	code	1	浅色 chart	宽 680	0 次	0 次	0
+G04	G	只让预览接口抛出异常	G.show	收到 show_widget 请求	只看助手的调用标记	进入渲染器	这里没有检查具体加载了哪个模块。	VisualizerAgent.handle_tool_call	442-448	G27	gate	P442	G.render、flag	gate	0	浅色 chart	宽 680	0 次	0 次	0
+G05	G	只让预览接口抛出异常	G.show	请求中给了两条消息	逐条记录等待请求	两次，各 0.3 秒	等待接口是替身。打印提示发生在格式检查之前。	WidgetRenderer.show_widget	325-331	G90	loading	P317	G.sleeps	loading	1	浅色 chart	宽 680	0 次	0 次	0
+G06	G	只让预览接口抛出异常	G.show	输入为 宽 680	检查去空白后是否以小写 SVG 标签开头	走 SVG 分支	按文本开头区分，尚未验证格式。	WidgetRenderer.show_widget	333-334	G90	kind	P333	G.input_size、answer	kind	1	浅色 chart	SVG 宽 680	0 次	0 次	0
+G07	G	只让预览接口抛出异常	G.show	宽 680	查 viewBox 起始三项	检查通过	前缀为 0 0 680，仍需另行检查几何位置。	WidgetRenderer.show_widget	335-337	G109	validate	P333	G.answer	validate	1	浅色 chart	通过 SVG	0 次	0 次	0
+G08	G	只让预览接口抛出异常	G.show	检查通过	计数加一后写入原始代码	Doc_review_Q.svg	第一次写入 2320 字符。标题空格和正斜线均换为下划线。	WidgetRenderer.show_widget	345-350	G95	save	P345	G.count、writes	save	2	浅色 chart	通过 SVG	1 次	0 次	0
+G09	G	只让预览接口抛出异常	G.show	已保存原始代码	无需写入预览页	保存原始 SVG	SVG 不做 HTML 包装。	WidgetRenderer.show_widget	352-358	G95	wrap	P352	G.writes、files	wrap	2	浅色 chart	通过 SVG	1 次	0 次	0
+G10	G	只让预览接口抛出异常	G.show	已保存，未查预览结果	调用预览替身	替身抛出异常	程序捕获了异常。没有启动浏览器。	WidgetRenderer.show_widget	360-368	G95	preview	P360	G.preview、exception	preview	3	浅色 chart	通过 SVG	1 次	1 次异常	1
+G11	G	只让预览接口抛出异常	G.show	核对首次调用返回值	读取状态和输入长度	rendered，size 为 2320	回执不能证明图已显示。	WidgetRenderer.show_widget	370-376	G27	receipt	P370	G.answer、files	receipt	3	浅色 chart	通过 SVG	1 次	1 次异常	0
+H01	H	只改用深色主题重建柱形图	H.guide	助手的调用标记起初为假	通过工具分发请求 chart	调用标记为真	标记先更新，才交给设计对象查模块。	VisualizerAgent.handle_tool_call	435-440	G19	guide	P435	H.flag	guide	0	已调用	待提供	0 次	0 次	0
+H02	H	只改用深色主题重建柱形图	H.guide	检查设计对象的加载集合	按名称取规则	载入 深色 chart	主色换为 #60a5fa。	DesignGuide.read_me	212-225	G52	module	P205	H.modules	module	0	深色 chart	待提供	0 次	0 次	0
+H03	H	只改用深色主题重建柱形图	H.input	四季数量为 12、18、24、16	由数值和配色生成四根柱子	宽 680，2320 字符	柱高为 140、210、280、186。	svg_bar_chart	268-298	G85	code	P268	H.input_size	code	1	深色 chart	宽 680	0 次	0 次	0
+H04	H	只改用深色主题重建柱形图	H.show	收到 show_widget 请求	只看助手的调用标记	进入渲染器	这里没有检查具体加载了哪个模块。	VisualizerAgent.handle_tool_call	442-448	G27	gate	P442	H.render、flag	gate	0	深色 chart	宽 680	0 次	0 次	0
+H05	H	只改用深色主题重建柱形图	H.show	请求中给了两条消息	逐条记录等待请求	两次，各 0.3 秒	等待接口是替身。打印提示发生在格式检查之前。	WidgetRenderer.show_widget	325-331	G90	loading	P317	H.sleeps	loading	1	深色 chart	宽 680	0 次	0 次	0
+H06	H	只改用深色主题重建柱形图	H.show	输入为 宽 680	检查去空白后是否以小写 SVG 标签开头	走 SVG 分支	按文本开头区分，尚未验证格式。	WidgetRenderer.show_widget	333-334	G90	kind	P333	H.input_size、answer	kind	1	深色 chart	SVG 宽 680	0 次	0 次	0
+H07	H	只改用深色主题重建柱形图	H.show	宽 680	查 viewBox 起始三项	检查通过	前缀为 0 0 680，仍需另行检查几何位置。	WidgetRenderer.show_widget	335-337	G109	validate	P333	H.answer	validate	1	深色 chart	通过 SVG	0 次	0 次	0
+H08	H	只改用深色主题重建柱形图	H.show	检查通过	计数加一后写入原始代码	Doc_review_Q.svg	第一次写入 2320 字符。标题空格和正斜线均换为下划线。	WidgetRenderer.show_widget	345-350	G95	save	P345	H.count、writes	save	2	深色 chart	通过 SVG	1 次	0 次	0
+H09	H	只改用深色主题重建柱形图	H.show	已保存原始代码	无需写入预览页	保存原始 SVG	SVG 不做 HTML 包装。	WidgetRenderer.show_widget	352-358	G95	wrap	P352	H.writes、files	wrap	2	深色 chart	通过 SVG	1 次	0 次	0
+H10	H	只改用深色主题重建柱形图	H.show	已保存，未查预览结果	调用预览替身	替身返回 False	没有真正打开浏览器。	WidgetRenderer.show_widget	360-368	G95	preview	P360	H.preview、exception	preview	3	深色 chart	通过 SVG	1 次	1 次	0
+H11	H	只改用深色主题重建柱形图	H.show	核对首次调用返回值	读取状态和输入长度	rendered，size 为 2320	回执不能证明图已显示。	WidgetRenderer.show_widget	370-376	G27	receipt	P370	H.answer、files	receipt	3	深色 chart	通过 SVG	1 次	1 次	0

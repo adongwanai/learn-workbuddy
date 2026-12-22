@@ -1,0 +1,76 @@
+---
+import Frame from './Frame.astro'
+import {local,source,studyLink} from './course'
+---
+<Frame title="版本对比">
+<h1>版本对比</h1><p class="sub">选择两章，比较工具、顶层函数和类。</p>
+<form id="choices">{['A','B'].map((id,i)=><>
+{i===1&&<span aria-hidden="true">→</span>}
+<label>版本 {id}
+<select name={id}><option value="">-- 选择章节 --</option>
+{local.map(item=><option value={item.key}>{item.key}　{item.title}</option>)}
+</select></label></>)}</form>
+<div aria-live="polite" class="empty" id="delta">请在上方选择两个版本进行对比。</div>
+<noscript>可直接打开下面各章的固定源码进行对照。</noscript>
+<div class="pair" id="pair">
+{local.map(c=><article class="box" id={'code-'+c.key}>
+<h2><a href={c.href}>{c.key} · {c.title}</a></h2>
+<p>{c.question}</p>
+<p>{c.facts!.loc} 行　{c.facts!.tools.length} 个静态工具名</p>
+<code>{c.facts!.tools.join(' · ')||'未提取到静态工具名'}</code>
+<details><summary>查看顶层函数与类</summary>
+{c.facts!.symbols.map(s=><a class="symbol" href={c.key==='s02'?source(c.key,s.line):studyLink(c,'source')} data-line={source(c.key,s.line)}>{s.kind} · {s.name}　L{s.line}</a>)}</details>
+<div class="actions"><a href={studyLink(c,'source')}>通读源码</a><a href={studyLink(c,'simulate')}>观察运行分支</a></div>
+</article>)}
+</div>
+<p class="note">工具名取自固定版源码中的声明和注册表，包含延迟工具。同名工具的参数和行为也可能不同。要比较运行结果，请先让两章使用相同的输入。</p>
+</Frame>
+<script>
+import {local} from './course'
+const selectors=document.querySelectorAll<HTMLSelectElement>('#choices select')
+const delta=document.querySelector<HTMLElement>('#delta')!
+const cards=Array.from(document.querySelectorAll<HTMLElement>('#pair article'))
+function update(){
+ const [a,b]=Array.from(selectors,s=>local.find(c=>c.key===s.value))
+ const ready=a&&b&&a!==b
+ cards.forEach(card=>{
+   card.hidden=!ready||![a,b].some(c=>card.id==='code-'+c!.key)
+   card.style.order=card.id==='code-'+a?.key?'0':'1'
+ })
+ delta.classList.toggle('empty',!ready)
+ if(!ready||!a||!b){
+   delta.textContent=a&&a===b?'已选同一章，请换一个版本。':'请在上方选择两个版本进行对比。'
+   return
+ }
+ const x=a.facts!,y=b.facts!
+ const names=x.symbols.map(s=>s.kind+' '+s.name)
+ const additions=y.symbols.map(s=>s.kind+' '+s.name).filter(n=>!names.includes(n))
+ const removed=x.symbols.filter(s=>!y.symbols.some(t=>t.kind===s.kind&&t.name===s.name))
+ const lines=y.loc-x.loc
+ const describe=(items:string[])=>items.join('、')||'无'
+ delta.replaceChildren()
+ for(const message of [
+   a.key+' → '+b.key+'　代码行数变化 '+(lines>0?'+':'')+lines,
+   '仅 A 声明的工具　'+describe(x.tools.filter(t=>!y.tools.includes(t))),
+   '仅 B 声明的工具　'+describe(y.tools.filter(t=>!x.tools.includes(t))),
+   '共同工具名　'+describe(x.tools.filter(t=>y.tools.includes(t))),
+   '仅 A 有的顶层定义　'+describe(removed.map(s=>s.kind+' '+s.name)),
+   'B 多出的顶层定义　'+describe(additions),
+   'B 章教学重点　'+y.changes.join(' · ')
+ ]){
+   const p=document.createElement('p');p.textContent=message;delta.append(p)
+ }
+}
+function read(){
+ const params=new URLSearchParams(location.search)
+ selectors.forEach(s=>s.value=params.get(s.name)??'')
+ update()
+}
+selectors.forEach(s=>s.onchange=()=>{
+ const url=new URL(location.href)
+ selectors.forEach(item=>item.value?url.searchParams.set(item.name,item.value):url.searchParams.delete(item.name))
+ history.pushState(null,'',url);update()
+})
+addEventListener('popstate',read)
+read()
+</script>
