@@ -19,11 +19,6 @@
   </a>
 </p>
 
-<p align="center">
-  <a href="https://learn-workbuddy.vercel.app/zh/"><strong>打开交互教学站 ↗</strong></a> · <a href="./website/README.md">参与网站开发</a><br>
-  <sub>24 章中文课程 · 逐步推演 · 对照源码 · 无需 API Key</sub>
-</p>
-
 <table align="center">
   <tr>
     <td align="center"><b>📚 24章</b><br/><sub>从 agent loop 到审计沙盒</sub></td>

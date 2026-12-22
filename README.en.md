@@ -18,11 +18,6 @@
   </a>
 </p>
 
-<p align="center">
-  <a href="https://learn-workbuddy.vercel.app/zh/"><strong>Explore the interactive course ↗</strong></a> · <a href="./website/README.en.md">Contribute to the site</a><br>
-  <sub>24 chapters in Chinese · Step through each example · No API key required</sub>
-</p>
-
 <table align="center">
   <tr>
 <td align="center"><b>📚 Chapter 24</b><br/><sub>From agent loop to audit sandbox</sub></td>
