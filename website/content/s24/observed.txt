@@ -1,0 +1,161 @@
+{
+  "approvals": {
+    "consoleAccepted": 2,
+    "consoleDenied": 5,
+    "escapeRejectedByPathCheck": true,
+    "realWrites": 0,
+    "writeHandlerTotals": [
+      0,
+      1,
+      2,
+      2
+    ]
+  },
+  "loop": {
+    "auditBeforeClose": [
+      "session_create",
+      "user_input",
+      "permission_denied",
+      "tool_execute",
+      "tool_result",
+      "protocol_error",
+      "agent_complete"
+    ],
+    "calls": 2,
+    "handlerDelta": 0,
+    "toolResultIDs": [
+      "u",
+      "w"
+    ],
+    "trace": [
+      "message",
+      "model_response",
+      "function_call_result",
+      "model_response"
+    ],
+    "usage": [
+      {
+        "call_count": 1,
+        "tool_name": "write_file"
+      }
+    ]
+  },
+  "rag": {
+    "artifacts": "both hashes matched each time",
+    "changedConflictKeyAccepted": true,
+    "checks": [
+      "compaction_preserved_proof",
+      "context_assembled",
+      "durable_proof_assembled",
+      "query_recalled",
+      "recall_selected",
+      "remote_memory_restarted",
+      "remote_memory_unique",
+      "retrieval_evidence_captured",
+      "retrieval_evidence_replayed",
+      "tool_executed",
+      "transcript_replayed",
+      "workspace_memory_restarted"
+    ],
+    "contentSpaceChangesID": true,
+    "counts": [
+      [
+        2,
+        2,
+        5
+      ],
+      [
+        2,
+        4,
+        5
+      ]
+    ],
+    "distinctQueries": true,
+    "distinctSessions": true,
+    "lastSelectionBeforeNewRecall": true,
+    "legacyProofs": 0,
+    "listCallsAfterTwoAttempts": 2,
+    "memoryReused": [
+      false,
+      true
+    ],
+    "missingCandidateRejected": true,
+    "proofOnlyToolDelta": 0,
+    "rejected": "default",
+    "replayRejects": [
+      "rank",
+      "source",
+      "selected",
+      "duplicate",
+      "reject",
+      "query",
+      "version",
+      "format",
+      "hit list",
+      "hit object",
+      "duplicate hit",
+      "no query",
+      "candidate"
+    ],
+    "selected": "workspace",
+    "types": [
+      "message",
+      "recall_result",
+      "memory_context_selected",
+      "function_call_result",
+      "message"
+    ]
+  },
+  "selection": {
+    "baseline": {
+      "U": "authority_loser",
+      "W": "selected"
+    },
+    "low": {
+      "U": "selected",
+      "W": "low_confidence"
+    },
+    "unlinked": {
+      "U": "selected",
+      "W": "selected"
+    },
+    "zero": {
+      "U": "authority_loser",
+      "W": "char_budget_exceeded"
+    }
+  },
+  "upstreamBodies": {
+    "test_adversarial_personal_zone_operations": 6,
+    "test_comprehensive_agent_blocks_over_limit_view_before_provider": 1,
+    "test_mv_desktop_is_high_risk_blocked_like_s23": 1,
+    "test_permissions_require_real_approval_and_unknown_tools_deny": 1,
+    "test_rag_memory_harness_replays_selected_context_after_restart": 1,
+    "test_rag_memory_harness_reuses_fact_but_keeps_retry_evidence": 1,
+    "test_read_file_directory_is_already_a_tool_result": 1,
+    "test_read_file_non_utf8_returns_tool_result": 2,
+    "test_read_file_preserves_text_replaces_bytes_and_limits_output": 1,
+    "test_remote_fact_recovers_only_a_matching_concurrent_winner": 1,
+    "test_replayed_retrieval_evidence_fails_closed_on_selection_mismatch": 1,
+    "test_s14_compaction_cannot_rewrite_or_backfill_retrieval_proof": 1,
+    "test_s24_list_files_tool_accepts_directory_iterators": 1,
+    "test_tool_views_derive_from_one_registry": 1,
+    "test_workspace_memory_scopes_jsonl_by_project": 1
+  },
+  "walkthrough": [
+    "turn 1: blocks=['tool_use']",
+    "tool_result call_1",
+    "walkthrough complete",
+    "query -> recall -> select -> context -> tool -> transcript/memory -> restart",
+    "rag memory harness: OK",
+    "selected: 1, rejected: 1, proof: 1",
+    "restart: transcript=5 events",
+    "retrieval_proof=yes",
+    "retry: OK, memory_records=reused, remote_records=2"
+  ],
+  "workspace": {
+    "cwdMismatchRejected": true,
+    "onDisk": 7,
+    "scoped": true,
+    "window": 6
+  }
+}

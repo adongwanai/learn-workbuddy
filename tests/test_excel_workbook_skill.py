@@ -3,6 +3,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 from datetime import date, datetime
@@ -18,14 +19,24 @@ SKILL_MD = SKILL_DIR / "SKILL.md"
 SCRIPT = SKILL_DIR / "scripts" / "workbook_tool.py"
 
 
-def run_tool(*args: str) -> subprocess.CompletedProcess[str]:
+def run_tool(
+    *args: str, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [sys.executable, str(SCRIPT), *args],
         cwd=ROOT,
         capture_output=True,
         text=True,
         check=False,
+        env=env,
     )
+
+
+def env_without_libreoffice(tmp_path: Path) -> dict[str, str]:
+    """PATH 只指向空目录，让 recalc 确定走"只设置重算标记"的分支。"""
+    empty_bin = tmp_path / "no-office-bin"
+    empty_bin.mkdir(exist_ok=True)
+    return {**os.environ, "PATH": str(empty_bin)}
 
 
 def json_output(result: subprocess.CompletedProcess[str]) -> dict:
@@ -200,13 +211,42 @@ def test_create_inspect_edit_validate_and_recalc(tmp_path: Path) -> None:
     assert validated.returncode == 0, validated.stderr
     assert json_output(validated)["status"] == "passed"
 
-    recalculated = run_tool("recalc", str(edited))
+    # 本机装了 LibreOffice 时 recalc 会真的重算并用 LibreOffice 的输出覆盖文件，
+    # 重算标记会被 LibreOffice 重写；这里固定走无 LibreOffice 分支来检查标记，
+    # 真重算分支由 test_recalc_with_libreoffice_writes_cached_values 覆盖。
+    recalculated = run_tool(
+        "recalc", str(edited), env=env_without_libreoffice(tmp_path)
+    )
     assert recalculated.returncode == 0, recalculated.stderr
-    assert json_output(recalculated)["status"] in {"unavailable", "recalculated"}
+    assert json_output(recalculated)["status"] == "unavailable"
     workbook = load_workbook(edited, data_only=False)
     assert workbook.calculation.calcMode == "auto"
     assert workbook.calculation.fullCalcOnLoad is True
     assert workbook.calculation.forceFullCalc is True
+
+
+@pytest.mark.skipif(
+    not (shutil.which("soffice") or shutil.which("libreoffice")),
+    reason="未安装 LibreOffice，无法执行真实重算",
+)
+def test_recalc_with_libreoffice_writes_cached_values(tmp_path: Path) -> None:
+    workbook_path = tmp_path / "recalc.xlsx"
+    workbook = __import__("openpyxl").Workbook()
+    sheet = workbook.active
+    sheet.title = "销售数据"
+    sheet["A1"] = 120
+    sheet["B1"] = "=A1*1.1"
+    workbook.save(workbook_path)
+    assert load_workbook(workbook_path, data_only=True)["销售数据"]["B1"].value is None
+
+    result = run_tool("recalc", str(workbook_path))
+    assert result.returncode == 0, result.stderr
+    assert json_output(result)["status"] == "recalculated"
+
+    cached = load_workbook(workbook_path, data_only=True)["销售数据"]
+    assert cached["B1"].value == pytest.approx(132)
+    formulas = load_workbook(workbook_path, data_only=False)["销售数据"]
+    assert formulas["B1"].value == "=A1*1.1"
 
 
 def test_failures_are_explicit(tmp_path: Path) -> None:

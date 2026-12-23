@@ -946,7 +946,7 @@ def build_identity() -> str | None:
                             ("USER", "persona/user.md")]:
         filepath = identity_dir / filename
         if filepath.exists():
-            content = filepath.read_text().strip()
+            content = filepath.read_text(encoding="utf-8").strip()
             if content:
                 parts.append(f"## {name}\n{content}")
 
@@ -1369,7 +1369,7 @@ def run_bash(command: str) -> str:
     import subprocess
     try:
         r = subprocess.run(command, shell=True, cwd=WORKDIR,
-                           capture_output=True, text=True, timeout=30)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
         return (r.stdout + r.stderr).strip()[:3000] or "(no output)"
     except Exception as e:
         return f"Error: {e}"
@@ -1379,7 +1379,7 @@ def run_read(path: str) -> str:
         p = (WORKDIR / path).resolve()
         if not p.is_relative_to(WORKDIR):
             return "Error: path escapes workspace"
-        return p.read_text()[:3000]
+        return p.read_text(encoding="utf-8", errors="replace")[:3000]
     except Exception as e:
         return f"Error: {e}"
 

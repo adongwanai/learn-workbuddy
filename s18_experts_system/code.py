@@ -306,7 +306,7 @@ You are now operating as: {expert.name} ({expert.expert_id})
 def run_bash(command: str) -> str:
     import subprocess
     try:
-        r = subprocess.run(command, shell=True, cwd=WORKDIR, capture_output=True, text=True, timeout=120)
+        r = subprocess.run(command, shell=True, cwd=WORKDIR, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
         out = (r.stdout + r.stderr).strip()
         return out[:5000] if out else "(no output)"
     except subprocess.TimeoutExpired:
@@ -314,14 +314,14 @@ def run_bash(command: str) -> str:
 
 def run_read(path: str) -> str:
     try:
-        return safe_path(path).read_text()[:5000]
+        return safe_path(path).read_text(encoding="utf-8", errors="replace")[:5000]
     except Exception as e:
         return f"Error: {e}"
 
 def run_write(path: str, content: str) -> str:
     try:
         fp = safe_path(path); fp.parent.mkdir(parents=True, exist_ok=True)
-        fp.write_text(content)
+        fp.write_text(content, encoding="utf-8")
         return f"Wrote {len(content)} bytes to {path}"
     except Exception as e:
         return f"Error: {e}"

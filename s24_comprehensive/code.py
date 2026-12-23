@@ -213,7 +213,7 @@ class AuditLog:
     def _last_hash(self) -> str:
         if not self.path.exists():
             return GENESIS_HASH
-        lines = self.path.read_text().strip().split("\n")
+        lines = self.path.read_text(encoding="utf-8").strip().split("\n")
         if not lines or not lines[0]:
             return GENESIS_HASH
         try:
@@ -234,7 +234,7 @@ class AuditLog:
     def verify(self) -> tuple[bool, int]:
         if not self.path.exists():
             return True, 0
-        entries = [json.loads(l) for l in self.path.read_text().strip().split("\n") if l]
+        entries = [json.loads(l) for l in self.path.read_text(encoding="utf-8").strip().split("\n") if l]
         prev = GENESIS_HASH
         for i, e in enumerate(entries):
             data = {k: v for k, v in e.items() if k != "hash"}
@@ -249,7 +249,7 @@ class AuditLog:
     def entries(self):
         if not self.path.exists():
             return []
-        return [json.loads(l) for l in self.path.read_text().strip().split("\n") if l]
+        return [json.loads(l) for l in self.path.read_text(encoding="utf-8").strip().split("\n") if l]
 
 
 class Transcript:
@@ -262,7 +262,7 @@ class Transcript:
     def append(self, event: dict) -> None:
         sequence = 1
         if self.path.exists():
-            sequence += sum(1 for line in self.path.read_text().split("\n") if line)
+            sequence += sum(1 for line in self.path.read_text(encoding="utf-8").split("\n") if line)
         record = {"schema_version": 1, "sequence": sequence,
                   "recorded_at": datetime.now(timezone.utc).isoformat(), **event}
         encoded = (json.dumps(record, ensure_ascii=False) + "\n").encode()
@@ -279,7 +279,7 @@ class Transcript:
         if not self.path.exists():
             return []
         records = []
-        for line_number, line in enumerate(self.path.read_text().split("\n"), start=1):
+        for line_number, line in enumerate(self.path.read_text(encoding="utf-8").split("\n"), start=1):
             if not line.strip():
                 continue
             try:
@@ -310,7 +310,7 @@ class Memory:
 
     def _init_files(self):
         if not self.user_memory.exists():
-            self.user_memory.write_text("# User Memory\n\n## Preferences\n- Prefers concise responses\n- Uses Python\n\n")
+            self.user_memory.write_text("# User Memory\n\n## Preferences\n- Prefers concise responses\n- Uses Python\n\n", encoding="utf-8")
 
     def append_workspace(self, entry: str):
         """s10: Append one scoped JSONL fact; distillation remains owned by s10."""
@@ -332,7 +332,7 @@ class Memory:
         if not self.workspace_log.exists():
             return ""
         facts = []
-        for line in self.workspace_log.read_text().rstrip("\n").split("\n")[-6:]:
+        for line in self.workspace_log.read_text(encoding="utf-8").rstrip("\n").split("\n")[-6:]:
             try:
                 payload = json.loads(line)
             except json.JSONDecodeError:
@@ -343,14 +343,14 @@ class Memory:
 
     def get_user_memory(self) -> str:
         """s11: User-level preferences."""
-        return self.user_memory.read_text()[:1000]
+        return self.user_memory.read_text(encoding="utf-8")[:1000]
 
     def get_cloud_profile(self) -> str:
         """s12: Simulated cloud profile (in real WorkBuddy, fetched from server)."""
         return "Cloud Profile: Software engineer, works on desktop apps, prefers TypeScript."
 
     def update_user_memory(self, addition: str):
-        with open(self.user_memory, "a") as f:
+        with open(self.user_memory, "a", encoding="utf-8") as f:
             f.write(f"- {addition}\n")
 
 
@@ -479,7 +479,7 @@ def run_bash(command: str) -> str:
         return f"Error: {level} — command blocked by sandbox"
     try:
         r = subprocess.run(command, shell=True, cwd=os.getcwd(),
-                           capture_output=True, text=True, timeout=60)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         out = (r.stdout + r.stderr).strip()
         return out[:50000] if out else "(no output)"
     except subprocess.TimeoutExpired:
@@ -520,7 +520,7 @@ def _read_file(inputs: dict) -> str:
 
 
 def _write_file(inputs: dict) -> str:
-    _scoped_path(inputs["path"]).write_text(inputs["content"])
+    _scoped_path(inputs["path"]).write_text(inputs["content"], encoding="utf-8")
     return "File written"
 
 

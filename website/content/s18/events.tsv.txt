@@ -1,0 +1,77 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	保持架构师追问	A.seed	新建管理器	把三份预设转换成字典	三个编号都可查	当前对象和会话编号都为空	ExpertManager.__init__	222-230	G14	cache	P222	A.cache	seed	0	无，缓存三份	基础提示	零条	未请求	0
+A02	A	保持架构师追问	A.pick	缓存准备完毕	查询 SoftwareCompany	用缓存内容构造一个包	只查找不会改变当前选择	ExpertManager.get_expert	246-251	G50	cache	P246	A.start	pick	0	找到架构师	基础提示	零条	未请求	0
+A03	A	保持架构师追问	A.activate	已找到专家	设置当前对象和会话编号	已选架构师	五条准则、四个技能名	ExpertManager.activate	260-268	G60	cache	P253	A.start / guide_count	activate	0	架构师	基础提示	零条	未请求	0
+A04	A	保持架构师追问	A.ask	对话还是空的	追加小林的问题	先看重复创建还是说明缺图？	第一条消息来自用户	ExpertAgent.run	363-365	G65	prompt	P363	A.sent[0].n	ask	2	架构师	基础提示	一条	未请求	0
+A05	A	保持架构师追问	A.prompt	准备发出第一轮请求	基础提示后附专家段	加入专门说明、准则和技能名	系统提示单独发送，不增加对话条数	ExpertManager.build_system_prompt	277-299	G35	prompt	P277	A.sent[0].expert / skills	prompt	1	架构师	架构师要求	一条	未请求	0
+A06	A	保持架构师追问	A.answer	第一轮只有一个问题	追加记录器预设的助手回复	先核对重试。	现在是一问一答	ExpertAgent.run	375-381	G87	prompt	P363	A.before_follow，首轮回信见 first	answer	2	架构师	架构师要求	两条	未请求	0
+A07	A	保持架构师追问	A.follow	追问前有 2 条消息	追加「依据是什么？」	这次请求带 3 条消息	包括原问题和先前的回复	ExpertAgent.run	363-365	G65	switching	P363	A.sent[1].n	follow	2	架构师	架构师要求	三条	未请求	0
+A08	A	保持架构师追问	A.send	准备再次请求模型	按当前对象重建提示并发送	只有一个专家段	旧回答仍在对话里	ExpertAgent.run	367-374	G87	switching	P363	A.sent[1].base / expert	send	1	架构师	架构师要求	三条	未请求	0
+A09	A	保持架构师追问	A.finish	追问已发出	追加最后一条固定回信	结束时共 4 条消息	两次都未调用任何工具	ExpertAgent.run	375-381	G87	switching	P363	A.final	finish	2	架构师	架构师要求	四条	未请求	0
+B01	B	换成趋势研究员	B.seed	新建管理器	把三份预设转换成字典	三个编号都可查	当前对象和会话编号都为空	ExpertManager.__init__	222-230	G14	cache	P222	B.cache	seed	0	无，缓存三份	基础提示	零条	未请求	0
+B02	B	换成趋势研究员	B.pick	缓存准备完毕	查询 SoftwareCompany	用缓存内容构造一个包	只查找不会改变当前选择	ExpertManager.get_expert	246-251	G50	cache	P246	B.start	pick	0	找到架构师	基础提示	零条	未请求	0
+B03	B	换成趋势研究员	B.activate	已找到专家	设置当前对象和会话编号	已选架构师	五条准则、四个技能名	ExpertManager.activate	260-268	G60	cache	P253	B.start / guide_count	activate	0	架构师	基础提示	零条	未请求	0
+B04	B	换成趋势研究员	B.ask	对话还是空的	追加小林的问题	先看重复创建还是说明缺图？	第一条消息来自用户	ExpertAgent.run	363-365	G65	prompt	P363	B.sent[0].n	ask	2	架构师	基础提示	一条	未请求	0
+B05	B	换成趋势研究员	B.prompt	准备发出第一轮请求	基础提示后附专家段	加入专门说明、准则和技能名	系统提示单独发送，不增加对话条数	ExpertManager.build_system_prompt	277-299	G35	prompt	P277	B.sent[0].expert / skills	prompt	1	架构师	架构师要求	一条	未请求	0
+B06	B	换成趋势研究员	B.answer	第一轮只有一个问题	追加记录器预设的助手回复	先核对重试。	现在是一问一答	ExpertAgent.run	375-381	G87	prompt	P363	B.before_follow，首轮回信见 first	answer	2	架构师	架构师要求	两条	未请求	0
+B07	B	换成趋势研究员	B.switch	架构师已答	查 TrendResearcher	新包替换当前对象和编号	切换命令不计入对话	ExpertManager.activate	253-268	G83	switching	P253	B.after	switch	0	研究员	架构师要求	两条	未请求	0
+B08	B	换成趋势研究员	B.follow	追问前有 2 条消息	追加「依据是什么？」	这次请求带 3 条消息	包括原问题和先前的回复	ExpertAgent.run	363-365	G65	switching	P363	B.sent[1].n	follow	2	研究员	架构师要求	三条	未请求	0
+B09	B	换成趋势研究员	B.send	准备再次请求模型	按当前对象重建提示并发送	只有一个专家段	旧回答仍在对话里	ExpertAgent.run	367-374	G87	switching	P363	B.sent[1].base / expert	send	1	研究员	研究员要求	三条	未请求	0
+B10	B	换成趋势研究员	B.finish	追问已发出	追加最后一条固定回信	结束时共 4 条消息	两次都未调用任何工具	ExpertAgent.run	375-381	G87	switching	P363	B.final	finish	2	研究员	研究员要求	四条	未请求	0
+C01	C	研究员编号改成小写	C.seed	新建管理器	把三份预设转换成字典	三个编号都可查	当前对象和会话编号都为空	ExpertManager.__init__	222-230	G14	cache	P222	C.cache	seed	0	无，缓存三份	基础提示	零条	未请求	0
+C02	C	研究员编号改成小写	C.pick	缓存准备完毕	查询 SoftwareCompany	用缓存内容构造一个包	只查找不会改变当前选择	ExpertManager.get_expert	246-251	G50	cache	P246	C.start	pick	0	找到架构师	基础提示	零条	未请求	0
+C03	C	研究员编号改成小写	C.activate	已找到专家	设置当前对象和会话编号	已选架构师	五条准则、四个技能名	ExpertManager.activate	260-268	G60	cache	P253	C.start / guide_count	activate	0	架构师	基础提示	零条	未请求	0
+C04	C	研究员编号改成小写	C.ask	对话还是空的	追加小林的问题	先看重复创建还是说明缺图？	第一条消息来自用户	ExpertAgent.run	363-365	G65	prompt	P363	C.sent[0].n	ask	2	架构师	基础提示	一条	未请求	0
+C05	C	研究员编号改成小写	C.prompt	准备发出第一轮请求	基础提示后附专家段	加入专门说明、准则和技能名	系统提示单独发送，不增加对话条数	ExpertManager.build_system_prompt	277-299	G35	prompt	P277	C.sent[0].expert / skills	prompt	1	架构师	架构师要求	一条	未请求	0
+C06	C	研究员编号改成小写	C.answer	第一轮只有一个问题	追加记录器预设的助手回复	先核对重试。	现在是一问一答	ExpertAgent.run	375-381	G87	prompt	P363	C.before_follow，首轮回信见 first	answer	2	架构师	架构师要求	两条	未请求	0
+C07	C	研究员编号改成小写	C.switch	架构师已答	查 trendresearcher	编号未命中，仍是架构师	切换命令不计入对话	ExpertManager.activate	253-258	G83	switching	P253	C.after	switch	0	架构师	架构师要求	两条	未请求	1
+C08	C	研究员编号改成小写	C.follow	追问前有 2 条消息	追加「依据是什么？」	这次请求带 3 条消息	包括原问题和先前的回复	ExpertAgent.run	363-365	G65	switching	P363	C.sent[1].n	follow	2	架构师	架构师要求	三条	未请求	0
+C09	C	研究员编号改成小写	C.send	准备再次请求模型	按当前对象重建提示并发送	只有一个专家段	旧回答仍在对话里	ExpertAgent.run	367-374	G87	switching	P363	C.sent[1].base / expert	send	1	架构师	架构师要求	三条	未请求	0
+C10	C	研究员编号改成小写	C.finish	追问已发出	追加最后一条固定回信	结束时共 4 条消息	两次都未调用任何工具	ExpertAgent.run	375-381	G87	switching	P363	C.final	finish	2	架构师	架构师要求	四条	未请求	0
+D01	D	退出专家再追问	D.seed	新建管理器	把三份预设转换成字典	三个编号都可查	当前对象和会话编号都为空	ExpertManager.__init__	222-230	G14	cache	P222	D.cache	seed	0	无，缓存三份	基础提示	零条	未请求	0
+D02	D	退出专家再追问	D.pick	缓存准备完毕	查询 SoftwareCompany	用缓存内容构造一个包	只查找不会改变当前选择	ExpertManager.get_expert	246-251	G50	cache	P246	D.start	pick	0	找到架构师	基础提示	零条	未请求	0
+D03	D	退出专家再追问	D.activate	已找到专家	设置当前对象和会话编号	已选架构师	五条准则、四个技能名	ExpertManager.activate	260-268	G60	cache	P253	D.start / guide_count	activate	0	架构师	基础提示	零条	未请求	0
+D04	D	退出专家再追问	D.ask	对话还是空的	追加小林的问题	先看重复创建还是说明缺图？	第一条消息来自用户	ExpertAgent.run	363-365	G65	prompt	P363	D.sent[0].n	ask	2	架构师	基础提示	一条	未请求	0
+D05	D	退出专家再追问	D.prompt	准备发出第一轮请求	基础提示后附专家段	加入专门说明、准则和技能名	系统提示单独发送，不增加对话条数	ExpertManager.build_system_prompt	277-299	G35	prompt	P277	D.sent[0].expert / skills	prompt	1	架构师	架构师要求	一条	未请求	0
+D06	D	退出专家再追问	D.answer	第一轮只有一个问题	追加记录器预设的助手回复	先核对重试。	现在是一问一答	ExpertAgent.run	375-381	G87	prompt	P363	D.before_follow，首轮回信见 first	answer	2	架构师	架构师要求	两条	未请求	0
+D07	D	退出专家再追问	D.off	第一轮结束	清空当前对象和会话编号	只退出专家	原来的两条对话仍在	ExpertManager.deactivate	270-275	G71	reset	P270	D.after / before_follow	off	0	无	架构师要求	两条	未请求	0
+D08	D	退出专家再追问	D.follow	追问前有 2 条消息	追加「依据是什么？」	这次请求带 3 条消息	包括原问题和先前的回复	ExpertAgent.run	363-365	G65	reset	P363	D.sent[1].n	follow	2	无	架构师要求	三条	未请求	0
+D09	D	退出专家再追问	D.send	准备再次请求模型	按当前对象重建提示并发送	没有专家段	旧回答仍在对话里	ExpertAgent.run	367-374	G71	reset	P363	D.sent[1].base / expert	send	1	无	仅基础提示	三条	未请求	0
+D10	D	退出专家再追问	D.finish	追问已发出	追加最后一条固定回信	结束时共 4 条消息	两次都未调用任何工具	ExpertAgent.run	375-381	G71	reset	P363	D.final	finish	2	无	仅基础提示	四条	未请求	0
+E01	E	新管理器和新对话	E.seed	新建管理器	把三份预设转换成字典	三个编号都可查	当前对象和会话编号都为空	ExpertManager.__init__	222-230	G14	cache	P222	E.cache	seed	0	无，缓存三份	基础提示	零条	未请求	0
+E02	E	新管理器和新对话	E.pick	缓存准备完毕	查询 SoftwareCompany	用缓存内容构造一个包	只查找不会改变当前选择	ExpertManager.get_expert	246-251	G50	cache	P246	E.start	pick	0	找到架构师	基础提示	零条	未请求	0
+E03	E	新管理器和新对话	E.activate	已找到专家	设置当前对象和会话编号	已选架构师	五条准则、四个技能名	ExpertManager.activate	260-268	G60	cache	P253	E.start / guide_count	activate	0	架构师	基础提示	零条	未请求	0
+E04	E	新管理器和新对话	E.ask	对话还是空的	追加小林的问题	先看重复创建还是说明缺图？	第一条消息来自用户	ExpertAgent.run	363-365	G65	prompt	P363	E.sent[0].n	ask	2	架构师	基础提示	一条	未请求	0
+E05	E	新管理器和新对话	E.prompt	准备发出第一轮请求	基础提示后附专家段	加入专门说明、准则和技能名	系统提示单独发送，不增加对话条数	ExpertManager.build_system_prompt	277-299	G35	prompt	P277	E.sent[0].expert / skills	prompt	1	架构师	架构师要求	一条	未请求	0
+E06	E	新管理器和新对话	E.answer	第一轮只有一个问题	追加记录器预设的助手回复	先核对重试。	现在是一问一答	ExpertAgent.run	375-381	G87	prompt	P363	E.before_follow，首轮回信见 first	answer	2	架构师	架构师要求	两条	未请求	0
+E07	E	新管理器和新对话	E.reset	第一轮结束	另建管理器和对话对象	新列表没有消息	新管理器仍有三个包，未选专家	ExpertAgent.__init__	354-356	G71	reset	P354	E.after / before_follow	reset	2	无	基础提示	零条	未请求	0
+E08	E	新管理器和新对话	E.follow	追问前有 0 条消息	追加「依据是什么？」	这次请求带 1 条消息	没有上文	ExpertAgent.run	363-365	G65	reset	P363	E.sent[1].n	follow	2	无	基础提示	一条	未请求	0
+E09	E	新管理器和新对话	E.send	准备再次请求模型	按当前对象重建提示并发送	没有专家段	新问题没有上下文	ExpertAgent.run	367-374	G71	reset	P363	E.sent[1].base / expert	send	1	无	仅基础提示	一条	未请求	0
+E10	E	新管理器和新对话	E.finish	追问已发出	追加最后一条固定回信	结束时共 2 条消息	两次都未调用任何工具	ExpertAgent.run	375-381	G71	reset	P363	E.final	finish	2	无	仅基础提示	两条	未请求	0
+F01	F	架构师请求编辑	F.seed	新建管理器	把三份预设转换成字典	三个编号都可查	当前对象和会话编号都为空	ExpertManager.__init__	222-230	G14	cache	P222	F.cache	seed	0	无，缓存三份	基础提示	零条	未请求	0
+F02	F	架构师请求编辑	F.pick	缓存准备完毕	查询 SoftwareCompany	用缓存内容构造一个包	只查找不会改变当前选择	ExpertManager.get_expert	246-251	G50	cache	P246	F.start	pick	0	找到架构师	基础提示	零条	未请求	0
+F03	F	架构师请求编辑	F.activate	已找到专家	设置当前对象和会话编号	已选架构师	五条准则、四个技能名	ExpertManager.activate	260-268	G60	cache	P253	F.start / guide_count	activate	0	架构师	基础提示	零条	未请求	0
+F04	F	架构师请求编辑	F.ask	对话还是空的	追加小林的问题	先看重复创建还是说明缺图？	第一条消息来自用户	ExpertAgent.run	363-365	G65	prompt	P363	F.sent[0].n	ask	2	架构师	基础提示	一条	未请求	0
+F05	F	架构师请求编辑	F.prompt	准备发出第一轮请求	基础提示后附专家段	加入专门说明、准则和技能名	系统提示单独发送，不增加对话条数	ExpertManager.build_system_prompt	277-299	G35	prompt	P277	F.sent[0].expert / skills	prompt	1	架构师	架构师要求	一条	未请求	0
+F06	F	架构师请求编辑	F.request	固定提供三份工具定义	收到工具请求并追加助手消息	请求 edit_file	属于专家偏好	ExpertAgent.run	368-375	G30	tools	P363	F.tool / preferred	request	2	架构师	架构师要求	两条	未请求	0
+F07	F	架构师请求编辑	F.dispatch	请求 edit_file	按实际注册的名称查找	没有注册该名称	没有调用真实工具	ExpertAgent.run	383-390	G30	tools	P363	F.calls	dispatch	3	架构师	架构师要求	两条	无处理函数	1
+F08	F	架构师请求编辑	F.return	准备工具结果	按原请求编号 t1 回填	Unknown: edit_file	第三条为程序构造的结果消息	ExpertAgent.run	391-393	G65	reply	P363	F.reply / sent[1].n	return	2	架构师	架构师要求	三条	无处理函数	1
+F09	F	架构师请求编辑	F.finish	第二次请求带三条消息	重建提示，加入最终回复	工具循环结束	消息数相同，处理函数进入次数不同	ExpertAgent.run	367-381	G87	reply	P363	F.final	finish	2	架构师	架构师要求	四条	无处理函数	0
+G01	G	架构师请求读取	G.seed	新建管理器	把三份预设转换成字典	三个编号都可查	当前对象和会话编号都为空	ExpertManager.__init__	222-230	G14	cache	P222	G.cache	seed	0	无，缓存三份	基础提示	零条	未请求	0
+G02	G	架构师请求读取	G.pick	缓存准备完毕	查询 SoftwareCompany	用缓存内容构造一个包	只查找不会改变当前选择	ExpertManager.get_expert	246-251	G50	cache	P246	G.start	pick	0	找到架构师	基础提示	零条	未请求	0
+G03	G	架构师请求读取	G.activate	已找到专家	设置当前对象和会话编号	已选架构师	五条准则、四个技能名	ExpertManager.activate	260-268	G60	cache	P253	G.start / guide_count	activate	0	架构师	基础提示	零条	未请求	0
+G04	G	架构师请求读取	G.ask	对话还是空的	追加小林的问题	先看重复创建还是说明缺图？	第一条消息来自用户	ExpertAgent.run	363-365	G65	prompt	P363	G.sent[0].n	ask	2	架构师	基础提示	一条	未请求	0
+G05	G	架构师请求读取	G.prompt	准备发出第一轮请求	基础提示后附专家段	加入专门说明、准则和技能名	系统提示单独发送，不增加对话条数	ExpertManager.build_system_prompt	277-299	G35	prompt	P277	G.sent[0].expert / skills	prompt	1	架构师	架构师要求	一条	未请求	0
+G06	G	架构师请求读取	G.request	固定提供三份工具定义	收到工具请求并追加助手消息	请求 read_file	属于专家偏好	ExpertAgent.run	368-375	G30	tools	P363	G.tool / preferred	request	2	架构师	架构师要求	两条	未请求	0
+G07	G	架构师请求读取	G.dispatch	请求 read_file	按实际注册的名称查找	进入计数替身一次	没有调用真实工具	ExpertAgent.run	383-390	G30	tools	P363	G.calls	dispatch	3	架构师	架构师要求	两条	替身一次	0
+G08	G	架构师请求读取	G.return	准备工具结果	按原请求编号 t1 回填	计数回执	第三条为程序构造的结果消息	ExpertAgent.run	391-393	G65	reply	P363	G.reply / sent[1].n	return	2	架构师	架构师要求	三条	替身一次	0
+G09	G	架构师请求读取	G.finish	第二次请求带三条消息	重建提示，加入最终回复	工具循环结束	消息数相同，处理函数进入次数不同	ExpertAgent.run	367-381	G87	reply	P363	G.final	finish	2	架构师	架构师要求	四条	替身一次	0
+H01	H	设计师请求命令工具	H.seed	新建管理器	把三份预设转换成字典	三个编号都可查	当前对象和会话编号都为空	ExpertManager.__init__	222-230	G14	cache	P222	H.cache	seed	0	无，缓存三份	基础提示	零条	未请求	0
+H02	H	设计师请求命令工具	H.pick	缓存准备完毕	查询 UiDesigner	用缓存内容构造一个包	只查找不会改变当前选择	ExpertManager.get_expert	246-251	G50	cache	P246	H.start	pick	0	找到设计师	基础提示	零条	未请求	0
+H03	H	设计师请求命令工具	H.activate	已找到专家	设置当前对象和会话编号	已选设计师	五条准则、四个技能名	ExpertManager.activate	260-268	G60	cache	P253	H.start / guide_count	activate	0	设计师	基础提示	零条	未请求	0
+H04	H	设计师请求命令工具	H.ask	对话还是空的	追加小林的问题	先看重复创建还是说明缺图？	第一条消息来自用户	ExpertAgent.run	363-365	G65	prompt	P363	H.sent[0].n	ask	2	设计师	基础提示	一条	未请求	0
+H05	H	设计师请求命令工具	H.prompt	准备发出第一轮请求	基础提示后附专家段	加入专门说明、准则和技能名	系统提示单独发送，不增加对话条数	ExpertManager.build_system_prompt	277-299	G35	prompt	P277	H.sent[0].expert / skills	prompt	1	设计师	设计师要求	一条	未请求	0
+H06	H	设计师请求命令工具	H.request	固定提供三份工具定义	收到工具请求并追加助手消息	请求 bash	不在设计师偏好里	ExpertAgent.run	368-375	G30	tools	P363	H.tool / preferred	request	2	设计师	设计师要求	两条	未请求	0
+H07	H	设计师请求命令工具	H.dispatch	请求 bash	按实际注册的名称查找	进入计数替身一次	没有调用真实工具	ExpertAgent.run	383-390	G30	tools	P363	H.calls	dispatch	3	设计师	设计师要求	两条	替身一次	0
+H08	H	设计师请求命令工具	H.return	准备工具结果	按原请求编号 t1 回填	计数回执	第三条为程序构造的结果消息	ExpertAgent.run	391-393	G65	reply	P363	H.reply / sent[1].n	return	2	设计师	设计师要求	三条	替身一次	0
+H09	H	设计师请求命令工具	H.finish	第二次请求带三条消息	重建提示，加入最终回复	工具循环结束	消息数相同，处理函数进入次数不同	ExpertAgent.run	367-381	G87	reply	P363	H.final	finish	2	设计师	设计师要求	四条	替身一次	0

@@ -1,0 +1,29 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation
+A01	A	先搜索再执行	A.init	新会话	登记两类工具和两个入口	目录 8 行，已加载 0 项	画图 0 次，目录已有 image_gen	build_registry	575-589	G27	startup	P575	目录见 directory，A 初始化断言
+A02	A	精确名单	A.search	第一轮，已加载 0 项	检查名单，按名字查 image_gen	进入精确查找	名单只有一个名字，画图仍为 0 次	handle_tool_search	657-669	G44	discover	Z112	A.calls[0]
+A03	A	首次命中	A.search	缓存为空	复制说明到缓存，再把搜索结果打包回填，第一轮结束	已加载 image_gen	loaded，100 分，131 tokens，画图 0 次	_load_match	301-310	G52	discover	P301	A.records[0]，回填见 L850–856
+A04	A	同一张表	A.run	第二轮，拿到参数说明	进入延迟执行器，取函数，核对类别和名单	三项通过	传 prompt，尚未进入画图函数	handle_defer_execute	682-694	G65	execute	Z138	A.calls[1]，入口见 L830–838
+A05	A	有效参数	A.run	待调用	用默认尺寸组合模拟文件名	画图 1 次	显示 readme_comparison.png，无图片写入	mock_image_gen	385-387	G76	execute	P385	A.hits[0]
+A06	A	返回	A.run	模拟输出就绪	组成工具结果交给下一轮	第三轮无调用，结束	延迟执行请求 1 次，画图 1 次	agent_loop	850-856	G75	loop	P850	A.records[1]，A.stats
+B01	B	跳过搜索	B.init	新会话	按 A 登记	目录 8 行，已加载 0 项	目录相同，画图 0 次	build_registry	575-589	G27	startup	P575	目录见 directory，B 初始化断言
+B02	B	直接进入延迟执行器	B.run	第一轮，已加载 0 项	提交与 A 相同的 toolName 和 params	进入执行入口	延迟执行请求已计 1 次，画图 0 次	agent_loop	830-838	G61	execute	P830	B.calls[0]，B.stats
+B03	B	未加载	B.run	取得延迟工具的函数	核对已加载名单	返回错误	第三问首次分歧，请先搜索	handle_defer_execute	682-692	G71	execute	T098	B.records[0]
+B04	B	返回	B.run	错误文字就绪	回填后再问	第二轮结束	名单空，画图 0 次	agent_loop	850-856	G83	loop	P850	B.stats，B.hits
+C01	C	在 B 之前加一次无命中的查询	C.init	新会话	按 A 登记	目录 8 行，已加载 0 项	画图 0 次	build_registry	575-589	G27	startup	P575	目录见 directory，C 初始化断言
+C02	C	按用途查	C.search	第一轮，已加载 0 项	传入关键词 calendar	只给延迟工具评分	最多取 3 项，画图 0 次	handle_tool_search	668-674	G41	search	P268	C.calls[0]
+C03	C	得分都为零	C.search	没有候选	返回 missing 并打包，第一轮结束	名单仍空	明确报告 calendar 未命中	search	290-295	G81	search	T052	C.records[0]
+C04	C	同一执行请求	C.run	第二轮，配图参数齐全	查处理函数、类别和名单	与 B 一样被拒绝	查过别的词并未加载 image_gen	handle_defer_execute	682-692	G71	execute	T098	C.calls[1]，C.records[1]
+C05	C	返回	C.run	错误文字就绪	回填后再问	第三轮结束	搜索 1 次，延迟执行请求 1 次，画图 0 次	agent_loop	850-856	G83	loop	P850	C.stats，C.hits
+D01	D	只改 A 的搜索输入类型	D.init	新会话	按 A 登记	目录 8 行，已加载 0 项	画图 0 次	build_registry	575-589	G27	startup	P575	目录见 directory，D 初始化断言
+D02	D	字符串	D.search	第一轮，名字没有方括号	检查 tool_names 的外层类型	提前返回错误	需要列表，未逐字搜索	handle_tool_search	663-666	G40	guard	U024	D.calls[0]，D.records[0]
+D03	D	只观察本次查询	D.search	错误文字就绪	打包后下一轮结束	已加载 0 项	虽无勾叉日志，消息里仍有错误，画图 0 次	agent_loop	850-856	G40	guard	U047	D.records[0]，D.stats
+E01	E	只改 B 的执行入口	E.init	新会话	按 A 登记	目录 8 行，已加载 0 项	画图 0 次	build_registry	575-589	G27	startup	P575	目录见 directory，E 初始化断言
+E02	E	最外层直接写工具名	E.run	第一轮，名字为 image_gen	进入 else，按名字取函数	没查加载状态	日志标作 immediate，原图未画这条旁路	agent_loop	840-848	G61	direct	P840	E.calls[0]，E.stats
+E03	E	有效参数	E.run	函数可用	直接传入 prompt	画图 1 次	与 A 相同的模拟文件名	mock_image_gen	385-387	G76	direct	P385	E.hits[0]
+E04	E	返回	E.run	模拟输出就绪	回填后再问	第二轮结束	已加载 0 项，延迟执行请求 0 次，画图 1 次	agent_loop	850-856	G75	direct	P850	E.records[0]，E.stats
+F01	F	只删 A 的 prompt	F.init	新会话	按 A 登记	目录 8 行，已加载 0 项	画图 0 次	build_registry	575-589	G27	startup	P575	目录见 directory，F 初始化断言
+F02	F	同 A	F.search	第一轮，已加载 0 项	检查名单并按名字查	进入精确查找	只查 image_gen	handle_tool_search	657-669	G44	discover	Z112	F.calls[0]
+F03	F	首次命中	F.search	缓存为空	复制说明到缓存，再把搜索结果打包回填，第一轮结束	已加载 image_gen	loaded，画图 0 次	_load_match	301-310	G52	discover	P301	F.records[0]，回填见 L850–856
+F04	F	参数为空对象	F.run	第二轮，说明要求 prompt	进入延迟执行器，取函数，核对类别和名单	三项通过	已加载，画图仍为 0 次	handle_defer_execute	682-694	G71	contract	P682	F.calls[1]，入口见 L830–838
+F05	F	缺必填参数	F.run	准备调用	传入空参数，Python 匹配参数时出错	异常转成工具错误	缺 prompt，函数体未进入	handle_defer_execute	693-698	G76	contract	V066	F.records[1]，F.hits
+F06	F	返回	F.run	错误文字就绪	回填后再问	第三轮结束	已加载 1 项，延迟执行请求 1 次，画图 0 次	agent_loop	850-856	G75	loop	P850	F.stats，F.records[1]

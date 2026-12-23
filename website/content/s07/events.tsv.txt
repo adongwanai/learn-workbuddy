@@ -1,0 +1,39 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation
+A01	A	基线	M1.create	空库、活动表空	核对目录、plan、pty，创建 sess_0001 并入库	creating/1/0	先出现紫色记录，活动表仍空	SessionManager.create_session	683-695	G38,G44	create	L85-104	A.publications[0]
+A02	A	基线	M1.create.R1	creating/1/0	用记录副本构造第一代	新锁、事件，端口空	青框显示 R1，监听尚未就绪	SessionProcess.__init__	330-338	G71,G76,G84,G92	runtime	A	构造次序据代码，A.new_objects 对照
+A03	A	基线	M1.create.R1.start	creating/1/0	创建监听替身，启动 T1，发布就绪	idle/1/0	显示 H1 和 31001，客户端 0	SessionProcess.start	390-402	G80,G114	listen	A	A.publications[1]，A.ports[0]
+A04	A	基线	M1.create	启动已返回	登记活动项	M1 持有 R1	编号连到 R1	SessionManager._start_runtime	770-777	M18	runtime	A	活动项已取到，登记顺序据代码
+A05	A	基线	R1.turn1	idle/1/0	输入 hello，拿锁并发布运行	running/1/0	显示原库仍空，输入待处理	SessionProcess.run_agent_loop	418-429	G118,G121	turn	L107-147	A.publications[2]
+A06	A	基线	R1.turn1.provider	running/1/0	建客户端，追加输入副本，替身只回文本	副本有问答，仍未提交	出现 SDK 与暂存的 offline answer	SessionProcess._call_provider	444-464	G88,M21	provider	A	A.messages，副本时刻据代码
+A07	A	基线	R1.turn1.commit	running/1/0	持状态锁提交两条	running/1/2	库中第一次同时出现两条	SessionProcess._commit_transcript_if_running	634-640	M23,G53	commit	A	A.publications[3]
+A08	A	基线	R1.turn1	running/1/2	转为空闲并释放轮次锁	idle/1/2	绿色弧线回到 idle	SessionProcess.run_agent_loop	429-439	G123	commit	A	A.publications[4]
+A09	A	基线	M1.shutdown.close	M1 持有 R1	从活动表移出 R1 再调用 close	M1 空，仍需清理	撤下活动连线，保留线程轨	SessionManager.close_session	720-723	G97	close	L131-135	顺序据代码，最终清空已断言
+A10	A	基线	R1.close	idle/1/2	发布 closing 并请求中断	closing/1/2	标明这里从 idle 进入，补充原图分支	SessionProcess.close	563-567	G100,G129	close	A	A.publications[5]
+A11	A	基线	R1.close	closing/1/2	停止 H1、关闭监听、等待 T1，清空引用	closed/1/2	旧线程已退出，记录仍在，端口空	SessionProcess.close	568-580	G131,G133,G105	close	A	A.publications[6]，A.old_listener
+A12	A	基线	M2.init	M1 已关，原库有记录	M2 读原库列表初始化计数器	M2 活动表空，计数 1	第二个管理器看得见旧 ID	SessionManager.__init__	660-663	M17	resume	L150-168	T_J[2]，初始化次序据代码
+A13	A	基线	M2.resume	M2 无此活动项	检查后加载并验证目录、模式和后端	取得关闭副本	停在两次写入之前，load 加一	SessionManager.resume_session	706-709	M22,G103	guards	A	A.delta
+A14	A	基线	M2.resume	closed/1/2	设 creating，代次加一，清错误并保存	creating/2/2	新代次已经出现，资源尚未登记	SessionManager.resume_session	710-713	G104,G55	guards	A	A.publications[7]
+A15	A	基线	M2.resume.R2.start	creating/2/2	构造 R2，启动 H2、T2，发布就绪	idle/2/2	端口仍为 31001，对象与锁均换新	SessionProcess.start	376-402	G71,G80,G114	port	A	A.publications[8]，A.ports[1]，A.new_objects
+A16	A	基线	M2.resume	R2 已启动	登记新一代	M2 持有 R2	同 ID、同问答，客户端新增 0	SessionManager._start_runtime	770-777	M18	port	A	A.delta，A.messages
+A17	A	继续下一轮	R2.turn2.provider	idle/2/2	明确输入 next，才建客户端	本次总计第二次建客户端	单独显示新调用，恢复没有重发上一轮	SessionProcess._call_provider	444-447	G88	provider	A	A.clients_after_next_turn
+B01	B	A16 后只增加一次恢复	M2.resumeAgain	M2 持有 R2	检查活动表命中	SessionAlreadyRunningError	停在 707，load 和新分配都为零	SessionManager.resume_session	706-707	M18	guards	L171-178	B
+C01	C	A11 后仅换空库	M2.init	M1 已关，另给空库	读取列表	计数 0，活动表空	最初差别在 M2 的列表，不改旧库	SessionManager.__init__	660-663	M17	guards	C	C，计数值据代码
+C02	C	沿 C01	M2.resume	无活动项	load 一次未命中	SessionNotFoundError	没有后续验证、保存或分配	SessionManager.resume_session	706-709	M22	guards	C	C
+D01	D-denied	A14 后只改监听器构造结果	M2.resume.R2.start	creating/2/2	绑定替身抛 PermissionError	idle/2/2	标注无 HTTP、无线程、无端口，仍登记 R2	SessionProcess.start	378-389	G80,G114	listen	D	D_PermissionError
+D02	D-error	A14 后只改监听器构造结果	M2.resume.R2.start	creating/2/2	构造替身抛普通 OSError	error/2/2	保留 unavailable，不登记 R2，补充创建失败分支	SessionProcess.start	403-413	G137	listen	D	D_OSError
+E01	E	旧管理器未关，仅改恢复请求接收方	M2.resume	M1 持有第一代，M2 同库但活动表空	M2 通过本地检查并恢复	两个表各有一个对象	并排显示代次 1 和 2，写冲突仅标风险	SessionManager.resume_session	706-715	M18	scope	E	E
+F01	F	让第一轮等待	R1.turn1.second	running/1/0，客户端阻塞	再发一个输入	拒绝，不新增调用	轮次锁已占用，前一轮未结束	SessionProcess.run_agent_loop	418-424	G84	late	F	两分支相同前置，验证第二次调用被拒
+F02	F-close	等待期间关闭	R1.close	running/1/0	中断、清理、关闭	closed/1/0，模型调用仍未返回	橙线至 closing 再到 closed，模型轨仍在	SessionProcess.close	563-580	G126,G131	late	L239-278	F_close
+F03	F-close	沿 F02	R1.turn1.commit	closed/1/0	放行最终文本，检查非 running	丢弃，closed/1/0	不向存储画写入箭头，显示丢弃提示	SessionProcess._commit_transcript_if_running	634-640	M23	late	F	F_close
+F04	F-abort	等待期间只请求中断	R1.abort	running/1/0	仅设信号	仍在等	ABORT 亮起，监听器保留	SessionProcess.abort	549-553	G92	late	F	F_abort，线程仍在等待已断言
+F05	F-abort	沿 F04	R1.turn1.provider	running/1/0	放行最终文本，直接退出循环再提交	idle/1/2	显示 late answer，没有重回顶部	SessionProcess._call_provider	462-490	G123	late	F	F_abort
+G01	G	改为模型替身报错	R1.turn1	running/1/0	记录 provider unavailable	error/1/0	红虚线从 running 到 error	SessionProcess.run_agent_loop	433-439	G135	state	L211-236	G[3]
+G02	G	沿 G01	R1.close	error/1/0	跳过 closing，关闭	closed/1/0	保留错误，补画直达 closed	SessionProcess.close	563-580	G133	state	G	G[4]
+G03	G	沿 G02	M1.resume	closed/1/0	恢复清错误再启动	creating/2/0 再 idle/2/0	原因栏清空	SessionManager.resume_session	706-715	G103	state	G	G[5:7]
+G04	G	沿 G03	M1.close.forget	活跃第二代	关闭、删除两次	首删 True，再删 False	记录消失，长记忆框不参与	SessionManager.forget_session	736-740	G67	forget	L181-195	G，删除结果见脚本断言
+H01	H	原六步，替身拒绝绑定	CLI.main	默认空历史	列出、关闭、列出、恢复、列出、试删	idle/1、closed/1、idle/2，拒删	三次列表分帧，消息均空	main	857-906	M16	cli	H	H
+H02	H	沿 H01 再发 hello	CLI.send	idle/2/0，无监听	打印地址再直调函数	得到回答	日志中的 None 不代表网络已通	main	915-923	M21	cli	H	H，日志见脚本断言
+I01	I	改 HTTP 输入	HTTP.send	替身服务	空白、未知、忙、故障、正常	400、404、409、500、200	按命中判断显示，未触发支路灰显	ACPRequestHandler.do_POST	271-294	M20	http	I	I[0:5]
+I02	I	消息中加入缺 text 的对象	HTTP.get	先正常读消息	模拟块转换	属性错误	显示故障，不伪造 GET 响应码	SessionProcess.transport_messages	594-606	M20	json	I	I[-1]
+K01	K	目录失效	M2.resume	合成 running 记录，无活动项	load 后目录校验失败	第一代保持，未分配	第 709 行停止	SessionManager.resume_session	706-710	M22	guards	K	K
+K02	K	沿 K01 只恢复有效目录	M2.resume	合成 running，目录可用	通过检查并启动	idle/2/2	旧状态字样没有拦住恢复	SessionManager.resume_session	706-715	M22	scope	K	K

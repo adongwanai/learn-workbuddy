@@ -1,0 +1,18 @@
+---
+const links = [['timeline','学习路径'],['compare','版本对比'],['layers','架构层']]
+---
+<a class="brand" href="/zh/">Learn WorkBuddy</a>
+{links.map(([slug,name])=><a class="wide" aria-current={Astro.url.pathname==='/zh/'+slug+'/'?'page':undefined} href={'/zh/'+slug+'/'}>{name}</a>)}
+<details class="narrow menu"><summary>导航</summary>
+  {links.map(([slug,name])=><a href={'/zh/'+slug+'/'}>{name}</a>)}
+</details>
+<style>
+a[aria-current]{color:#18181b}.menu{margin:0;position:relative}
+.menu[open]{position:absolute;right:44px;top:9px;background:white;padding:8px 20px;border:1px solid var(--border);border-radius:8px}
+.menu a{display:block;padding:.5rem}
+</style>
+<script>
+for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-book-line]')) {
+  link.href = link.dataset.bookLine!
+}
+</script>

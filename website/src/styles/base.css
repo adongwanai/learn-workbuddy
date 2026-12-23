@@ -1,0 +1,40 @@
+:root {
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  --mono: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
+  --border: oklch(92% .004 286.32);
+  --muted: oklch(55.2% .015976 285.908);
+  --blue: #155dfc;
+  font-family: ui-sans-serif,system-ui,sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";
+  color:#18181b;
+  background:#fff;
+}
+* { box-sizing:border-box }
+body,h1,h2,p,blockquote { margin:0 }
+a { text-decoration:none;color:inherit }
+button,summary { cursor:pointer }
+button { font:inherit;color:inherit }
+:focus-visible { outline:2px solid #2563eb;outline-offset:2px }
+:target { scroll-margin-top:84px }
+.skip { position:fixed;top:-100px;padding:12px;background:#fff;z-index:20 }
+.skip:focus { top:4px }
+.wrap { width:100%;max-width:1280px;margin:auto;padding-inline:32px;display:flex }
+.bar { position:sticky;top:0;background:rgba(255,255,255,.94);border-bottom:1px solid var(--border);z-index:10;backdrop-filter:blur(12px) }
+.bar .wrap { height:56px;align-items:center;gap:24px;color:var(--muted);line-height:20px;font-size:14px;font-weight:500 }
+.bar a:hover { color:#09090b }
+.brand { margin-right:auto;font-size:18px;font-weight:700;letter-spacing:-.025em;color:#09090b }
+.upstream { display:flex }
+.sheet { gap:32px;padding-block:32px;align-items:start }
+aside { flex:0 0 224px;position:sticky;top:89px;max-height:calc(100dvh - 105px);overflow:auto;scrollbar-width:thin }
+main { min-width:0;flex:1;max-width:768px;margin-inline:auto;padding-top:16px }
+footer { margin:48px 0 12px;border-top:1px solid var(--border);padding-top:24px;color:oklch(55.2% .015976 285.908);font-size:13px }
+footer a:hover { text-decoration:underline }
+.narrow { display:none }
+@media(max-width:1023px) {
+  .wide { display:none }
+  .wrap { padding-inline:20px }
+  .sheet { padding-block:0 }
+  .narrow { display:block;font-size:14px;margin:0 0 24px;color:var(--muted) }
+  .narrow summary { margin-bottom:16px }
+}
+@media(max-width:600px) { .wrap { padding-inline:16px } }

@@ -341,7 +341,7 @@ class SidecarServer:
                     self._log(f"tool_use: bash '{cmd[:60]}'")
                     try:
                         r = subprocess.run(cmd, shell=True, cwd=session["cwd"],
-                                           capture_output=True, text=True, timeout=120)
+                                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
                         out = (r.stdout + r.stderr).strip()[:50000]
                     except Exception as e:
                         out = f"Error: {e}"

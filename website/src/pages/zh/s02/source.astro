@@ -1,0 +1,24 @@
+---
+import ChapterFrame from "../../../components/ChapterFrame.astro";
+import source from "../../../../.tmp/data/source.json";
+---
+<ChapterFrame title="s02 源码">
+  <a href="/zh/s02/#call">← 返回学习 · 工具分发</a>
+  <h1>code.py</h1>
+  <p>教材提交 8f74e678 · s02_tool_dispatch · {source.lines.length} 行</p>
+  <nav aria-label="本文件定义">
+    {Object.entries(source.symbols).map(([name,s]) => <a href={'#L'+s.first}>{name}</a>)}
+  </nav>
+  <pre tabindex="0" aria-label="本章 Python 源码"><code>{source.lines.map((line,i)=><span id={'L'+(i+1)}><a href={'#L'+(i+1)}>{i+1}</a>{line}{'\n'}</span>)}</code></pre>
+</ChapterFrame>
+<style>
+  nav{display:flex;flex-wrap:wrap;gap:8px 16px;margin:20px 0}
+  a{color:#155dfc;font-size:14px}
+  p{color:#52525b}
+  h1{margin:18px 0 6px}
+  pre{background:#fafafa;overflow:auto;border:1px solid #e4e4e7;border-radius:8px;padding:12px 0;font:13px/22px var(--mono)}
+  code{display:block;width:max-content;min-width:100%}
+  span{display:block;scroll-margin-top:110px}
+  span:target{background:#dbeafe}
+  code a{display:inline-block;width:48px;text-align:right;padding-right:14px;font-size:12px;color:#71717a}
+</style>

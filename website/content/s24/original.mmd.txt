@@ -1,0 +1,29 @@
+flowchart LR
+    Q["Query"]
+
+    subgraph M["Memory line · durable facts"]
+        M1["Workspace Memory"] --> M2["S12 RemoteMemoryStore"]
+        M2 --> M3["Fresh store after restart"]
+    end
+
+    subgraph R["RAG / Context line · query-scoped evidence"]
+        R1["S12 RecallEngine"] --> R2["RecallResult + provenance"]
+        R2 --> R3["S15 candidate + policy selection"]
+        R3 --> R4["recalled_memory context"]
+        R3 --> R5["S14 capture selected evidence"]
+        R5 --> R6["DurableContextState"]
+    end
+
+    subgraph H["Harness line · one existing runtime"]
+        H1["PromptAssembler"] --> H2["Tool registry + permission"]
+        H2 --> H3["Transcript + Workspace Memory"]
+        H3 --> H4["Fresh adapters replay"]
+    end
+
+    Q --> R1
+    M2 --> R1
+    Q --> H1
+    R4 --> H1
+    R6 --> H1
+    H3 --> M1
+    M3 --> H4

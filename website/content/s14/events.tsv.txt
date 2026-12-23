@@ -1,0 +1,43 @@
+case	change	entity	step	before	event	after	visible	code	expected	observed
+A–F,J	只变N或摘要行为	M0–4	01	调用方原消息	复制并校验工具协议	独立工作副本	原件与副本分栏	compact_context 1419-1422	输入隔离	实测 A–F,J
+A	79999	view	02	副本5条	估值低于软限	返回5条	无摘要，无层记账	compact_context 1425-1432	A	79999
+B–F,J	N至少80000	view	02	副本5条	估值未低于软限	进入L1	原件静止	compact_context 1425-1438	B–F,J	均进入
+B–F,J	不变	view	03	无工具结果	L1不改	重估仍超软限或相等	L1已试，未记账	truncate_tool_results 1149-1176	B–F,J	saved=0
+B–F,J	不变	view	04	无重复路径	L2不改	继续	L2已试，未记账	dedup_file_reads 1192-1228	B–F,J	saved=0
+B–F,J	不变	view	05	5条不到8	L3不改	继续	L3已试，未记账	prune_old_messages 1247-1249	B–F,J	saved=0
+B–F,J	不变	M0	06	末4条完整	构造摘要输入	只见user和500个x	摘要器进入1次	generate_summary 1314-1372	B–F,J	调用参数匹配
+B,F	短	M0	07	80000或120000	替换为摘要和确认	6条31	仅L4记账	generate_summary 1382-1393	B,F	节省79969或119969
+C	空白	M0	07	80000	去空白后空	保留5条	没有错误占位符	generate_summary 1378-1380	C	saved=0
+D,E	抛错	M0	07	119999或120000	捕获异常	保留5条	L4没有写回摘要	generate_summary 1371-1376	D,E	saved=0
+J	候选等大	M0	07	80000	拒绝候选	保留5条	候选未替换	generate_summary 1389-1391	J	saved=0
+B,C,D,F,J	仅比较重估值	view	08	低于120000	返回结果	有消息	状态对象不变	compact_context 1474-1498	B,C,D,F,J	31或80000或119999
+E	仅提高D四个字符	view	08	120000	达到硬限	抛出异常	仅计数层名和限制，无消息	compact_context 1484-1490	E	零交付
+G	合为一条并保持估值	M0	06	120000	无旧区可概括	四层均试后拒绝	摘要器0次	generate_summary 1306-1308	G	120000
+H119999,H120000	索引1插入可删项	view	05	120013或120014	修剪一条	119999或120000	L3已记账	prune_old_messages 1253-1267	H	节省14
+H119999,H120000	抛错	view	07	7条	保留L4输入	仍为7条	无回滚	generate_summary 1371-1376	H	已尝试4层
+H119999,H120000	只变四个字符	view	08	119999或120000	比较硬限	交付7条或抛错	均只记L3	compact_context 1484-1498	H	返回与拒绝
+I	删除调用	i	01	孤立结果	校验失败	ToolProtocolError	没走估算	validate_tool_protocol 1096-1100	I	估算替身未触发
+K	20003改20004	k	03	单独调用L1	整除后5000变5001	加前缀说明	报告节省与整段重估分开	truncate_tool_results 1162-1175	K	0和0变1和净增10
+L	只需截断	l	03	80846	L1报告1000	79857立即返回	3条，后层未试	compact_context 1438-1447	L	79857
+M	同路径两次	a,b	04	80042	L2删a留b	79971立即返回	配对同时离开	compact_context 1450-1459	M	79971
+N	8条短尾	view	05	80000	L3删索引1	79996立即返回	7条	compact_context 1462-1471	N	79996
+O	四层连续样例	a,b	01	12条	复制并校验	87197	原消息单列	compact_context 1419-1425	O	12条
+O	不变	a	03	87197	L1截断	86208	12条，报告1000	truncate_tool_results 1162-1176	O	净减989
+O	不变	a,b	04	86208	L2成对删a	81151	10条，仍有b	dedup_file_reads 1194-1228	O	减5057
+O	不变	b	05	81151	L3去中间3条	81024	7条，无工具对	prune_old_messages 1253-1267	O	减127
+O	不变	M0,尾部	06	7条	分成3条旧消息与4条最近消息	人工摘要一次	无工具正文	generate_summary 1314-1372	O	1次
+O	不变	view	07	81024	L4用两条替换前三条	31	6条，记四层	generate_summary 1382-1393	O	减80993
+O	不变	view	08	31	返回	6条	原件12条，持久状态不变	compact_context 1492-1498	O	原件不变
+P	本章演示	ship-docs	P1	open	新时间和指针	done	来源3变7	transition_pending_item 770-791	P	demo通过
+P	尝试重开	ship-docs	P2	done	非法迁移	仍done	明确拒绝	transition_pending_item 764-766	P	ValueError
+P	过八天	ship-docs	P3	done	归档	移出状态	返回审计记录	archive_done_pending_items 836-850	P	原指针7
+P	改为blocked	ship-docs	P4	有原因	等时拒绝，晚时恢复或结案	原因清空	原对象仍blocked	transition_pending_item 770-791	P	重用旧指针成功
+Q	四个done	d0–3	Q1	6项	只显示最新三个done	仍有6项	省略1条	render_durable_context 969-987	Q	d0,d1,d2
+Q	按七天归档	d0–3	Q2	6项	按原序取到期项	剩4项	恰满七天已到期	archive_done_pending_items 836-850	Q	d0,d3
+Q	重试新状态	d1,d2	Q3	4项	未到期	原对象	没有新审计	archive_done_pending_items 844-845	Q	空元组
+R	虚假摘要	db,ship-docs	R1	已确认SQLite WAL	人工写JSON已完成	事实不变	消息和证据并列	compact_context 1474-1498	R	原件字节一致
+R	显式核验	demo,memo	R2	3个引用	首次去重后查2个指针	两者可用	哈希入渲染，摘录不入	resolve_durable_sources 859-863	R	2个
+R	更换策略或类型	demo,memo	R3	合成文件	拒绝权限、未知类型或换字节	denied、unsupported、corrupt	分开展示	SourcePointerResolver.resolve 338-407	R	均命中
+R	主动清理实验文件	memo	R4	复用同一组核验结果	先旧后重查	available变missing	指针未变	render_durable_context 915-950	R	旧集合仍被接受
+S	两种排名属性	db,two	S1	已选两项	冻结证据	保留次序	冲突标记与无冲突	capture_retrieval_evidence 690-713	S	排名1与3
+T	可交付或G	view	T1	计数0	调用本地替身或拒绝	主请求1或0	默认未传来源状态	agent_loop 1581-1599	T	未联网

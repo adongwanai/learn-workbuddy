@@ -1,0 +1,36 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	两条完整消息	A.read	重新打开同名日志副本	清除上次标记，读取文件	取得原始字节	末行完整且换行	JSONLTranscript._read_all_events	223-231	G21	complete	P223	A.lines，读取位置见源码	input	0	完整且换行	待查	待回放	未处理	0
+A02	A	两条完整消息	A.read	还没解析每一行	检查文件最后一个字节	记录存在换行	此时还没判断 JSON 是否完整	JSONLTranscript._read_all_events	232-234	G21	complete	P223	A.last_lf	ending	3	完整且换行	待查	待回放	末字节 LF	0
+A03	A	两条完整消息	A.read	取得各行文字	解析对象，核对序号、会话和事件编号	接收 2 条事件	未忽略任何残缺尾部	JSONLTranscript._read_all_events	235-275	G87	complete	P235	A.events	parse	1	完整且换行	2 条	待回放	末字节 LF	0
+A04	A	两条完整消息	A.read	按默认上限回放	把有效的消息事件转回对话	得到 2 条消息	下一个序号是 3，尚未尝试写入	JSONLTranscript.replay_state	298-325	G29	complete	P298	A.messages，A.next	fold	2	完整且换行	2 条	2 条	末字节 LF	0
+A05	A	两条完整消息	A.write	请求追加一个标题	检查保留字段，再读这份日志	取得当前文件状态	再次读取，不直接沿用旧标记	JSONLTranscript.append	183-193	G81	complete	P183	A.write，重读见 L190	check	3	完整且换行	2 条	2 条	重新检查	0
+A06	A	两条完整消息	A.write	日志完整且末尾有换行	给标题分配序号 3，写入并同步	追加一条标题	打开一次，完整写入并同步一次	JSONLTranscript.append	204-221	G81	complete	P204	A.write，A.open_count，A.fsync_count	append	3	完整且换行	2 条	2 条	已写第 3 条	0
+A07	A	两条完整消息	A.reopen	文件现在以一条标题结束	再读一次，核对标题和消息数	共三条事件	标题单独保留，回放仍然两条消息	JSONLTranscript.replay_state	298-325	G69	complete	P298	A.write，A.after	confirm	1	完整且换行	3 条	2 条	已写第 3 条	0
+B01	B	只删 A 最后一个换行	B.read	重新打开同名日志副本	清除上次标记，读取文件	取得原始字节	末行完整未换行	JSONLTranscript._read_all_events	223-231	G21	unterminated	P223	B.lines，读取位置见源码	input	0	完整未换行	待查	待回放	未处理	0
+B02	B	只删 A 最后一个换行	B.read	还没解析每一行	检查文件最后一个字节	记录缺少换行	此时还没判断 JSON 是否完整	JSONLTranscript._read_all_events	232-234	G21	unterminated	P223	B.last_lf	ending	3	完整未换行	待查	待回放	末尾缺 LF	0
+B03	B	只删 A 最后一个换行	B.read	取得各行文字	解析对象，核对序号、会话和事件编号	接收 2 条事件	未忽略任何残缺尾部	JSONLTranscript._read_all_events	235-275	G87	unterminated	P235	B.events	parse	1	完整未换行	2 条	待回放	末尾缺 LF	0
+B04	B	只删 A 最后一个换行	B.read	按默认上限回放	把有效的消息事件转回对话	得到 2 条消息	下一个序号是 3，尚未尝试写入	JSONLTranscript.replay_state	298-325	G29	unterminated	P298	B.messages，B.next	fold	2	完整未换行	2 条	2 条	末尾缺 LF	0
+B05	B	只删 A 最后一个换行	B.write	请求追加一个标题	检查保留字段，再读这份日志	取得当前文件状态	再次读取，不直接沿用旧标记	JSONLTranscript.append	183-193	G81	unterminated	P183	B.write，重读见 L190	check	3	完整未换行	2 条	2 条	重新检查	0
+B06	B	只删 A 最后一个换行	B.write	已完成追加前的重读	发现最后一条完整但缺少换行	拒绝追加标题	打开追加文件 0 次，原字节不变	JSONLTranscript.append	198-203	G81	unterminated	P183	B.write，B.open_count	append	3	完整未换行	2 条	2 条	缺换行拒写	1
+C01	C	将 B 的第二条截断	C.read	重新打开同名日志副本	清除上次标记，读取文件	取得原始字节	末行残缺未换行	JSONLTranscript._read_all_events	223-231	G21	partial	P223	C.lines，读取位置见源码	input	0	残缺未换行	待查	待回放	未处理	0
+C02	C	将 B 的第二条截断	C.read	还没解析每一行	检查文件最后一个字节	记录缺少换行	此时还没判断 JSON 是否完整	JSONLTranscript._read_all_events	232-234	G21	partial	P223	C.last_lf	ending	3	残缺未换行	待查	待回放	末尾缺 LF	0
+C03	C	将 B 的第二条截断	C.read	第一条有效，第二条解析失败	发现坏片段位于末尾且没有换行	标记忽略残尾并停止读取	第二条没有进入事件列表	JSONLTranscript._read_all_events	238-244	G87	partial	P235	C.events，C.partial	parse	1	残缺未换行	1 条	待回放	末尾缺 LF	0
+C04	C	将 B 的第二条截断	C.read	按默认上限回放	把有效的消息事件转回对话	得到 1 条消息	下一个序号是 2，尚未尝试写入	JSONLTranscript.replay_state	298-325	G29	partial	P298	C.messages，C.next	fold	2	残缺未换行	1 条	1 条	末尾缺 LF	0
+C05	C	将 B 的第二条截断	C.write	请求追加一个标题	检查保留字段，再读这份日志	取得当前文件状态	再次读取，不直接沿用旧标记	JSONLTranscript.append	183-193	G81	partial	P183	C.write，重读见 L190	check	3	残缺未换行	1 条	1 条	重新检查	0
+C06	C	将 B 的第二条截断	C.write	已完成追加前的重读	发现未结束的残缺片段	拒绝追加标题	打开追加文件 0 次，原字节不变	JSONLTranscript.append	193-197	G81	partial	P183	C.write，C.open_count	append	3	残缺未换行	1 条	1 条	残尾拒写	1
+D01	D	只给 C 补上换行	D.read	重新打开同名日志副本	清除上次标记，读取文件	取得原始字节	末行残缺且换行	JSONLTranscript._read_all_events	223-231	G21	corrupt	P223	D.lines，读取位置见源码	input	0	残缺且换行	待查	待回放	未处理	0
+D02	D	只给 C 补上换行	D.read	还没解析每一行	检查文件最后一个字节	记录存在换行	此时还没判断 JSON 是否完整	JSONLTranscript._read_all_events	232-234	G21	corrupt	P223	D.last_lf	ending	3	残缺且换行	待查	待回放	末字节 LF	0
+D03	D	只给 C 补上换行	D.read	第一条有效，第二条解析失败	检查出错的第二行是否已换行	抛出日志损坏异常	整个读取失败，没有返回部分状态	JSONLTranscript._read_all_events	238-247	G87	corrupt	P235	D.read	parse	3	残缺且换行	未返回	未执行	读取失败	1
+E01	E	接 A 的三条记录，窗口只取一条	E.read	重新打开同名日志副本	清除上次标记，读取文件	取得原始字节	末行标题后换行	JSONLTranscript._read_all_events	223-231	G21	window	P223	E.title，读取位置见源码	input	0	标题后换行	待查	待回放	未处理	0
+E02	E	接 A 的三条记录，窗口只取一条	E.read	还没解析每一行	检查文件最后一个字节	记录存在换行	此时还没判断 JSON 是否完整	JSONLTranscript._read_all_events	232-234	G21	window	P223	E.title，沿用 A 追加后的字节	ending	3	标题后换行	待查	待回放	末字节 LF	0
+E03	E	接 A 的三条记录，窗口只取一条	E.read	取得各行文字	解析对象，核对序号、会话和事件编号	接收 3 条事件	未忽略任何残缺尾部	JSONLTranscript._read_all_events	235-275	G87	window	P235	E.events	parse	1	标题后换行	3 条	待回放	末字节 LF	0
+E04	E	接 A 的三条记录，窗口只取一条	E.read	一问一答后面还有标题	只取最后一个事件来生成消息	标题不转为消息	回放消息为空，状态里有标题	JSONLTranscript.replay_state	298-325	G69	window	P298	E.messages，E.title	fold	2	标题后换行	3 条	0 条	末字节 LF	0
+E05	E	接 A 的三条记录，窗口只取一条	E.choose	给出相同的摘要和选择理由	重读全文，按来源编号找第 1 条	找到用户消息	查询范围不受刚才的窗口限制	JSONLTranscript.select_memory_candidate	342-350	G110	window	P327	E.selected	choose	3	标题后换行	3 条	0 条	已找到第 1 条	0
+E06	E	接 A 的三条记录，窗口只取一条	E.choose	目标是用户消息	核对记录类型和来源时间	检查通过	第 1 条可供选择	JSONLTranscript.select_memory_candidate	351-360	G115	window	P327	E.metadata，检查位置见源码	qualify	3	标题后换行	3 条	0 条	类型时间齐全	0
+E07	E	接 A 的三条记录，窗口只取一条	E.choose	已通过检查	组装摘要、理由与来源引用	得到一条候选	没有复制原文，没有写入长期记忆	JSONLTranscript.select_memory_candidate	361-369	G120	window	P327	E.metadata	candidate	3	标题后换行	3 条	0 条	只生成候选	0
+F01	F	只把 E 的目标改成第三条	F.read	重新打开同名日志副本	清除上次标记，读取文件	取得原始字节	末行标题后换行	JSONLTranscript._read_all_events	223-231	G21	selection	P223	F.title，读取位置见源码	input	0	标题后换行	待查	待回放	未处理	0
+F02	F	只把 E 的目标改成第三条	F.read	还没解析每一行	检查文件最后一个字节	记录存在换行	此时还没判断 JSON 是否完整	JSONLTranscript._read_all_events	232-234	G21	selection	P223	F.title，沿用 A 追加后的字节	ending	3	标题后换行	待查	待回放	末字节 LF	0
+F03	F	只把 E 的目标改成第三条	F.read	取得各行文字	解析对象，核对序号、会话和事件编号	接收 3 条事件	未忽略任何残缺尾部	JSONLTranscript._read_all_events	235-275	G87	selection	P235	F.events	parse	1	标题后换行	3 条	待回放	末字节 LF	0
+F04	F	只把 E 的目标改成第三条	F.read	一问一答后面还有标题	只取最后一个事件来生成消息	标题不转为消息	回放消息为空，状态里有标题	JSONLTranscript.replay_state	298-325	G69	selection	P298	F.messages，F.title	fold	2	标题后换行	3 条	0 条	末字节 LF	0
+F05	F	只把 E 的目标改成第三条	F.choose	给出相同的摘要和选择理由	重读全文，按来源编号找第 3 条	找到标题	查询范围不受刚才的窗口限制	JSONLTranscript.select_memory_candidate	342-350	G110	selection	P327	F.selected	choose	3	标题后换行	3 条	0 条	已找到第 3 条	0
+F06	F	只把 E 的目标改成第三条	F.choose	目标是自动标题	核对是否属于允许类型	抛出记忆选择异常	没有生成候选，也没有改写日志	JSONLTranscript.select_memory_candidate	351-355	G115	selection	P327	F.error	qualify	3	标题后换行	3 条	0 条	标题不合格	1

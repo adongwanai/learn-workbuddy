@@ -1,0 +1,41 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	原编号，传入较晚时间	A.save	来的是同一句中文偏好	整理编号和证据时间	第 1 号，11:00	来源为 transcript，无截止时间	UserMemory.set_preference	544-561	G37	retry	P525	A.status，输入见独立案例	input	0	1号 11:00	第1版	待定	待核对	0
+A02	A	原编号，传入较晚时间	A.save	键已规范为 response.language	读入当前用户的记录和删除标记	找到 09:00 的第 1 版	此时文件未改动	UserMemory.set_preference	562-564	G31	retry	P525	A.written，读取见 L562	load	1	1号 11:00	09点第1版	待定	待核对	0
+A03	A	原编号，传入较晚时间	A.save	已有带编号的记录	对比值、来源、到期时间和事件编号	四项相同，返回 unchanged	没写文件，保留原确认时间	UserMemory.set_preference	576-600	G48	retry	P525	A.status，比较见 L583	compare	2	1号 11:00	09点第1版	不写文件	待核对	0
+A04	A	原编号，传入较晚时间	A.context	同一用户重新打开	重建供模型阅读的说明	仍有中文要求	只看文字分不出版本，核对 JSON	UserMemory.get_context_for_agent	732-748	G66	retry	P732	A.context	context	3	1号 11:00	09点第1版	不写文件	含中文要求	0
+B01	B	只把 A 的编号从 1 改为 3	B.save	来的是同一句中文偏好	整理编号和证据时间	第 3 号，11:00	来源为 transcript，无截止时间	UserMemory.set_preference	544-561	G37	confirm	P525	B.status，输入见独立案例	input	0	3号 11:00	第1版	待定	待核对	0
+B02	B	只把 A 的编号从 1 改为 3	B.save	键已规范为 response.language	读入当前用户的记录和删除标记	找到 09:00 的第 1 版	此时文件未改动	UserMemory.set_preference	562-564	G31	confirm	P525	B.written，读取见 L562	load	1	3号 11:00	09点第1版	待定	待核对	0
+B03	B	只把 A 的编号从 1 改为 3	B.save	已有带编号的记录	对比值、来源、到期时间和事件编号	编号不同，继续检查时间	同一句话也可能是新的确认	UserMemory.set_preference	576-593	G48	confirm	P525	B.status，比较见 L583	compare	2	3号 11:00	09点第1版	待比时间	待核对	0
+B04	B	只把 A 的编号从 1 改为 3	B.save	编号已换，时间是 11:00	检查新时间是否晚于 09:00	时间较晚，允许更新	现在才确定可以改写	UserMemory.set_preference	602-607	G48	confirm	P525	B.status，时间比较见 L602	age	2	3号 11:00	09点第1版	可更新	待核对	0
+B05	B	只把 A 的编号从 1 改为 3	B.save	原版本号是 1	沿用旧记录的版本号加一	在内存生成第 2 版	记录 11:00 的第 3 号证据	UserMemory.set_preference	609-619	G48	confirm	P525	B.live	revision	1	3号 11:00	11点第2版	可更新	待核对	0
+B06	B	只把 A 的编号从 1 改为 3	B.save	准备保存第 2 版	先写偏好 JSON，再写可读笔记	两次写入	笔记字节不变，返回 updated	UserMemory._store_preferences	792-804	G54	confirm	P792	B.written，B.md_equal	persist	2	3号 11:00	11点第2版	更新写2次	待核对	0
+B07	B	只把 A 的编号从 1 改为 3	B.context	同一用户重新打开	重建供模型阅读的说明	仍有中文要求	只看文字分不出版本，核对 JSON	UserMemory.get_context_for_agent	732-748	G66	confirm	P732	B.context	context	3	3号 11:00	11点第2版	更新写2次	含中文要求	0
+C01	C	只把 B 的时间改回 09:00	C.save	来的是同一句中文偏好	整理编号和证据时间	第 3 号，09:00	来源为 transcript，无截止时间	UserMemory.set_preference	544-561	G37	stale	P525	C.status，输入见独立案例	input	0	3号 09:00	第1版	待定	待核对	0
+C02	C	只把 B 的时间改回 09:00	C.save	键已规范为 response.language	读入当前用户的记录和删除标记	找到 09:00 的第 1 版	此时文件未改动	UserMemory.set_preference	562-564	G31	stale	P525	C.written，读取见 L562	load	1	3号 09:00	09点第1版	待定	待核对	0
+C03	C	只把 B 的时间改回 09:00	C.save	已有带编号的记录	对比值、来源、到期时间和事件编号	编号不同，继续检查时间	同一句话也可能是新的确认	UserMemory.set_preference	576-593	G48	stale	P525	C.status，比较见 L583	compare	2	3号 09:00	09点第1版	待比时间	待核对	0
+C04	C	只把 B 的时间改回 09:00	C.save	编号虽新，时间仍是 09:00	检查新时间是否晚于原时间	相等，拒绝旧证据	两份文件未变，另读仍有中文要求	UserMemory.set_preference	602-607	G48	stale	P525	C.status，C.context	age	2	3号 09:00	09点第1版	拒绝更新	未在此生成	1
+D01	D	查询到期前一秒	D.query	同一用户，身份已建立	指定查询时间 11:59:59	加载身份和偏好	两份副本都约定 12:00 到期	UserMemory.get_context_for_agent	732-737	G66	expiry	P732	D.at	query	0	11:59:59	第1版	待定	待核对	0
+D02	D	查询到期前一秒	D.query	已准备好查询时刻	读取该用户的全部偏好	找到有截止时间的第 1 版	到期与否不影响这条记录在 JSON 中存在	UserMemory.list_active_preferences	513-522	G48	expiry	P513	D.live	load	1	11:59:59	12点到期	待定	待核对	0
+D03	D	查询到期前一秒	D.query	取出截止时间	检查 11:59:59 是否早于 12:00:00	有效	满足严格小于	Preference.status	175-183	G48	expiry	P163	D.status	status	1	11:59:59	有效第1版	待定	待核对	0
+D04	D	查询到期前一秒	D.query	按查询时刻筛选	生成这次要用的文字	保留中文偏好	指定了查询时间，不改写当前笔记	UserMemory.read_memory	671-681	G62	expiry	P671	D.written	render	2	11:59:59	有效第1版	查询不写	待核对	0
+D05	D	查询到期前一秒	D.query	已读出身份和资料	仅在偏好文字非空时加入	有中文要求	两边都仍有助手和资料段	UserMemory.get_context_for_agent	737-748	G66	expiry	P732	D.context	context	3	11:59:59	有效第1版	查询不写	含中文要求	0
+E01	E	只把 D 的查询改为到期时刻	E.query	同一用户，身份已建立	指定查询时间 12:00:00	加载身份和偏好	两份副本都约定 12:00 到期	UserMemory.get_context_for_agent	732-737	G66	expiry	P732	E.at	query	0	12:00:00	第1版	待定	待核对	0
+E02	E	只把 D 的查询改为到期时刻	E.query	已准备好查询时刻	读取该用户的全部偏好	找到有截止时间的第 1 版	到期与否不影响这条记录在 JSON 中存在	UserMemory.list_active_preferences	513-522	G48	expiry	P513	E.live	load	1	12:00:00	12点到期	待定	待核对	0
+E03	E	只把 D 的查询改为到期时刻	E.query	取出截止时间	检查 12:00:00 是否早于 12:00:00	已过期	刚好相等也已过期	Preference.status	175-183	G48	expiry	P163	E.status	status	1	12:00:00	过期第1版	待定	待核对	0
+E04	E	只把 D 的查询改为到期时刻	E.query	按查询时刻筛选	生成这次要用的文字	得到空字符串	指定了查询时间，不改写当前笔记	UserMemory.read_memory	671-681	G62	expiry	P671	E.written	render	2	12:00:00	过期第1版	查询不写	待核对	0
+E05	E	只把 D 的查询改为到期时刻	E.query	已读出身份和资料	仅在偏好文字非空时加入	没有偏好段	两边都仍有助手和资料段	UserMemory.get_context_for_agent	737-748	G66	expiry	P732	E.context	context	3	12:00:00	过期第1版	查询不写	无偏好段	0
+F01	F	遗忘后带原时间重放	F.forget	09:00 存过第 1 版	10:00 按原键请求遗忘	找到这条偏好	键是 response.language	UserMemory.delete_preference	629-643	G18	forget	P629	F_after_delete，见删除前置断言	forget	0	10点遗忘	第1版	待定	待核对	0
+F02	F	遗忘后带原时间重放	F.forget	删除时间晚于原确认	只留键、删除时间、版本和来源	生成删除标记	原值不在这条标记里	UserMemory.delete_preference	648-661	G48	forget	P629	F_after_delete，见删除前置断言	tombstone	1	10点遗忘	第1版已删	待定	待核对	0
+F03	F	遗忘后带原时间重放	F.forget	新状态不再有这条原值	先写偏好文件，再重建笔记	两份文件都没有原值	重开后继续试同一编号	UserMemory._store_preferences	792-804	G62	forget	P792	F_after_delete，见删除后原值检查	drop	2	10点遗忘	第1版已删	已写删除	无偏好段	0
+F04	F	遗忘后带原时间重放	F.replay	来的是同一句中文偏好	整理编号和证据时间	第 1 号，09:00	来源为 transcript，无截止时间	UserMemory.set_preference	544-561	G37	forget	P525	F.status，输入见独立案例	input	0	1号 09:00	第1版已删	重放待定	无偏好段	0
+F05	F	遗忘后带原时间重放	F.replay	键已规范为 response.language	读入当前用户的记录和删除标记	取到 10:00 的删除标记	此时文件未改动	UserMemory.set_preference	562-564	G31	forget	P525	F.written，读取见 L562	load	1	1号 09:00	10点已删	重放待定	无偏好段	0
+F06	F	遗忘后带原时间重放	F.replay	09:00 早于删除时间	检查是否晚于 10:00	拒绝重建	两份文件不变，标记还在	UserMemory.set_preference	565-571	G48	forget	P525	F.status，F.deleted	boundary	2	1号 09:00	10点已删	拒绝重建	无偏好段	1
+G01	G	只把 F 的证据时间改成 11:00	G.forget	09:00 存过第 1 版	10:00 按原键请求遗忘	找到这条偏好	键是 response.language	UserMemory.delete_preference	629-643	G18	recreate	P629	G_after_delete，见删除前置断言	forget	0	10点遗忘	第1版	待定	待核对	0
+G02	G	只把 F 的证据时间改成 11:00	G.forget	删除时间晚于原确认	只留键、删除时间、版本和来源	生成删除标记	原值不在这条标记里	UserMemory.delete_preference	648-661	G48	recreate	P629	G_after_delete，见删除前置断言	tombstone	1	10点遗忘	第1版已删	待定	待核对	0
+G03	G	只把 F 的证据时间改成 11:00	G.forget	新状态不再有这条原值	先写偏好文件，再重建笔记	两份文件都没有原值	重开后继续试同一编号	UserMemory._store_preferences	792-804	G62	recreate	P792	G_after_delete，见删除后原值检查	drop	2	10点遗忘	第1版已删	已写删除	无偏好段	0
+G04	G	只把 F 的证据时间改成 11:00	G.replay	来的是同一句中文偏好	整理编号和证据时间	第 1 号，11:00	来源为 transcript，无截止时间	UserMemory.set_preference	544-561	G37	recreate	P525	G.status，输入见独立案例	input	0	1号 11:00	第1版已删	重放待定	无偏好段	0
+G05	G	只把 F 的证据时间改成 11:00	G.replay	键已规范为 response.language	读入当前用户的记录和删除标记	取到 10:00 的删除标记	此时文件未改动	UserMemory.set_preference	562-564	G31	recreate	P525	G.written，读取见 L562	load	1	1号 11:00	10点已删	重放待定	无偏好段	0
+G06	G	只把 F 的证据时间改成 11:00	G.replay	11:00 晚于删除时间	先查删除标记，没有现存偏好可比	准许重建	旧编号本身拦不住这次重放	UserMemory.set_preference	565-608	G48	recreate	P525	G.status，时间比较见 L566	boundary	2	1号 11:00	10点已删	可重建	无偏好段	0
+G07	G	只把 F 的证据时间改成 11:00	G.replay	原版本号是 1	沿用删除标记的版本号加一	在内存生成第 2 版	记录 11:00 的第 1 号证据	UserMemory.set_preference	609-619	G48	recreate	P525	G.live	revision	1	1号 11:00	11点第2版	可重建	无偏好段	0
+G08	G	只把 F 的证据时间改成 11:00	G.replay	准备保存第 2 版	先写偏好 JSON，再写可读笔记	两次写入	清除标记，返回 created	UserMemory._store_preferences	792-804	G54	recreate	P792	G.written，G.md_equal	persist	2	1号 11:00	11点第2版	重建写2次	无偏好段	0
+G09	G	只把 F 的证据时间改成 11:00	G.context	同一用户重新打开	重建供模型阅读的说明	再次出现中文要求	只看文字分不出版本，核对 JSON	UserMemory.get_context_for_agent	732-748	G66	recreate	P732	G.context	context	3	1号 11:00	11点第2版	重建写2次	含中文要求	0

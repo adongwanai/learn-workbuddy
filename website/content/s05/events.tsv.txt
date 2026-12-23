@@ -1,0 +1,31 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation
+A01	A	正常启动	A.start	只有入口进程	建两条队列，只给 Main 启动一个子进程	父进程运行 Renderer	两个应用角色分处不同进程，尚无 Sidecar	__main__	239-254	G16	roles	P239	A.actor_pair_verified
+A02	A	探活	A.ping	Renderer 建好桥	发 ping，等回复	最多等 5 秒	还没到首次输入	PreloadBridge.ping	93-97	G45	bridge	P093	A.pong
+A03	A	正常回应	A.ping	Main 取到 ping	回送 pong 和 main alive	Renderer 显示提示	第一次可以输入	main_process	148-156	G30	bridge	P148	A.pong，显示见 L214–222
+A04	A	提交问题	A.ask	输入检查配图说明	桥发 agent/message，随即等待	未设接收期限	下一次输入尚未开始	PreloadBridge.send_message	82-86	G31	request	P082	A.reply，等待位置据源码
+A05	A	仅有文字	A.ask	Main 收到问题	新建消息列表，记录模型的两段文字	end_turn 跳出内层循环	无工具调用	main_process	161-176	G16	request	P161	A.new_message_lengths
+A06	A	合并文字	A.reply	末条回复有两段文字	拼接并送回 result	回程队列收到「收到了。」	一次回复，不逐字推送	main_process	186-192	G30	request	P186	A.reply
+A07	A	显示回复	A.reply	桥取到 data	打印「收到了。」，再读下一次输入	回到输入提示	后一次提问重新建列表	renderer_process	220-231	G38	request	P220	A.reply，A.new_message_lengths
+B01	B	首轮改为工具块	B.ask	探活已成功	发同一个问题，等回复	Renderer 停在取结果处	只读取了一次输入	PreloadBridge.send_message	82-86	G31	wait	P082	hold.during
+B02	B	tool_use	B.ask	Main 收到模型首轮回复	记录 call_1，检查停止标记	进入工具分支	此时还没向 Renderer 回答	main_process	169-181	G16	wait	P169	B.model_calls
+B03	B	读取替身	B.call_1	工具需要读 notes.txt	让读取停在替身处，再放行	取得普通内容	等待期间仍只读过一次输入	main_process.run_bash	134-144	G16	wait	P134	hold.during，B.commands
+B04	B	结果给谁	B.call_1	工具输出就绪	把 tool_result 按 call_1 填回 user 消息	可以再问模型	回程队列仍没有最终回复	main_process	178-184	G16	wait	P178	B.tool_results
+B05	B	第二轮	B.ask	模型得到工具结果	第二次请求得到文字，标记为 end_turn	离开内层循环	两次模型请求，一次读取	main_process	169-176	G16	wait	P169	B.model_calls，B.commands
+B06	B	最终返回	B.reply	末条回复已收齐	拼成「已读说明。」再回送，终端显示	可以再输入	这时输入调用才增加到 2 次	main_process	186-192	G44	wait	P186	B.reply，hold.after，显示见 L230–231
+C01	C	与 B 相同的起点	C.ask	探活已成功	发同一个问题，等回复	Renderer 停在取结果处	只读取了一次输入	PreloadBridge.send_message	82-86	G31	stop	P082	C.input_count，桥等待据源码
+C02	C	仅改 stop_reason	C.ask	首轮完整记录 call_1	stop_reason 改为 end_turn，与 tool_use 不同	判定无需继续本轮	与 B 的判断首次分开	main_process	173-176	G16	stop	P169	C.commands
+C03	C	跳过调用	C.call_1	call_1 仍在首轮回复里	跳出循环，略过工具块和回填	不再问模型	读取 0 次，模型 1 轮	main_process	175-184	G16	stop	P178	C.commands，C.tool_results
+C04	C	找不到文字	C.reply	最后一条只有工具块	抽取文字，发送 result	数据是空字符串	回程有消息，内容为空	main_process	186-192	G30	stop	P186	C.reply
+C05	C	空串抵达	C.reply	回程有一条结果	取出 data 并返回	终端可继续读输入	与没有回复分开看	PreloadBridge.send_message	82-86	G44	stop	P082	C.reply，C.input_count，终端见 L230–231
+D01	D	只删 B 的 command 字段	D.ask	探活成功	发同一问题并等待	Renderer 等回程	未设超时	PreloadBridge.send_message	82-86	G31	failure	P082	D.sender_waiting
+D02	D	工具参数不完整	D.call_1	停止标记仍是 tool_use	读取缺失的 command 字段	抛 KeyError	尚未进入命令函数	main_process	175-181	G16	failure	P178	D.failure
+D03	D	异常没有变成结果	D.reply	Main 处理函数异常退出	跳过最终结果发送	回程 0 条	发送结果这行未到达	main_process	186-192	G30	failure	P186	D.main_worker_alive，D.result_count
+D04	D	回程为空	D.reply	没有结果	桥仍等在 get	未回输入处	观察结束后由测试另行释放	PreloadBridge.send_message	82-86	G44	failure	P082	D.sender_waiting，线程重放
+E01	E	只撤去 A 的模型名	E.start	两个角色启动	Renderer 进入启动探活	发送 ping	还没读问题	renderer_process	211-215	G45	startup	P211	E.input_seen，子进程检查可能更早
+E02	E	模型名缺失	E.start	模型客户端用替身	Main 检查模型名	在取队列前退出	没有进消息循环	main_process	113-122	G16	startup	P113	E.missing_model，与 E01 的先后不固定
+E03	E	没有 pong	E.ping	回程无回复	等待至 5 秒上限	抛 queue.Empty	没有显示 main alive	PreloadBridge.ping	93-97	G30	startup	P093	E.ping，E.elapsed_seconds
+E04	E	探活失败	E.end	Renderer 异常退出	入口进入 finally，发 None 并回收子进程	没有进入输入循环	清理后异常仍向外传播	__main__	252-261	G20	startup	P252	E.input_seen，入口非零退出
+F01	F	输入 q	F.quit	探活成功，已到输入处	识别 q，退出读取循环	Renderer 发出 None	不会发 agent/message	renderer_process	220-234	G38	close	P220	F.False.outgoing
+F02	F	停止消息	F.quit	Main 等待下一条请求	取到第一个 None 就退出循环	Main 可以结束	无需处理第二个 None	main_process	148-153	G16	close	P148	F.normal_exit_code，与 F03 可能交错
+F03	F	入口清理	F.join	Renderer 返回	入口再发 None，等待子进程最多 5 秒	查看是否仍活着	常规路径到此为止	__main__	252-259	G20	close	P252	F.False.cleanup，F.False.outgoing
+F04	F	若等待后仍存活	F.join	仅把存活检查改成真	请求终止后再等待	最后一次等待未设期限	进程替身验证此分支，未终止真实服务	__main__	258-261	G20	close	P252	F.True.cleanup

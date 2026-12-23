@@ -1,0 +1,73 @@
+---
+import {label} from '../records/schema';
+---
+<div id="notebook" hidden>
+  <div id="rec-tools">
+    <button id="rec-resume" hidden>继续阅读</button>
+    <button id="rec-skip" hidden aria-label="这次不续读">×</button>
+    <button id="rec-open" aria-haspopup="dialog">本机记录</button>
+  </div>
+  <dialog id="rec-panel" aria-labelledby="rec-title">
+    <header><h2 id="rec-title">我的阅读记录</h2><button id="rec-close">返回阅读</button></header>
+    <p>位置、笔记和草稿默认只存在这个浏览器里。同一设备上的其他人可能看得到，浏览器也可能清除数据。请勿填写密钥、私人路径或文件内容。</p>
+    <div><button id="rec-switch">关闭记录</button><button id="rec-position">记住当前位置</button></div>
+    <div><button id="rec-mark">收藏当前段落</button><button id="rec-line" disabled>保存选中划线</button></div>
+    <output role="status" id="rec-status"></output>
+    <label>类型 <select id="rec-kind"><option value="note">笔记</option><option value="draft">草稿</option></select></label>
+    <label>关联段落 <select id="rec-anchor"></select></label>
+    <textarea id="rec-text" rows="4" maxlength="8000" aria-label="笔记或草稿" placeholder="写下你对这一步的判断…"></textarea>
+    <div><button id="rec-save">保存</button><button id="rec-new">新建</button><button id="rec-unsaved">导出当前文字</button></div>
+    <section id="rec-list" aria-label="已存记录"></section>
+    <details><summary>备份、迁移和清理</summary>
+      <p>备份是明文，下载后请妥善保管。导入只会增加记录，不会执行实验。即使摘要一致，内容也可能来自不可信的来源。</p>
+      <label>导出范围 <select id="rec-range">
+        <option value="full">完整档案</option><option value="chapter">仅本章</option>
+        <option value="markdown">Markdown 笔记（只读）</option><option value="experiment">实验交换</option>
+        <option value="achievement">学习成果</option>
+        {Object.entries(label).map(([key,name])=><option value={'only-'+key}>仅{name}</option>)}
+      </select></label>
+      <button id="rec-backup">预览备份</button>
+      <label class="pick">从文件导入（最多 4 MiB）<input type="file" id="rec-file" accept=".json,application/json"/></label>
+      <div id="rec-copies"></div>
+      <button id="rec-rollback" hidden>回到导入前，另存当前版本</button>
+      <div><button id="rec-chapter">清理本章</button><button id="rec-all">清空全部</button></div>
+    </details>
+    <section id="rec-preview" hidden>
+      <strong id="rec-about"></strong>
+      <ol id="rec-items"></ol>
+      <details id="rec-raw"><summary>核对原始内容</summary><pre id="rec-contents"></pre></details>
+      <button id="rec-confirm"></button><button id="rec-cancel">取消</button>
+    </section>
+  </dialog>
+</div>
+<script>
+  import {mount} from '../records/reader';
+  mount();
+</script>
+<style is:global>
+  #rec-tools{position:fixed;z-index:8;bottom:16px;right:16px;display:flex;align-items:center;gap:4px}
+  #notebook button,#notebook select{font:inherit;padding:5px 10px;background:#fff;border:1px solid var(--border);border-radius:7px;max-width:100%}
+  #notebook{font-size:13px}
+  #notebook button:hover{background:#f4f4f5}
+  #rec-panel{color:inherit;border:1px solid var(--border);border-radius:12px;padding:22px;width:min(520px,94vw);max-height:86dvh;overscroll-behavior:contain;font-size:14px;line-height:1.65}
+  #rec-panel::backdrop{background:rgb(15 23 42/.24)}
+  #rec-panel header,#rec-panel div{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  #rec-panel header{justify-content:space-between}
+  #rec-panel h2{font-size:18px}
+  #rec-panel p{margin:12px 0;color:#475569}
+  #rec-panel output{display:block;margin:12px 0;color:#1d4ed8;background:#eff6ff;border-radius:8px;padding:8px 12px}
+  #rec-panel textarea,#rec-panel input{display:block;max-width:100%;margin:10px 0}
+  #rec-panel input[type=checkbox]{display:inline;margin:0 4px}
+  #rec-panel textarea{resize:vertical;border-radius:6px;border:1px solid #d4d4d8;padding:10px;width:100%;font:inherit}
+  #rec-panel section,#rec-panel details,#rec-panel article{padding:12px 0 0;margin:12px 0;border-top:1px solid var(--border)}
+  #rec-panel .pick{display:block;margin-top:12px}
+  #rec-panel pre,#rec-panel article{overflow-wrap:anywhere;white-space:pre-wrap}
+  #rec-items{list-style:none;margin:10px 0;padding:0;max-height:24vh;overflow:auto;overflow-wrap:anywhere}
+  #rec-items li{margin:6px 0;border-radius:7px;background:#f7f8fa;padding:7px 10px}
+  #rec-items li strong{font-size:12px;display:block;color:#475569}
+  #rec-panel #rec-preview{margin-bottom:18px;scroll-margin-bottom:22px}
+  #rec-panel #rec-raw{padding:0;border:0;margin:10px 0 14px;color:#475569}
+  #rec-panel pre{max-height:28vh;overflow:auto}
+  #rec-panel #rec-save,#rec-panel #rec-confirm{color:white;background:#18181b}
+  #rec-panel button:disabled{opacity:.5;cursor:default}
+</style>

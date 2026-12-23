@@ -116,7 +116,7 @@ def append_audit_entry(action: str, params: dict, result: str):
     path = audit_log_path()
     prev_hash = GENESIS_HASH
     if path.exists():
-        content = path.read_text().strip()
+        content = path.read_text(encoding="utf-8").strip()
         if content:
             lines = content.split("\n")
             try:
@@ -308,7 +308,7 @@ def run_with_sandbox(command: str, disable_sandbox: bool = False) -> str:
     # 3. Execute
     try:
         r = subprocess.run(command, shell=True, cwd=os.getcwd(),
-                           capture_output=True, text=True, timeout=60)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         output = (r.stdout + r.stderr).strip()
         result = output[:50000] if output else "(no output)"
 
