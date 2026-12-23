@@ -1,0 +1,20 @@
+---
+import Frame from './Frame.astro'
+import {groups,studyLink,source} from './course'
+---
+<Frame title="架构层次">
+<h1>架构层次</h1><p class="sub">沿七个模块追踪一次桌面任务，回到执行步骤和对应源码。</p>
+{groups.map((g,i)=><section id={'group-'+i} style={'--paint:'+g.color} class="layer">
+<header><i></i><div><h2><span>L{i+1}</span> {g.name}</h2><p>{g.intro}</p></div></header>
+<div class="grid">
+{g.entries.map(ch=><div class="tile">
+<small>{ch.key}　<em>{ch.subject}</em></small>
+<h3><a href={ch.href}>{ch.title} ›</a></h3>
+{ch.facts&&<small>{ch.facts.loc} 行代码　{ch.facts.tools.length} 个静态工具名</small>}
+<p>{ch.question}</p>
+{ch.facts&&<div class="actions"><a href={studyLink(ch,'simulate')} data-line={'entry' in ch.facts?source(ch.key,ch.facts.entry.line).replace('#source/','#simulate/'):undefined}>看推演</a><a href={studyLink(ch,'source')} data-line={'entry' in ch.facts?source(ch.key,ch.facts.entry.line):undefined}>查源码</a></div>}
+</div>)}
+</div>
+{i<groups.length-1&&<a class="down" href={'#group-'+(i+1)} aria-label={'下一层 '+groups[i+1].name}>↓</a>}
+</section>)}
+</Frame>

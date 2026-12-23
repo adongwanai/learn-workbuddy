@@ -1,0 +1,64 @@
+---
+import Frame from './Frame.astro'
+import {groups,local} from './course'
+---
+<Frame title="首页" home>
+<div class="landing">
+<section class="hero">
+<h1>Learn WorkBuddy</h1>
+<p>从一次工具调用开始，一步步构建自己的桌面 Agent</p>
+<a href="/zh/timeline/">开始学习 <span>→</span></a>
+</section>
+<section>
+<h2>核心模式</h2>
+<p>模型提出请求，程序调用工具，再把结果交给模型。第一章还会检查有没有剩余轮次。</p>
+<div class="terminal">
+<header><i></i><i></i><i></i><a href="/zh/s01/#source" data-line="/zh/s01/#source/s01/A/1/0/232">s01 伪代码 · 查看 agent_loop</a></header>
+<pre><code><b>for</b> turn <b>in</b> <u>range</u>(max_turns):
+    response = <u>ask</u>(messages, tools)
+    messages.<u>append</u>(response)
+    <b>if not</b> response.tool_calls:
+        <b>break</b>
+    results = <u>execute</u>(response.tool_calls)
+    messages.<u>append</u>(<u>group</u>(results))</code></pre>
+</div>
+</section>
+<section><h2>消息增长</h2>
+<p>一次请求读两份说明。猜一猜，工具返回两份结果，历史里会多几条消息？</p>
+<div class="stack">
+<ol id="history">
+<li><b>用户</b> 对照两份 README。</li>
+<li><b>助手</b> 请求读取 A 和 B，两个调用同属一条回复。</li>
+<li><b>工具结果</b> 一条用户消息带回两份结果，各自保留调用编号。</li>
+<li><b>助手</b> 收到两份说明，回答它们的区别。</li>
+</ol>
+<div class="actions" id="controls" hidden><button id="restart">重置</button><button id="back">上一步</button><button id="forward">下一步</button><output aria-live="polite"></output></div>
+<a href="/zh/s01/#batch">回到 s01 查看成组回填 →</a>
+</div>
+</section>
+<section><h2>学习路径</h2><p>按顺序阅读，或回到已经读过的章节，在章内选择续读。</p>
+<div class="grid">{local.map(c=><a class="tile" href={c.href}><small>{c.key}　{c.facts!.loc} 行代码</small><h3>{c.title}</h3><p>{c.question}</p></a>)}</div></section>
+<section><h2>架构层次</h2><p>同一个助手怎样从请求执行走到会话恢复和交付？</p>
+{groups.map((g,i)=><a class="module" style={'--paint:'+g.color} href={'/zh/layers/#group-'+i}><i></i><strong>{g.name}</strong><span>{g.intro}</span></a>)}
+</section>
+</div>
+</Frame>
+<script>
+const entries=Array.from(document.querySelectorAll<HTMLElement>('#history li'))
+const controls=document.querySelector<HTMLElement>('#controls')!
+const back=controls.querySelector<HTMLButtonElement>('#back')!
+const forward=controls.querySelector<HTMLButtonElement>('#forward')!
+let shown=1
+function step(n:number){
+ shown=Math.max(1,Math.min(n,entries.length))
+ entries.forEach((item,i)=>item.hidden=i>=shown)
+ back.disabled=shown===1
+ forward.disabled=shown===entries.length
+ controls.querySelector('output')!.textContent=shown+' / '+entries.length+' 条消息'
+}
+controls.hidden=false
+step(1)
+back.onclick=()=>step(shown-1)
+forward.onclick=()=>step(shown+1)
+controls.querySelector('button')!.onclick=()=>step(1)
+</script>

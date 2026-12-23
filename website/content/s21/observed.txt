@@ -1,0 +1,74 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	直接答完退出	A.open	当前案例使用独立空库	打开连接并设置三项参数	准备好七张业务表	启用 WAL、NORMAL 同步和外键检查	WorkBuddyDB.__init__	87-91	G14	snapshot	P87	A.打开临时库，参数另见 pragma	open	0	尚未创建	零行	零次	零次	0
+A02	A	直接答完退出	A.session	已接通数据库	把整数毫秒加在 sess_ 后面	创建一个活跃会话	固定时钟下的编号是 sess_1900000000000	WorkBuddyDB.create_session	209-218	G19	session	P209	A.id	session	0	活跃，待命名	零行	零次	零次	0
+A03	A	直接答完退出	A.question	会话存在	把问题按会话编号存成用户消息	重启后还能找到四季图和说明吗？	同一句话又进了内存，第一次请求带一条消息	WorkBuddyDB.save_message	247-254	G31	session	P247	A.messages[0]	question	1	活跃，待命名	一行，首问	零次	零次	0
+A04	A	直接答完退出	A.usage	第一次回信到达	记输入 1000 和输出 100	本次估算 0.0045	采用 Sonnet 示例费率	WorkBuddyDB.track_usage	265-281	G43	usage	P265	A.usage[0] / cache，首笔按固定样本分解	usage	2	活跃，待命名	一行，首问	一次，0.0045	零次	0
+A05	A	直接答完退出	A.assistant	已记录第一笔用量	只拼接文字块，完整内容另留内存	先按会话编号查记录。	没有工具请求，本轮可以返回	agent_loop	396-405	G31	answer	P380	A.messages[1]	assistant	1	活跃，待命名	两行，有文字	一次，0.0045	零次	0
+A06	A	直接答完退出	A.title	首轮已经结束	按首问更新标题和时间	重启后还能找到四季图和说明吗？	只在首轮自动命名，最多取前 50 字再按需加省略号	WorkBuddyDB.update_session_title	220-226	G19	title	P220	A.title	title	0	活跃，已命名	两行，有文字	一次，0.0045	零次	0
+A07	A	直接答完退出	A.reopen	输入 q 后连接已关闭	实验只重开数据库，按状态查会话	原会话仍在默认列表	重启整个终端程序还会另建会话	WorkBuddyDB.__init__	87-91	G116	archive	P87	A.active / archived	reopen	0	活跃，已命名	两行，有文字	一次，0.0045	零次	0
+A08	A	直接答完退出	A.read	仍持有旧会话编号	按消息编号依次取角色和正文	一问一答共两行	没有交付历史	WorkBuddyDB.get_messages	256-261	G103	answer	P256	A.messages	read	1	活跃，已命名	两行，有文字	一次，0.0045	零次	0
+B01	B	多调一次命令替身	B.open	当前案例使用独立空库	打开连接并设置三项参数	准备好七张业务表	启用 WAL、NORMAL 同步和外键检查	WorkBuddyDB.__init__	87-91	G14	snapshot	P87	B.打开临时库，参数另见 pragma	open	0	尚未创建	零行	零次	零次	0
+B02	B	多调一次命令替身	B.session	已接通数据库	把整数毫秒加在 sess_ 后面	创建一个活跃会话	固定时钟下的编号是 sess_1900000000000	WorkBuddyDB.create_session	209-218	G19	session	P209	B.id	session	0	活跃，待命名	零行	零次	零次	0
+B03	B	多调一次命令替身	B.question	会话存在	把问题按会话编号存成用户消息	重启后还能找到四季图和说明吗？	同一句话又进了内存，第一次请求带一条消息	WorkBuddyDB.save_message	247-254	G31	session	P247	B.messages[0]	question	1	活跃，待命名	一行，首问	零次	零次	0
+B04	B	多调一次命令替身	B.usage	第一次回信到达	记输入 1000 和输出 100	本次估算 0.0045	采用 Sonnet 示例费率	WorkBuddyDB.track_usage	265-281	G43	usage	P265	B.usage[0] / cache，首笔按固定样本分解	usage	2	活跃，待命名	一行，首问	一次，0.0045	零次	0
+B05	B	多调一次命令替身	B.assistant	已记录第一笔用量	只拼接文字块，完整内容另留内存	只有工具请求，助手文字为空	数据库里的第二行没有工具参数	agent_loop	396-405	G31	missing	P380	B.messages[1]	assistant	1	活跃，待命名	两行，含空串	一次，0.0045	零次	0
+B06	B	多调一次命令替身	B.tool	模型要求调用 bash	按会话和工具名增加计数	bash 计数为 1	还没有选择处理函数，次数不能证明成功	agent_loop	407-411	G55	tool	P380	B.tools[0]	tool	3	活跃，待命名	两行，含空串	一次，0.0045	命令一次	0
+B07	B	多调一次命令替身	B.reply	工具已计数	按工具名分派，回信带原请求编号	计数回执	命令替身一次，回执只回填内存	agent_loop	413-425	G31	missing	P380	B.reply / calls / requests[1]	reply	1	活跃，待命名	两行，内存三条	一次，0.0045	命令一次	0
+B08	B	多调一次命令替身	B.final	第二次请求带三条消息	先存第二笔用量，再存最终答复	先按会话编号查记录。	内存四条，消息表三行，用量两笔	agent_loop	384-405	G43	missing	P380	B.usage[0] / messages[2] / history	final	2	活跃，待命名	三行，含空串	两次，0.0090	命令一次	0
+B09	B	多调一次命令替身	B.title	首轮已经结束	按首问更新标题和时间	重启后还能找到四季图和说明吗？	只在首轮自动命名，最多取前 50 字再按需加省略号	WorkBuddyDB.update_session_title	220-226	G19	title	P220	B.title	title	0	活跃，已命名	三行，含空串	两次，0.0090	命令一次	0
+B10	B	多调一次命令替身	B.reopen	输入 q 后连接已关闭	实验只重开数据库，按状态查会话	原会话仍在默认列表	重启整个终端程序还会另建会话	WorkBuddyDB.__init__	87-91	G116	archive	P87	B.active / archived	reopen	0	活跃，已命名	三行，含空串	两次，0.0090	命令一次	0
+B11	B	多调一次命令替身	B.read	仍持有旧会话编号	按消息编号依次取角色和正文	问题、空串、最终文字	数据库没有那条工具回信	WorkBuddyDB.get_messages	256-261	G103	figure	P256	B.messages	read	1	活跃，已命名	三行，含空串	两次，0.0090	命令一次	0
+C01	C	改为归档退出	C.open	当前案例使用独立空库	打开连接并设置三项参数	准备好七张业务表	启用 WAL、NORMAL 同步和外键检查	WorkBuddyDB.__init__	87-91	G14	snapshot	P87	C.打开临时库，参数另见 pragma	open	0	尚未创建	零行	零次	零次	0
+C02	C	改为归档退出	C.session	已接通数据库	把整数毫秒加在 sess_ 后面	创建一个活跃会话	固定时钟下的编号是 sess_1900000000000	WorkBuddyDB.create_session	209-218	G19	session	P209	C.id	session	0	活跃，待命名	零行	零次	零次	0
+C03	C	改为归档退出	C.question	会话存在	把问题按会话编号存成用户消息	重启后还能找到四季图和说明吗？	同一句话又进了内存，第一次请求带一条消息	WorkBuddyDB.save_message	247-254	G31	session	P247	C.messages[0]	question	1	活跃，待命名	一行，首问	零次	零次	0
+C04	C	改为归档退出	C.usage	第一次回信到达	记输入 1000 和输出 100	本次估算 0.0045	采用 Sonnet 示例费率	WorkBuddyDB.track_usage	265-281	G43	usage	P265	C.usage[0] / cache，首笔按固定样本分解	usage	2	活跃，待命名	一行，首问	一次，0.0045	零次	0
+C05	C	改为归档退出	C.assistant	已记录第一笔用量	只拼接文字块，完整内容另留内存	只有工具请求，助手文字为空	数据库里的第二行没有工具参数	agent_loop	396-405	G31	missing	P380	C.messages[1]	assistant	1	活跃，待命名	两行，含空串	一次，0.0045	零次	0
+C06	C	改为归档退出	C.tool	模型要求调用 bash	按会话和工具名增加计数	bash 计数为 1	还没有选择处理函数，次数不能证明成功	agent_loop	407-411	G55	tool	P380	C.tools[0]	tool	3	活跃，待命名	两行，含空串	一次，0.0045	命令一次	0
+C07	C	改为归档退出	C.reply	工具已计数	按工具名分派，回信带原请求编号	计数回执	命令替身一次，回执只回填内存	agent_loop	413-425	G31	missing	P380	C.reply / calls / requests[1]	reply	1	活跃，待命名	两行，内存三条	一次，0.0045	命令一次	0
+C08	C	改为归档退出	C.final	第二次请求带三条消息	先存第二笔用量，再存最终答复	先按会话编号查记录。	内存四条，消息表三行，用量两笔	agent_loop	384-405	G43	missing	P380	C.usage[0] / messages[2] / history	final	2	活跃，待命名	三行，含空串	两次，0.0090	命令一次	0
+C09	C	改为归档退出	C.title	首轮已经结束	按首问更新标题和时间	重启后还能找到四季图和说明吗？	只在首轮自动命名，最多取前 50 字再按需加省略号	WorkBuddyDB.update_session_title	220-226	G19	title	P220	C.title	title	0	活跃，已命名	三行，含空串	两次，0.0090	命令一次	0
+C10	C	改为归档退出	C.archive	收到 /archive	只改当前会话状态和更新时间	标为 archived，退出终端	这是本地命令，用量没有增加	WorkBuddyDB.archive_session	236-243	G19	archive	P236	C.archived	archive	0	已归档	三行，含空串	两次，0.0090	命令一次	0
+C11	C	改为归档退出	C.reopen	归档后连接已关闭	实验只重开数据库，按状态查会话	默认列表为空，归档列表一行	重启整个终端程序还会另建会话	WorkBuddyDB.__init__	87-91	G116	archive	P87	C.active / archived	reopen	0	已归档	三行，含空串	两次，0.0090	命令一次	0
+C12	C	改为归档退出	C.read	仍持有旧会话编号	按消息编号依次取角色和正文	问题、空串、最终文字	数据库没有那条工具回信	WorkBuddyDB.get_messages	256-261	G103	archive	P256	C.messages	read	1	已归档	三行，含空串	两次，0.0090	命令一次	0
+D01	D	改用未知交付工具	D.open	当前案例使用独立空库	打开连接并设置三项参数	准备好七张业务表	启用 WAL、NORMAL 同步和外键检查	WorkBuddyDB.__init__	87-91	G14	snapshot	P87	D.打开临时库，参数另见 pragma	open	0	尚未创建	零行	零次	零次	0
+D02	D	改用未知交付工具	D.session	已接通数据库	把整数毫秒加在 sess_ 后面	创建一个活跃会话	固定时钟下的编号是 sess_1900000000000	WorkBuddyDB.create_session	209-218	G19	session	P209	D.id	session	0	活跃，待命名	零行	零次	零次	0
+D03	D	改用未知交付工具	D.question	会话存在	把问题按会话编号存成用户消息	重启后还能找到四季图和说明吗？	同一句话又进了内存，第一次请求带一条消息	WorkBuddyDB.save_message	247-254	G31	session	P247	D.messages[0]	question	1	活跃，待命名	一行，首问	零次	零次	0
+D04	D	改用未知交付工具	D.usage	第一次回信到达	记输入 1000 和输出 100	本次估算 0.0045	采用 Sonnet 示例费率	WorkBuddyDB.track_usage	265-281	G43	usage	P265	D.usage[0] / cache，首笔按固定样本分解	usage	2	活跃，待命名	一行，首问	一次，0.0045	零次	0
+D05	D	改用未知交付工具	D.assistant	已记录第一笔用量	只拼接文字块，完整内容另留内存	只有工具请求，助手文字为空	数据库里的第二行没有工具参数	agent_loop	396-405	G31	missing	P380	D.messages[1]	assistant	1	活跃，待命名	两行，含空串	一次，0.0045	零次	0
+D06	D	改用未知交付工具	D.tool	模型要求调用 present_files	按会话和工具名增加计数	present_files 计数为 1	还没有选择处理函数，次数不能证明成功	agent_loop	407-411	G55	tool	P380	D.tools[0]	tool	3	活跃，待命名	两行，含空串	一次，0.0045	未知工具一次	0
+D07	D	改用未知交付工具	D.reply	工具已计数	按工具名分派，回信带原请求编号	Unknown tool: present_files	未知名称未进入命令替身，错误只回填内存	agent_loop	413-425	G31	tool	P380	D.reply / calls / requests[1]	reply	1	活跃，待命名	两行，内存三条	一次，0.0045	未知工具一次	1
+D08	D	改用未知交付工具	D.final	第二次请求带三条消息	先存第二笔用量，再存最终答复	先按会话编号查记录。	内存四条，消息表三行，用量两笔	agent_loop	384-405	G43	missing	P380	D.usage[0] / messages[2] / history	final	2	活跃，待命名	三行，含空串	两次，0.0090	未知工具一次	0
+D09	D	改用未知交付工具	D.title	首轮已经结束	按首问更新标题和时间	重启后还能找到四季图和说明吗？	只在首轮自动命名，最多取前 50 字再按需加省略号	WorkBuddyDB.update_session_title	220-226	G19	title	P220	D.title	title	0	活跃，已命名	三行，含空串	两次，0.0090	未知工具一次	0
+D10	D	改用未知交付工具	D.reopen	输入 q 后连接已关闭	实验只重开数据库，按状态查会话	原会话仍在默认列表	重启整个终端程序还会另建会话	WorkBuddyDB.__init__	87-91	G116	archive	P87	D.active / archived	reopen	0	活跃，已命名	三行，含空串	两次，0.0090	未知工具一次	0
+D11	D	改用未知交付工具	D.read	仍持有旧会话编号	按消息编号依次取角色和正文	问题、空串、最终文字	数据库没有那条工具回信	WorkBuddyDB.get_messages	256-261	G103	figure	P256	D.messages	read	1	活跃，已命名	三行，含空串	两次，0.0090	未知工具一次	0
+E01	E	增加缓存用量	E.open	当前案例使用独立空库	打开连接并设置三项参数	准备好七张业务表	启用 WAL、NORMAL 同步和外键检查	WorkBuddyDB.__init__	87-91	G14	snapshot	P87	E.打开临时库，参数另见 pragma	open	0	尚未创建	零行	零次	零次	0
+E02	E	增加缓存用量	E.session	已接通数据库	把整数毫秒加在 sess_ 后面	创建一个活跃会话	固定时钟下的编号是 sess_1900000000000	WorkBuddyDB.create_session	209-218	G19	session	P209	E.id	session	0	活跃，待命名	零行	零次	零次	0
+E03	E	增加缓存用量	E.question	会话存在	把问题按会话编号存成用户消息	重启后还能找到四季图和说明吗？	同一句话又进了内存，第一次请求带一条消息	WorkBuddyDB.save_message	247-254	G31	session	P247	E.messages[0]	question	1	活跃，待命名	一行，首问	零次	零次	0
+E04	E	增加缓存用量	E.usage	第一次回信到达	记输入 1000 和输出 100	本次估算 0.0045	另记缓存创建 30、读取 40	WorkBuddyDB.track_usage	265-281	G43	usage	P265	E.usage[0] / cache，首笔按固定样本分解	usage	2	活跃，待命名	一行，首问	一次，0.0045	零次	0
+E05	E	增加缓存用量	E.assistant	已记录第一笔用量	只拼接文字块，完整内容另留内存	只有工具请求，助手文字为空	数据库里的第二行没有工具参数	agent_loop	396-405	G31	missing	P380	E.messages[1]	assistant	1	活跃，待命名	两行，含空串	一次，0.0045	零次	0
+E06	E	增加缓存用量	E.tool	模型要求调用 bash	按会话和工具名增加计数	bash 计数为 1	还没有选择处理函数，次数不能证明成功	agent_loop	407-411	G55	tool	P380	E.tools[0]	tool	3	活跃，待命名	两行，含空串	一次，0.0045	命令一次	0
+E07	E	增加缓存用量	E.reply	工具已计数	按工具名分派，回信带原请求编号	计数回执	命令替身一次，回执只回填内存	agent_loop	413-425	G31	missing	P380	E.reply / calls / requests[1]	reply	1	活跃，待命名	两行，内存三条	一次，0.0045	命令一次	0
+E08	E	增加缓存用量	E.final	第二次请求带三条消息	先存第二笔用量，再存最终答复	先按会话编号查记录。	缓存两项合计 60 和 80，估算不加这两项	agent_loop	384-405	G43	usage	P380	E.usage[0] / messages[2] / history	final	2	活跃，待命名	三行，含空串	两次，0.0090	命令一次	0
+E09	E	增加缓存用量	E.title	首轮已经结束	按首问更新标题和时间	重启后还能找到四季图和说明吗？	只在首轮自动命名，最多取前 50 字再按需加省略号	WorkBuddyDB.update_session_title	220-226	G19	title	P220	E.title	title	0	活跃，已命名	三行，含空串	两次，0.0090	命令一次	0
+E10	E	增加缓存用量	E.reopen	输入 q 后连接已关闭	实验只重开数据库，按状态查会话	原会话仍在默认列表	重启整个终端程序还会另建会话	WorkBuddyDB.__init__	87-91	G116	archive	P87	E.active / archived	reopen	0	活跃，已命名	三行，含空串	两次，0.0090	命令一次	0
+E11	E	增加缓存用量	E.read	仍持有旧会话编号	按消息编号依次取角色和正文	问题、空串、最终文字	数据库没有那条工具回信	WorkBuddyDB.get_messages	256-261	G103	figure	P256	E.messages	read	1	活跃，已命名	三行，含空串	两次，0.0090	命令一次	0
+F01	F	换用 Opus 示例费率	F.open	当前案例使用独立空库	打开连接并设置三项参数	准备好七张业务表	启用 WAL、NORMAL 同步和外键检查	WorkBuddyDB.__init__	87-91	G14	snapshot	P87	F.打开临时库，参数另见 pragma	open	0	尚未创建	零行	零次	零次	0
+F02	F	换用 Opus 示例费率	F.session	已接通数据库	把整数毫秒加在 sess_ 后面	创建一个活跃会话	固定时钟下的编号是 sess_1900000000000	WorkBuddyDB.create_session	209-218	G19	session	P209	F.id	session	0	活跃，待命名	零行	零次	零次	0
+F03	F	换用 Opus 示例费率	F.question	会话存在	把问题按会话编号存成用户消息	重启后还能找到四季图和说明吗？	同一句话又进了内存，第一次请求带一条消息	WorkBuddyDB.save_message	247-254	G31	session	P247	F.messages[0]	question	1	活跃，待命名	一行，首问	零次	零次	0
+F04	F	换用 Opus 示例费率	F.usage	第一次回信到达	记输入 1000 和输出 100	本次估算 0.0225	本次采用 Opus 示例费率	WorkBuddyDB.track_usage	265-281	G43	usage	P265	F.usage[0] / cache，首笔按固定样本分解	usage	2	活跃，待命名	一行，首问	一次，0.0225	零次	0
+F05	F	换用 Opus 示例费率	F.assistant	已记录第一笔用量	只拼接文字块，完整内容另留内存	只有工具请求，助手文字为空	数据库里的第二行没有工具参数	agent_loop	396-405	G31	missing	P380	F.messages[1]	assistant	1	活跃，待命名	两行，含空串	一次，0.0225	零次	0
+F06	F	换用 Opus 示例费率	F.tool	模型要求调用 bash	按会话和工具名增加计数	bash 计数为 1	还没有选择处理函数，次数不能证明成功	agent_loop	407-411	G55	tool	P380	F.tools[0]	tool	3	活跃，待命名	两行，含空串	一次，0.0225	命令一次	0
+F07	F	换用 Opus 示例费率	F.reply	工具已计数	按工具名分派，回信带原请求编号	计数回执	命令替身一次，回执只回填内存	agent_loop	413-425	G31	missing	P380	F.reply / calls / requests[1]	reply	1	活跃，待命名	两行，内存三条	一次，0.0225	命令一次	0
+F08	F	换用 Opus 示例费率	F.final	第二次请求带三条消息	先存第二笔用量，再存最终答复	先按会话编号查记录。	内存四条，消息表三行，用量两笔	agent_loop	384-405	G43	usage	P380	F.usage[0] / messages[2] / history	final	2	活跃，待命名	三行，含空串	两次，0.0450	命令一次	0
+F09	F	换用 Opus 示例费率	F.title	首轮已经结束	按首问更新标题和时间	重启后还能找到四季图和说明吗？	只在首轮自动命名，最多取前 50 字再按需加省略号	WorkBuddyDB.update_session_title	220-226	G19	title	P220	F.title	title	0	活跃，已命名	三行，含空串	两次，0.0450	命令一次	0
+F10	F	换用 Opus 示例费率	F.reopen	输入 q 后连接已关闭	实验只重开数据库，按状态查会话	原会话仍在默认列表	重启整个终端程序还会另建会话	WorkBuddyDB.__init__	87-91	G116	archive	P87	F.active / archived	reopen	0	活跃，已命名	三行，含空串	两次，0.0450	命令一次	0
+F11	F	换用 Opus 示例费率	F.read	仍持有旧会话编号	按消息编号依次取角色和正文	问题、空串、最终文字	数据库没有那条工具回信	WorkBuddyDB.get_messages	256-261	G103	figure	P256	F.messages	read	1	活跃，已命名	三行，含空串	两次，0.0450	命令一次	0
+G01	G	同毫秒再建会话	G.open	当前案例使用独立空库	打开连接并设置三项参数	准备好七张业务表	启用 WAL、NORMAL 同步和外键检查	WorkBuddyDB.__init__	87-91	G14	snapshot	P87	G.打开临时库，参数另见 pragma	open	0	尚未创建	零行	零次	零次	0
+G02	G	同毫秒再建会话	G.session	已接通数据库	把整数毫秒加在 sess_ 后面	创建一个活跃会话	固定时钟下的编号是 sess_1900000000000	WorkBuddyDB.create_session	209-218	G19	session	P209	G.first	session	0	活跃，待命名	零行	零次	零次	0
+G03	G	同毫秒再建会话	G.collision	第一行已提交	保持同一毫秒，再建一次	第二次插入报 UNIQUE 错误	时间戳相同，主键也相同	WorkBuddyDB.create_session	210-216	G19	identity	P209	G.error	collision	0	第二次冲突	零行	零次	零次	1
+G04	G	同毫秒再建会话	G.read	实验已撤销失败的写入	查询活跃会话	只查到先前的那一行	第一行没有被覆盖	WorkBuddyDB.list_sessions	228-234	G19	identity	P228	G.after	read	0	首行仍活跃	零行	零次	零次	0
+H01	H	写入合成调度记录	H.open	当前案例使用独立空库	打开连接并设置三项参数	准备好七张业务表	启用 WAL、NORMAL 同步和外键检查	WorkBuddyDB.__init__	87-91	G14	snapshot	P87	H.打开临时库，参数另见 pragma	open	0	尚未创建	零行	零次	零次	0
+H02	H	写入合成调度记录	H.schedule	不创建会话	实验按表结构插入周报定义	一个任务，每周重复	直接写合成数据，未启动调度	WorkBuddyDB._init_tables	132-150	G67	schedule	P100	H.[0]	schedule	0	无，任务一项	零行	零次	零次	0
+H03	H	写入合成调度记录	H.runs	已有周报定义	插入 1 月 8 日和 15 日两份运行记录	历史共两行，消息仍为空	开始时间不同，都指向 weekly	WorkBuddyDB._init_tables	164-174	G79	schedule	P100	H.[1]	runs	1	无，任务一项	无，运行两行	零次	零次	0
+H04	H	写入合成调度记录	H.state	运行历史两行	写入上次 15 日、下次 22 日	一个任务只有一行当前状态	重复插入同一任务的状态会撞主键，未调用模型	WorkBuddyDB._init_tables	153-161	G91	schedule	P100	H.[2]	state	2	无，任务一项	无，运行两行	无，状态一行	零次	0
+H05	H	写入合成调度记录	H.read	合成数据已提交	分别数三张表的行数	定义一行、历史两行、状态一行	两个外键都直接指向定义，不是历史指向状态	WorkBuddyDB._init_tables	132-174	G112	schedule	P100	H.定义、历史、状态	read	0	无，任务一项	无，运行两行	无，状态一行	零次	0

@@ -1,0 +1,311 @@
+{
+  "s01": {
+    "declarations": {
+      "bash": 99
+    },
+    "changes": {
+      "minimal agent loop": "最小循环",
+      "single bash tool": "单个 bash 工具",
+      "tool_use/tool_result feedback": "将工具结果回填给模型",
+      "explicit loop stop contract": "明确循环停止条件"
+    }
+  },
+  "s02": {
+    "declarations": {
+      "bash": 420,
+      "read_file": 431,
+      "write_file": 446,
+      "edit_file": 460,
+      "glob": 475
+    },
+    "changes": {
+      "single-source tool registry": "统一登记工具",
+      "schema-based argument validation": "按参数说明校验",
+      "structured dispatch results": "结构化分发结果",
+      "read-safe concurrent execution": "安全读取可并发",
+      "filtered tool subprocess environment": "过滤子进程环境"
+    }
+  },
+  "s03": {
+    "declarations": {
+      "read_file": 419,
+      "write_file": 428,
+      "bash": 440,
+      "glob": 449,
+      "image_gen": 461,
+      "image_edit": 475,
+      "notebook_edit": 488,
+      "lsp": 502,
+      "computer_use": 516,
+      "cron_create": 529,
+      "cron_list": 542,
+      "enter_plan_mode": 550,
+      "ToolSearch": 592,
+      "DeferExecuteTool": 614
+    },
+    "changes": {
+      "compact deferred tool directory": "精简的延迟工具目录",
+      "deterministic tool discovery": "按确定规则发现工具",
+      "session-scoped schema loading": "工具说明只在当前会话生效"
+    }
+  },
+  "s04": {
+    "declarations": {
+      "bash": 720,
+      "read_file": 721,
+      "write_file": 722,
+      "edit_file": 723,
+      "glob": 724
+    },
+    "changes": {
+      "allow ask deny permission decisions": "判断允许、询问或拒绝",
+      "workspace path scope": "核对工作区路径",
+      "separate user approval": "单独取得用户同意",
+      "auditable execution outcomes": "留存执行结果以便审计"
+    }
+  },
+  "s05": {
+    "declarations": {
+      "bash": 126
+    },
+    "changes": {
+      "main/renderer/preload split": "区分主进程、渲染器和预加载脚本",
+      "IPC bridge": "用桥传递进程间消息",
+      "process isolation": "隔离进程"
+    }
+  },
+  "s06": {
+    "declarations": {
+      "bash": 276,
+      "read_file": 277,
+      "write_file": 278
+    },
+    "changes": {
+      "sidecar control plane": "独立服务管理会话",
+      "JSON-RPC routing": "按 JSON-RPC 方法分发请求",
+      "ring buffer logs": "用环形缓冲区保存日志"
+    }
+  },
+  "s07": {
+    "declarations": {
+      "bash": 512
+    },
+    "changes": {
+      "logical session and runtime separation": "分开保存会话和管理运行资源",
+      "create resume close lifecycle": "创建、恢复和关闭会话",
+      "ACP-like HTTP boundary": "仿 ACP 的 HTTP 接口"
+    }
+  },
+  "s08": {
+    "declarations": {},
+    "changes": {
+      "lite/default/craft routing": "按名称选择 lite、default 或 craft",
+      "cost tracking": "登记用量和费用",
+      "memory selector zero-tool routing": "记忆选择器拒绝工具"
+    }
+  },
+  "s14": {
+    "declarations": {
+      "read_file": 1556,
+      "bash": 1559,
+      "write_file": 1562
+    },
+    "changes": {
+      "token pressure detection": "检测上下文压力",
+      "structured compaction": "结构化压缩",
+      "protocol-safe tool interaction compaction": "保留工具请求与结果的配对",
+      "hard message-view ceiling": "限制消息视图大小",
+      "durable state preservation": "保留持久记录",
+      "selected retrieval evidence retention": "保留选中的检索证据",
+      "typed source pointer verification": "按类型核验来源指针"
+    }
+  },
+  "s24": {
+    "declarations": {
+      "bash": 533,
+      "read_file": 536,
+      "write_file": 539,
+      "list_files": 542
+    },
+    "changes": {
+      "integrated mini harness": "组合精简版助手框架",
+      "end-to-end agent pipeline": "跑通完整请求",
+      "all-layer wiring": "连接各层",
+      "offline RAG-memory restart contract": "离线重启后恢复检索和记忆",
+      "idempotent memory evidence reuse": "复用记忆证据以免重复写入"
+    }
+  },
+  "s09": {
+    "declarations": {},
+    "changes": {
+      "sequenced transcript evidence": "按序保存对话证据",
+      "stable transcript event ids": "为记录分配稳定编号",
+      "derived replay state": "从记录重建回放状态",
+      "explicit transcript-to-memory selection": "明确选出写入记忆的对话",
+      "partial-tail recovery": "处理末行不完整的日志"
+    }
+  },
+  "s10": {
+    "declarations": {
+      "bash": 2336,
+      "write_memory": 2345
+    },
+    "changes": {
+      "workspace-scoped fact log": "按工作区记录事实",
+      "policy-driven memory distillation": "依策略提炼记忆",
+      "keyed memory supersession": "按键修订旧事实",
+      "human conflict adjudication with append-only audit": "人工处理冲突并追加审计记录",
+      "crash-recoverable adjudication transaction journal": "用事务日志恢复未完成的裁决",
+      "atomic curated memory view": "原子替换精选记忆视图"
+    }
+  },
+  "s11": {
+    "declarations": {
+      "save_identity": 889,
+      "bash": 1006,
+      "update_user_profile": 1015,
+      "save_user_preference": 1025,
+      "forget_user_preference": 1045
+    },
+    "changes": {
+      "user-scoped profile": "按用户保存资料",
+      "explicit preference updates": "显式更新偏好",
+      "idempotent preference dedupe": "重复提交同一偏好时去重",
+      "expiring preference lifecycle": "判断偏好是否过期",
+      "source-event provenance": "保留来源事件",
+      "forget tombstones without stored values": "遗忘时只留删除标记，不留原值"
+    }
+  },
+  "s12": {
+    "declarations": {
+      "recall_history": 1213,
+      "retract_memory": 1237,
+      "bash": 1253,
+      "read_file": 1262
+    },
+    "changes": {
+      "source-bearing remote memory records": "给远端记忆附上来源",
+      "query-scoped recall hits": "将命中结果绑定到本次查询",
+      "normalize-candidate-score-rank-render recall pipeline": "依次规范化、选候选、评分、排序和渲染",
+      "per-hit score breakdown, scope, and provenance": "解释单条得分、归属及出处"
+    }
+  },
+  "s13": {
+    "declarations": {},
+    "changes": {
+      "large output threshold": "区分长输出阈值",
+      "source-bearing artifact references": "为文件引用保留出处",
+      "page-fault reads": "按需读回片段",
+      "reference-aware artifact retention": "按引用决定保留期限",
+      "crash-recoverable retention lease journal": "从日志恢复保留状态",
+      "generation-fenced Memory owner reconciliation": "用版本号防止过时的发布结果生效"
+    }
+  },
+  "s15": {
+    "declarations": {
+      "bash": 1404,
+      "read_file": 1407,
+      "glob": 1410
+    },
+    "changes": {
+      "scope- and confidence-gated memory selection": "核对记忆归属与最低分",
+      "explicit current-turn, workspace, and user-default precedence": "依次考虑本轮要求、工作区约定与个人默认值",
+      "stable deduplication and explicit conflict resolution": "稳定去重并处理冲突",
+      "top-k character/token context packing": "按条数、字符和 token 限制装入记忆",
+      "per-candidate selection and rejection decisions": "记录每一项的取舍",
+      "runtime prompt segments and total prompt budget": "对照运行时片段与提示总预算"
+    }
+  },
+  "s16": {
+    "declarations": {
+      "Skill": 759,
+      "SkillCreate": 774,
+      "bash": 790,
+      "read_file": 799
+    },
+    "changes": {
+      "SKILL.md discovery": "发现技能说明文件",
+      "frontmatter parsing": "解析头部元数据",
+      "on-demand skill loading": "按需加载技能",
+      "declarative skill permissions": "显式声明技能权限"
+    }
+  },
+  "s17": {
+    "declarations": {
+      "bash": 445,
+      "ToolSearch": 491,
+      "DeferExecuteTool": 495
+    },
+    "changes": {
+      "connector config": "配置连接器",
+      "trust workflow": "逐项确认信任",
+      "MCP tool namespace": "用命名空间区分工具",
+      "skill-scoped MCP permissions": "按当前技能限制 MCP 调用"
+    }
+  },
+  "s18": {
+    "declarations": {
+      "bash": 336,
+      "read_file": 338,
+      "write_file": 340
+    },
+    "changes": {
+      "expert packages": "组织专家包",
+      "expert prompt injection": "把专家说明放进提示",
+      "session-level expert state": "维护会话中的专家状态"
+    }
+  },
+  "s19": {
+    "declarations": {
+      "bash": 392,
+      "read_me": 414,
+      "show_widget": 419
+    },
+    "changes": {
+      "visualizer protocol": "说明组件展示协议",
+      "SVG/HTML widget generation": "生成 SVG 或 HTML 组件",
+      "theme-aware output": "按主题选择配色"
+    }
+  },
+  "s20": {
+    "declarations": {
+      "bash": 394,
+      "write_file": 396,
+      "read_file": 398,
+      "present_files": 418
+    },
+    "changes": {
+      "present_files flow": "用 present_files 交付",
+      "artifact cards": "生成文件卡片",
+      "deliverable prioritization": "按用途决定交付顺序"
+    }
+  },
+  "s21": {
+    "declarations": {
+      "bash": 353
+    },
+    "changes": {
+      "SQLite WAL database": "使用 SQLite 预写日志",
+      "session metadata": "持久保存会话元数据",
+      "usage tracking": "跟踪模型用量"
+    }
+  },
+  "s22": {
+    "declarations": {},
+    "changes": {
+      "RRULE scheduling": "按重复规则安排任务",
+      "automation run history": "保存自动化运行历史",
+      "runtime state table": "更新运行时状态表"
+    }
+  },
+  "s23": {
+    "declarations": {
+      "bash": 347
+    },
+    "changes": {
+      "hash-chain audit log": "记录带哈希链的审计日志",
+      "command safety classifier": "对命令请求进行分类",
+      "sandbox policy": "应用沙盒策略"
+    }
+  }
+}

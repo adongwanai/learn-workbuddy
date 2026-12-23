@@ -1,0 +1,37 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	由 CLI 接手	A.call	新建路由器，费用为零	用相同问题和 explore 任务进入通用调用	先检查调用者名称	收到 CLI，尚未查表	ModelRouter.call	368-375	G24	ordinary	P368	A.agent	send	0	CLI	待查	0.000000	未调用	0
+A02	A	由 CLI 接手	A.call	仍在通用入口	检查是否为 memorySelector	名称通过检查	可以按名称查档位	ModelRouter.call	375-380	G24	ordinary	P368	A.route_calls	gate	1	CLI	允许查表	0.000000	未调用	0
+A03	A	由 CLI 接手	A.call	通用调用允许继续	命中大写 CLI	取到 craft 的模型资料	查表一次，没有读任务难度	ModelRouter.route_request	359-366	G35	ordinary	P359	A.route_calls，A.account	route	1	CLI	craft	0.000000	未调用	0
+A04	A	由 CLI 接手	A.call	没有指定用量，提示很短	按下限计 500 个词元，登记一次	累计 0.007500 美元	模型还没给出回答	ModelRouter.call_model	392-400	G35	ordinary	P388	A.account，顺序见 L400–403	charge	2	CLI	craft	0.007500	未调用	0
+A05	A	由 CLI 接手	A.call	调用一次模拟模型	按 explore 返回预设文字	列出三个文件名	三例文字相同，没有检索真实文件	mock_llm	251-253	G35	ordinary	P247	A.model_calls，A.out	reply	3	CLI	craft	0.007500	三个文件名	0
+B01	B	只改成小写 cli	B.call	新建路由器，费用为零	用相同问题和 explore 任务进入通用调用	先检查调用者名称	收到 cli，尚未查表	ModelRouter.call	368-375	G24	lowercase	P368	B.agent	send	0	cli	待查	0.000000	未调用	0
+B02	B	只改成小写 cli	B.call	仍在通用入口	检查是否为 memorySelector	名称通过检查	可以按名称查档位	ModelRouter.call	375-380	G24	lowercase	P368	B.route_calls	gate	1	cli	允许查表	0.000000	未调用	0
+B03	B	只改成小写 cli	B.call	通用调用允许继续	小写 cli 未命中，采用默认档	取到 default 的模型资料	查表一次，没有读任务难度	ModelRouter.route_request	359-366	G55	lowercase	P359	B.route_calls，B.account	route	1	cli	default	0.000000	未调用	0
+B04	B	只改成小写 cli	B.call	没有指定用量，提示很短	按下限计 500 个词元，登记一次	累计 0.001500 美元	模型还没给出回答	ModelRouter.call_model	392-400	G55	lowercase	P388	B.account，顺序见 L400–403	charge	2	cli	default	0.001500	未调用	0
+B05	B	只改成小写 cli	B.call	调用一次模拟模型	按 explore 返回预设文字	列出三个文件名	三例文字相同，没有检索真实文件	mock_llm	251-253	G55	lowercase	P247	B.model_calls，B.out	reply	3	cli	default	0.001500	三个文件名	0
+C01	C	只改成 Explore	C.call	新建路由器，费用为零	用相同问题和 explore 任务进入通用调用	先检查调用者名称	收到 Explore，尚未查表	ModelRouter.call	368-375	G24	explore	P368	C.agent	send	0	Explore	待查	0.000000	未调用	0
+C02	C	只改成 Explore	C.call	仍在通用入口	检查是否为 memorySelector	名称通过检查	可以按名称查档位	ModelRouter.call	375-380	G24	explore	P368	C.route_calls	gate	1	Explore	允许查表	0.000000	未调用	0
+C03	C	只改成 Explore	C.call	通用调用允许继续	命中首字母大写的 Explore	取到 lite 的模型资料	查表一次，没有读任务难度	ModelRouter.route_request	359-366	G70	explore	P359	C.route_calls，C.account	route	1	Explore	lite	0.000000	未调用	0
+C04	C	只改成 Explore	C.call	没有指定用量，提示很短	按下限计 500 个词元，登记一次	累计 0.000125 美元	模型还没给出回答	ModelRouter.call_model	392-400	G70	explore	P388	C.account，顺序见 L400–403	charge	2	Explore	lite	0.000125	未调用	0
+C05	C	只改成 Explore	C.call	调用一次模拟模型	按 explore 返回预设文字	列出三个文件名	三例文字相同，没有检索真实文件	mock_llm	251-253	G70	explore	P247	C.model_calls，C.out	reply	3	Explore	lite	0.000125	三个文件名	0
+D01	D	只改成 memorySelector	D.call	新建路由器，费用为零	用相同问题和 explore 任务进入通用调用	先检查调用者名称	收到 memorySelector，尚未查表	ModelRouter.call	368-375	G24	wrong	P368	D.agent	send	0	memorySelector	待查	0.000000	未调用	0
+D02	D	只改成 memorySelector	D.call	通用调用收到选择器名称	要求改走专用的 select	抛出 ValueError	查表、记账与调用次数都是零	ModelRouter.call	375-379	G79	wrong	P368	D.out，D.route_calls，D.account	gate	3	memorySelector	待查	0.000000	入口被拒	1
+E01	E	三条候选中限选两条	E.select	已有 root、loop、ui 三条候选	带着问题和上限 2 进入选择器	先查是否携带工具	工具说明为空	MemorySelectorRouter.select	477-486	G79	selector	P477	E.considered	send	0	select	待查	0.000000	未调用	0
+E02	E	三条候选中限选两条	E.select	无工具说明	先检查工具列表	可以查 memorySelector 的档位	只允许零工具请求	MemorySelectorRouter.route	432-441	G79	selector	P432	E.tools	gate	1	select	允许查表	0.000000	未调用	0
+E03	E	三条候选中限选两条	E.select	通过工具检查	按选择器名称查档，再核对必须为 lite	得到零工具路由	工具数为零，查表一次	MemorySelectorRouter.route	441-444	G70	selector	P432	E.route_calls，E.tools	route	1	select	lite	0.000000	未调用	0
+E04	E	三条候选中限选两条	E.select	已有三条候选	逐条写入带方括号的编号和内容	要求最多返回两个编号	三条都给选择器看	MemorySelectorRouter._build_prompt	447-458	G79	selector	P446	E.prompt	prompt	0	三条限选二	lite	0.000000	未调用	0
+E05	E	三条候选中限选两条	E.select	没有指定用量，提示很短	按下限计 500 个词元，登记一次	累计 0.000125 美元	模型还没给出回答	ModelRouter.call_model	392-400	G70	selector	P388	E.account，顺序见 L400–403	charge	2	三条限选二	lite	0.000125	未调用	0
+E06	E	三条候选中限选两条	E.select	已登记一次模型调用	接收原模拟函数的三项输出	等待核对编号	尚未得到最终选择	MemorySelectorRouter.select	487-494	G70	selector	P477	E.raw	reply	3	三条限选二	lite	0.000125	原始三项	0
+E07	E	三条候选中限选两条	E.select	已建立候选编号集合	第一个编号 root 在集合内	保留 root	还可选一条	MemorySelectorRouter._allowlisted_ids	467-472	G79	selector	P460	E.raw，E.ids	first	3	三条限选二	lite	0.000125	root	0
+E08	E	三条候选中限选两条	E.select	仍有一个名额	选入 loop，达到上限就停	结果按首次入选顺序排列	最后的 ui 不再检查	MemorySelectorRouter._allowlisted_ids	472-475	G79	selector	P460	E.ids，E.considered	finish	3	三条限选二	lite	0.000125	root, loop	0
+F01	F	只增加一份工具说明	F.select	已有 root、loop、ui 三条候选	带着问题和上限 2 进入选择器	先查是否携带工具	工具说明一份	MemorySelectorRouter.select	477-486	G79	tools	P477	F.out	send	0	select	待查	0.000000	未调用	0
+F02	F	只增加一份工具说明	F.select	收到 read_file 的说明	拒绝非空工具说明	抛出 ValueError	查表、记账与调用次数都是零	MemorySelectorRouter.route	432-440	G79	tools	P432	F.out，F.route_calls，F.account	gate	3	select	待查	0.000000	工具被拒	1
+G01	G	只换模型回复	G.select	已有 root、loop、ui 三条候选	带着问题和上限 2 进入选择器	先查是否携带工具	工具说明为空	MemorySelectorRouter.select	477-486	G79	filter	P477	G.considered	send	0	select	待查	0.000000	未调用	0
+G02	G	只换模型回复	G.select	无工具说明	先检查工具列表	可以查 memorySelector 的档位	只允许零工具请求	MemorySelectorRouter.route	432-441	G79	filter	P432	G.tools	gate	1	select	允许查表	0.000000	未调用	0
+G03	G	只换模型回复	G.select	通过工具检查	按选择器名称查档，再核对必须为 lite	得到零工具路由	工具数为零，查表一次	MemorySelectorRouter.route	441-444	G70	filter	P432	G.route_calls，G.tools	route	1	select	lite	0.000000	未调用	0
+G04	G	只换模型回复	G.select	已有三条候选	逐条写入带方括号的编号和内容	要求最多返回两个编号	三条都给选择器看	MemorySelectorRouter._build_prompt	447-458	G79	filter	P446	G.prompt	prompt	0	三条限选二	lite	0.000000	未调用	0
+G05	G	只换模型回复	G.select	没有指定用量，提示很短	按下限计 500 个词元，登记一次	累计 0.000125 美元	模型还没给出回答	ModelRouter.call_model	392-400	G70	filter	P388	G.account，顺序见 L400–403	charge	2	三条限选二	lite	0.000125	未调用	0
+G06	G	只换模型回复	G.select	已登记一次模型调用	接收替身的五项输出	等待核对编号	尚未得到最终选择	MemorySelectorRouter.select	487-494	G70	filter	P477	G.raw	reply	3	三条限选二	lite	0.000125	原始五项	0
+G07	G	只换模型回复	G.select	已建立候选编号集合	第一个编号 ui 在集合内	保留 ui	还可选一条	MemorySelectorRouter._allowlisted_ids	467-472	G79	filter	P460	G.raw，G.ids	first	3	三条限选二	lite	0.000125	ui	0
+G08	G	只换模型回复	G.select	已有 ui	略过未知的 x 和重复的 ui	仍然只选中 ui	无效项不占名额	MemorySelectorRouter._allowlisted_ids	469-471	G79	filter	P460	G.raw，G.ids，顺序见 L469–471	filter	3	三条限选二	lite	0.000125	仍为 ui	0
+G09	G	只换模型回复	G.select	仍有一个名额	选入 root，达到上限就停	结果按首次入选顺序排列	最后的 loop 不再检查	MemorySelectorRouter._allowlisted_ids	472-475	G79	filter	P460	G.ids，G.considered	finish	3	三条限选二	lite	0.000125	ui, root	0

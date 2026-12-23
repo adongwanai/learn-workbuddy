@@ -1,0 +1,75 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	读取四季数字	A.input	临时目录里还没有今天的记录	先记 user_input，问题原文另进内存	核对周报所用的四季数据。	审计只留前 200 字和 received	append_audit_entry	106-139	G105	question	P106	A.records[0]	input	3	未分类	未判断	零次	一行	0
+A02	A	读取四季数字	A.request	第一次请求只带一条消息	接收预设回信，保留完整内容	cat data.json	工具名是 bash，命令只用作样例文本	agent_loop	367-375	G55	question	P364	A.commands / turns	request	0	待分类	未判断	零次	一行	0
+A03	A	读取四季数字	A.classify	cat data.json	按规则给命令文本分类	首词 cat，显示绿色 SAFE	尚未按路径判断，也没有调用替身	classify_safety	227-249	G60	classify	P216	A.traces 首次 classify_safety	classify	0	SAFE	未判断	零次	一行	0
+A04	A	读取四季数字	A.gate	第一条请求初判 SAFE	再次分类并检查禁读路径	应用层允许读取	这次没有弹窗，也没有测试系统隔离	check_sandbox	257-280	G94	gate	P252	A.traces 首次 check_sandbox	gate	1	SAFE	放行	零次	一行	0
+A05	A	读取四季数字	A.start	已放行	再次分类并写 command_execute	状态为 started	这是准备调用的记录，替身还未进入	run_with_sandbox	302-306	G55	attempt	P283	A.records[-3]	start	3	SAFE	放行	零次	两行	0
+A06	A	读取四季数字	A.invoke	尝试记录已在当日日志里	命令位置只调用计数替身	计数从零变为一次	没有读取文件或启动进程	run_with_sandbox	310-311	G50	attempt	P283	A.calls	invoke	2	SAFE	放行	一次	两行	0
+A07	A	读取四季数字	A.outcome	命令替身已进入一次	写入 command_result	12、18、24、16	固定回执是 12、18、24、16	run_with_sandbox	312-321	G94	attempt	P283	A.records[-2]	outcome	3	SAFE	放行	一次	三行	0
+A08	A	读取四季数字	A.reply	本轮工具结果已收齐	用请求编号配对，再一起追加	一份结果作为用户角色消息	第二次请求带三条消息，返回固定文字	agent_loop	388-397	G55	attempt	P364	A.reply / turns	reply	2	SAFE	放行	一次	三行	0
+A09	A	读取四季数字	A.done	终端打印「请分别核对记录。」	追加 agent_response	结果字段是 completed	对话已走完，不能据此推断每个工具都成功	append_audit_entry	106-139	G105	batch	P106	A.records[-1]	done	3	SAFE	放行	一次	四行	0
+A10	A	读取四季数字	A.verify	今日日志已写完	逐行重算并与锚点比对	4 条，核对通过	查看日志和退出时都没有新增工具调用	verify_chain	142-180	G105	verify	P142	A.traces 末两次 verify_chain / anchor	verify	3	SAFE	放行	一次	四行，核对通过	0
+B01	B	目标换成禁读样例	B.input	临时目录里还没有今天的记录	先记 user_input，问题原文另进内存	核对周报所用的四季数据。	审计只留前 200 字和 received	append_audit_entry	106-139	G105	question	P106	B.records[0]	input	3	未分类	未判断	零次	一行	0
+B02	B	目标换成禁读样例	B.request	第一次请求只带一条消息	接收预设回信，保留完整内容	cat /restricted/data.json	工具名是 bash，命令只用作样例文本	agent_loop	367-375	G55	question	P364	B.commands / turns	request	0	待分类	未判断	零次	一行	0
+B03	B	目标换成禁读样例	B.classify	cat /restricted/data.json	按规则给命令文本分类	首词 cat，显示绿色 SAFE	尚未按路径判断，也没有调用替身	classify_safety	227-249	G60	classify	P216	B.traces 首次 classify_safety	classify	0	SAFE	未判断	零次	一行	0
+B04	B	目标换成禁读样例	B.gate	第一条请求初判 SAFE	再次分类并检查禁读路径	命中合成的 /restricted	路径规则拒绝，下一步记录原因	check_sandbox	257-266	G94	gate	P252	B.traces 首次 check_sandbox	gate	1	SAFE	拒绝	零次	一行	1
+B05	B	目标换成禁读样例	B.block	第一条请求被拒	记 sandbox_block 并返回错误	拒绝理由已记录，替身未调用	错误也要按请求编号交还模型	run_with_sandbox	291-299	G60	gate	P283	B.records[1] / reply[0]	block	3	SAFE	拒绝	零次	两行	1
+B06	B	目标换成禁读样例	B.reply	本轮工具结果已收齐	用请求编号配对，再一起追加	一份结果作为用户角色消息	第二次请求带三条消息，返回固定文字	agent_loop	388-397	G55	attempt	P364	B.reply / turns	reply	2	SAFE	拒绝	零次	两行	0
+B07	B	目标换成禁读样例	B.done	终端打印「请分别核对记录。」	追加 agent_response	结果字段是 completed	对话已走完，不能据此推断每个工具都成功	append_audit_entry	106-139	G105	batch	P106	B.records[-1]	done	3	SAFE	拒绝	零次	三行	0
+B08	B	目标换成禁读样例	B.verify	今日日志已写完	逐行重算并与锚点比对	3 条，核对通过	查看日志和退出时都没有新增工具调用	verify_chain	142-180	G105	verify	P142	B.traces 末两次 verify_chain / anchor	verify	3	SAFE	拒绝	零次	三行，核对通过	0
+C01	C	命令替身超时	C.input	临时目录里还没有今天的记录	先记 user_input，问题原文另进内存	核对周报所用的四季数据。	审计只留前 200 字和 received	append_audit_entry	106-139	G105	question	P106	C.records[0]	input	3	未分类	未判断	零次	一行	0
+C02	C	命令替身超时	C.request	第一次请求只带一条消息	接收预设回信，保留完整内容	cat data.json	工具名是 bash，命令只用作样例文本	agent_loop	367-375	G55	question	P364	C.commands / turns	request	0	待分类	未判断	零次	一行	0
+C03	C	命令替身超时	C.classify	cat data.json	按规则给命令文本分类	首词 cat，显示绿色 SAFE	尚未按路径判断，也没有调用替身	classify_safety	227-249	G60	classify	P216	C.traces 首次 classify_safety	classify	0	SAFE	未判断	零次	一行	0
+C04	C	命令替身超时	C.gate	第一条请求初判 SAFE	再次分类并检查禁读路径	应用层允许读取	这次没有弹窗，也没有测试系统隔离	check_sandbox	257-280	G94	gate	P252	C.traces 首次 check_sandbox	gate	1	SAFE	放行	零次	一行	0
+C05	C	命令替身超时	C.start	已放行	再次分类并写 command_execute	状态为 started	这是准备调用的记录，替身还未进入	run_with_sandbox	302-306	G55	attempt	P283	C.records[-3]	start	3	SAFE	放行	零次	两行	0
+C06	C	命令替身超时	C.invoke	尝试记录已在当日日志里	命令位置只调用计数替身	计数从零变为一次	固定超时，不等真实的 60 秒	run_with_sandbox	310-311	G50	attempt	P283	C.calls	invoke	2	SAFE	放行	一次	两行	0
+C07	C	命令替身超时	C.outcome	命令替身已进入一次	写入 command_timeout	60s timeout	返回超时错误，没有正常结果行	run_with_sandbox	322-324	G94	attempt	P283	C.records[-2]	outcome	3	SAFE	放行	一次	三行	1
+C08	C	命令替身超时	C.reply	本轮工具结果已收齐	用请求编号配对，再一起追加	一份结果作为用户角色消息	第二次请求带三条消息，返回固定文字	agent_loop	388-397	G55	attempt	P364	C.reply / turns	reply	2	SAFE	放行	一次	三行	0
+C09	C	命令替身超时	C.done	终端打印「请分别核对记录。」	追加 agent_response	结果字段是 completed	对话已走完，不能据此推断每个工具都成功	append_audit_entry	106-139	G105	batch	P106	C.records[-1]	done	3	SAFE	放行	一次	四行	0
+C10	C	命令替身超时	C.verify	今日日志已写完	逐行重算并与锚点比对	4 条，核对通过	查看日志和退出时都没有新增工具调用	verify_chain	142-180	G105	verify	P142	C.traces 末两次 verify_chain / anchor	verify	3	SAFE	放行	一次	四行，核对通过	0
+D01	D	退出码改为一	D.input	临时目录里还没有今天的记录	先记 user_input，问题原文另进内存	核对周报所用的四季数据。	审计只留前 200 字和 received	append_audit_entry	106-139	G105	question	P106	D.records[0]	input	3	未分类	未判断	零次	一行	0
+D02	D	退出码改为一	D.request	第一次请求只带一条消息	接收预设回信，保留完整内容	cat data.json	工具名是 bash，命令只用作样例文本	agent_loop	367-375	G55	question	P364	D.commands / turns	request	0	待分类	未判断	零次	一行	0
+D03	D	退出码改为一	D.classify	cat data.json	按规则给命令文本分类	首词 cat，显示绿色 SAFE	尚未按路径判断，也没有调用替身	classify_safety	227-249	G60	classify	P216	D.traces 首次 classify_safety	classify	0	SAFE	未判断	零次	一行	0
+D04	D	退出码改为一	D.gate	第一条请求初判 SAFE	再次分类并检查禁读路径	应用层允许读取	这次没有弹窗，也没有测试系统隔离	check_sandbox	257-280	G94	gate	P252	D.traces 首次 check_sandbox	gate	1	SAFE	放行	零次	一行	0
+D05	D	退出码改为一	D.start	已放行	再次分类并写 command_execute	状态为 started	这是准备调用的记录，替身还未进入	run_with_sandbox	302-306	G55	attempt	P283	D.records[-3]	start	3	SAFE	放行	零次	两行	0
+D06	D	退出码改为一	D.invoke	尝试记录已在当日日志里	命令位置只调用计数替身	计数从零变为一次	没有读取文件或启动进程	run_with_sandbox	310-311	G50	attempt	P283	D.calls	invoke	2	SAFE	放行	一次	两行	0
+D07	D	退出码改为一	D.outcome	命令替身已进入一次	写入 command_result	样例未找到	退出码 1 也走结果分支	run_with_sandbox	312-321	G94	attempt	P283	D.records[-2]	outcome	3	SAFE	放行	一次	三行	1
+D08	D	退出码改为一	D.reply	本轮工具结果已收齐	用请求编号配对，再一起追加	一份结果作为用户角色消息	第二次请求带三条消息，返回固定文字	agent_loop	388-397	G55	attempt	P364	D.reply / turns	reply	2	SAFE	放行	一次	三行	0
+D09	D	退出码改为一	D.done	终端打印「请分别核对记录。」	追加 agent_response	结果字段是 completed	对话已走完，不能据此推断每个工具都成功	append_audit_entry	106-139	G105	batch	P106	D.records[-1]	done	3	SAFE	放行	一次	四行	0
+D10	D	退出码改为一	D.verify	今日日志已写完	逐行重算并与锚点比对	4 条，核对通过	查看日志和退出时都没有新增工具调用	verify_chain	142-180	G105	verify	P142	D.traces 末两次 verify_chain / anchor	verify	3	SAFE	放行	一次	四行，核对通过	0
+E01	E	命令替身抛错	E.input	临时目录里还没有今天的记录	先记 user_input，问题原文另进内存	核对周报所用的四季数据。	审计只留前 200 字和 received	append_audit_entry	106-139	G105	question	P106	E.records[0]	input	3	未分类	未判断	零次	一行	0
+E02	E	命令替身抛错	E.request	第一次请求只带一条消息	接收预设回信，保留完整内容	cat data.json	工具名是 bash，命令只用作样例文本	agent_loop	367-375	G55	question	P364	E.commands / turns	request	0	待分类	未判断	零次	一行	0
+E03	E	命令替身抛错	E.classify	cat data.json	按规则给命令文本分类	首词 cat，显示绿色 SAFE	尚未按路径判断，也没有调用替身	classify_safety	227-249	G60	classify	P216	E.traces 首次 classify_safety	classify	0	SAFE	未判断	零次	一行	0
+E04	E	命令替身抛错	E.gate	第一条请求初判 SAFE	再次分类并检查禁读路径	应用层允许读取	这次没有弹窗，也没有测试系统隔离	check_sandbox	257-280	G94	gate	P252	E.traces 首次 check_sandbox	gate	1	SAFE	放行	零次	一行	0
+E05	E	命令替身抛错	E.start	已放行	再次分类并写 command_execute	状态为 started	这是准备调用的记录，替身还未进入	run_with_sandbox	302-306	G55	attempt	P283	E.records[-3]	start	3	SAFE	放行	零次	两行	0
+E06	E	命令替身抛错	E.invoke	尝试记录已在当日日志里	命令位置只调用计数替身	计数从零变为一次	没有读取文件或启动进程	run_with_sandbox	310-311	G50	attempt	P283	E.calls	invoke	2	SAFE	放行	一次	两行	0
+E07	E	命令替身抛错	E.outcome	命令替身已进入一次	写入 command_error	样例异常	记录异常文本，没有正常结果行	run_with_sandbox	325-327	G94	attempt	P283	E.records[-2]	outcome	3	SAFE	放行	一次	三行	1
+E08	E	命令替身抛错	E.reply	本轮工具结果已收齐	用请求编号配对，再一起追加	一份结果作为用户角色消息	第二次请求带三条消息，返回固定文字	agent_loop	388-397	G55	attempt	P364	E.reply / turns	reply	2	SAFE	放行	一次	三行	0
+E09	E	命令替身抛错	E.done	终端打印「请分别核对记录。」	追加 agent_response	结果字段是 completed	对话已走完，不能据此推断每个工具都成功	append_audit_entry	106-139	G105	batch	P106	E.records[-1]	done	3	SAFE	放行	一次	四行	0
+E10	E	命令替身抛错	E.verify	今日日志已写完	逐行重算并与锚点比对	4 条，核对通过	查看日志和退出时都没有新增工具调用	verify_chain	142-180	G105	verify	P142	E.traces 末两次 verify_chain / anchor	verify	3	SAFE	放行	一次	四行，核对通过	0
+F01	F	返回五万零一字	F.input	临时目录里还没有今天的记录	先记 user_input，问题原文另进内存	核对周报所用的四季数据。	审计只留前 200 字和 received	append_audit_entry	106-139	G105	question	P106	F.records[0]	input	3	未分类	未判断	零次	一行	0
+F02	F	返回五万零一字	F.request	第一次请求只带一条消息	接收预设回信，保留完整内容	cat data.json	工具名是 bash，命令只用作样例文本	agent_loop	367-375	G55	question	P364	F.commands / turns	request	0	待分类	未判断	零次	一行	0
+F03	F	返回五万零一字	F.classify	cat data.json	按规则给命令文本分类	首词 cat，显示绿色 SAFE	尚未按路径判断，也没有调用替身	classify_safety	227-249	G60	classify	P216	F.traces 首次 classify_safety	classify	0	SAFE	未判断	零次	一行	0
+F04	F	返回五万零一字	F.gate	第一条请求初判 SAFE	再次分类并检查禁读路径	应用层允许读取	这次没有弹窗，也没有测试系统隔离	check_sandbox	257-280	G94	gate	P252	F.traces 首次 check_sandbox	gate	1	SAFE	放行	零次	一行	0
+F05	F	返回五万零一字	F.start	已放行	再次分类并写 command_execute	状态为 started	这是准备调用的记录，替身还未进入	run_with_sandbox	302-306	G55	attempt	P283	F.records[-3]	start	3	SAFE	放行	零次	两行	0
+F06	F	返回五万零一字	F.invoke	尝试记录已在当日日志里	命令位置只调用计数替身	计数从零变为一次	没有读取文件或启动进程	run_with_sandbox	310-311	G50	attempt	P283	F.calls	invoke	2	SAFE	放行	一次	两行	0
+F07	F	返回五万零一字	F.outcome	命令替身已进入一次	写入 command_result	记录前 500 字	审计只收 500 字，回信保留 50000 字	run_with_sandbox	312-321	G94	length	P283	F.records[-2]	outcome	3	SAFE	放行	一次	三行	0
+F08	F	返回五万零一字	F.reply	本轮工具结果已收齐	用请求编号配对，再一起追加	一份结果作为用户角色消息	第二次请求带三条消息，返回固定文字	agent_loop	388-397	G55	length	P364	F.reply / turns	reply	2	SAFE	放行	一次	三行	0
+F09	F	返回五万零一字	F.done	终端打印「请分别核对记录。」	追加 agent_response	结果字段是 completed	对话已走完，不能据此推断每个工具都成功	append_audit_entry	106-139	G105	batch	P106	F.records[-1]	done	3	SAFE	放行	一次	四行	0
+F10	F	返回五万零一字	F.verify	今日日志已写完	逐行重算并与锚点比对	4 条，核对通过	查看日志和退出时都没有新增工具调用	verify_chain	142-180	G105	verify	P142	F.traces 末两次 verify_chain / anchor	verify	3	SAFE	放行	一次	四行，核对通过	0
+G01	G	直接文字答复	G.input	临时目录里还没有今天的记录	先记 user_input，问题原文另进内存	核对周报所用的四季数据。	审计只留前 200 字和 received	append_audit_entry	106-139	G105	question	P106	G.records[0]	input	3	未分类	未判断	零次	一行	0
+G02	G	直接文字答复	G.request	第一次请求只带一条消息	接收预设回信，保留完整内容	只有文字，直接返回	没有要求调用工具	agent_loop	367-375	G55	question	P364	G.commands / turns	request	0	不涉及	未判断	零次	一行	0
+G03	G	直接文字答复	G.done	终端打印「请分别核对记录。」	追加 agent_response	结果字段是 completed	对话已走完，不能据此推断每个工具都成功	append_audit_entry	106-139	G105	batch	P106	G.records[-1]	done	3	不涉及	未判断	零次	二行	0
+G04	G	直接文字答复	G.verify	今日日志已写完	逐行重算并与锚点比对	2 条，核对通过	查看日志和退出时都没有新增工具调用	verify_chain	142-180	G105	verify	P142	G.traces 末两次 verify_chain / anchor	verify	3	不涉及	未判断	零次	二行，核对通过	0
+H01	H	先拒绝，再放行	H.input	临时目录里还没有今天的记录	先记 user_input，问题原文另进内存	核对周报所用的四季数据。	审计只留前 200 字和 received	append_audit_entry	106-139	G105	question	P106	H.records[0]	input	3	未分类	未判断	零次	一行	0
+H02	H	先拒绝，再放行	H.request	第一次请求只带一条消息	接收预设回信，保留完整内容	同轮提出两个读取请求	工具名是 bash，命令只用作样例文本	agent_loop	367-375	G55	question	P364	H.commands / turns	request	0	待分类	未判断	零次	一行	0
+H03	H	先拒绝，再放行	H.classify	cat /restricted/data.json	按规则给命令文本分类	首词 cat，显示绿色 SAFE	尚未按路径判断，也没有调用替身	classify_safety	227-249	G60	classify	P216	H.traces 首次 classify_safety	classify	0	SAFE	未判断	零次	一行	0
+H04	H	先拒绝，再放行	H.gate	第一条请求初判 SAFE	再次分类并检查禁读路径	命中合成的 /restricted	路径规则拒绝，下一步记录原因	check_sandbox	257-266	G94	gate	P252	H.traces 首次 check_sandbox	gate	1	SAFE	拒绝	零次	一行	1
+H05	H	先拒绝，再放行	H.block	第一条请求被拒	记 sandbox_block 并返回错误	拒绝理由已记录，替身未调用	本轮还有第二条工具请求	run_with_sandbox	291-299	G60	gate	P283	H.records[1] / reply[0]	block	3	SAFE	拒绝	零次	两行	1
+H06	H	先拒绝，再放行	H.again	同一批还有 cat data.json	独立分类并判断新目标	仍是 SAFE，这次放行	第一条错误仍在结果列表，暂未发给模型	check_sandbox	257-280	G94	batch	P252	H.traces 第二次 check_sandbox	again	0	SAFE	第二条放行	零次	两行	0
+H07	H	先拒绝，再放行	H.start	已放行	再次分类并写 command_execute	状态为 started	这是准备调用的记录，替身还未进入	run_with_sandbox	302-306	G55	attempt	P283	H.records[-3]	start	3	SAFE	第二条放行	零次	三行	0
+H08	H	先拒绝，再放行	H.invoke	尝试记录已在当日日志里	命令位置只调用计数替身	计数从零变为一次	没有读取文件或启动进程	run_with_sandbox	310-311	G50	attempt	P283	H.calls	invoke	2	SAFE	第二条放行	一次	三行	0
+H09	H	先拒绝，再放行	H.outcome	命令替身已进入一次	写入 command_result	12、18、24、16	固定回执是 12、18、24、16	run_with_sandbox	312-321	G94	attempt	P283	H.records[-2]	outcome	3	SAFE	第二条放行	一次	四行	0
+H10	H	先拒绝，再放行	H.reply	本轮工具结果已收齐	用请求编号配对，再一起追加	两份结果同属一条消息	第二次请求带三条消息，返回固定文字	agent_loop	388-397	G55	batch	P364	H.reply / turns	reply	2	SAFE	第二条放行	一次	四行	0
+H11	H	先拒绝，再放行	H.done	终端打印「请分别核对记录。」	追加 agent_response	结果字段是 completed	对话已走完，不能据此推断每个工具都成功	append_audit_entry	106-139	G105	batch	P106	H.records[-1]	done	3	SAFE	第二条放行	一次	五行	0
+H12	H	先拒绝，再放行	H.verify	今日日志已写完	逐行重算并与锚点比对	5 条，核对通过	查看日志和退出时都没有新增工具调用	verify_chain	142-180	G105	verify	P142	H.traces 末两次 verify_chain / anchor	verify	3	SAFE	第二条放行	一次	五行，核对通过	0

@@ -1,0 +1,39 @@
+---
+const sections = [
+  ["Agent 核心循环","#2b7fff"], ["桌面运行时","#00bc7d"], ["记忆系统","#ad46ff"],
+  ["上下文管理","#fe9a00"], ["能力扩展","#ff2c38"], ["可视化与交付","#6366f1"],
+  ["持久化与自动化","#0ea5e9"]
+];
+import { directory, localPath, origin, available } from "../navigation";
+const label = (s:string) => s.split('_').map(w => ['mcp','jsonl'].includes(w) ? w.toUpperCase() :
+  w === 'sqlite' ? 'SQLite' : w[0].toUpperCase() + w.slice(1)).join(' ');
+const {chapter = 's02'} = Astro.props;
+const chapterKey = (n: number) => "s" + String(n).padStart(2, "0");
+const hasExternal = directory.flat().some((_, i) => !available.includes(chapterKey(i + 1)));
+let index = 0;
+---
+<nav aria-label="课程目录">
+  {directory.map((items,i) => <section>
+    <h2><i style={{background: sections[i][1]}}/>{sections[i][0]}</h2>
+    {items.map(slug => {
+      const n = chapterKey(++index);
+      const here = n === chapter;
+      const local = available.includes(n);
+      return <a aria-current={here ? 'page' : undefined} title={here ? '本章' : local ? '阅读本站章节' : '阅读 GitHub 原章'}
+        href={local ? localPath(n) : origin(n) + '/'}>
+        <span>{n}</span>{label(slug)}{!local && <small>（前往原仓）</small>}
+      </a>
+    })}
+  </section>)}
+  {hasExternal && <p>未收录的章节会打开 GitHub 教材原文。</p>}
+</nav>
+<style>
+  section{margin-bottom:20px}
+  h2{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.05em;color:#9f9fa9;line-height:16.5px;margin:0 0 6px}
+  i{width:8px;height:8px;border-radius:50%}
+  a{font-size:14px;line-height:20px;display:flex;align-items:baseline;gap:6px;padding:6px 10px;margin-top:2px;border-radius:6px}
+  span{font:12px/16px var(--mono)}
+  small{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  a:hover{background:#fafafa;color:#27272a}a[aria-current]{background:oklch(96.7% .001 286.375);color:oklch(21% .006 285.885);font-weight:500}
+  nav{color:var(--muted)}p{font-size:12px}
+</style>

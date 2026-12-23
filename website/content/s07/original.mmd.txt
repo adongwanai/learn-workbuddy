@@ -1,0 +1,9 @@
+flowchart LR
+    UI["Desktop / CLI"] --> Manager["SessionManager"]
+    Manager --> Store["InMemorySessionStore"]
+    Manager --> Runtime["SessionProcess"]
+    Store --> Record["SessionRecord"]
+    Runtime --> HTTP["ACP-like HTTP"]
+    Runtime --> Loop["Agent Loop"]
+    Record -. "resume facts" .-> Runtime
+    Runtime -. "status + transcript" .-> Store

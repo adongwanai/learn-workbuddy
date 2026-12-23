@@ -1,0 +1,7 @@
+.unit-flow svg{width:100%;height:auto;display:block;text-anchor:middle}
+.unit-flow text{font-family:inherit}
+.unit-flow .station strong{overflow-wrap:anywhere}
+.unit-flow p.delta{margin-bottom:0}
+.lesson a.step-link{font-size:14px;display:inline-block;line-height:1.8}
+@media(prefers-reduced-motion:reduce){.unit-flow .traveller{display:none}}
+@media(max-width:550px){.unit-flow .rail-grid{padding-top:10px}.unit-flow .rail-grid:before,.unit-flow .wire{display:none}}

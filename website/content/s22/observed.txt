@@ -1,0 +1,68 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	每周，九点检查	A.weekly	1 月 15 日九点	为周报写入定义和编号	按周启用	任务只要求用 12、18、24、16 写一句周报。定义尚未提交。	AutomationManager.create	188-201	G18	define	P188	A.new	define	0	ACTIVE	待定	零条	空	0
+A02	A	每周，九点检查	A.weekly	1 月 15 日九点	按每周一次向后推七天	得到 22 日九点	每周规则未指定星期，使用一周间隔。	calculate_next_run	156-165	G55	rule	P156	A.new	rule	1	ACTIVE	01-22 09:00	零条	空	0
+A03	A	每周，九点检查	A.weekly	首次时间已定	写入状态表并连同定义一起提交	已有日期，还没有运行	这次新建，不沿用上一章的历史。	AutomationManager.create	211-217	G80	state	P211	A.new	state	3	ACTIVE	01-22 09:00	零条	空	0
+A04	A	每周，九点检查	A.weekly	22 日 09:00	检查启用状态、非空日期和时间先后	时间相等，已到期	有一行可执行。	Scheduler.check_and_run	307-320	G26	due	P305	A.before、count	due	1	ACTIVE	01-22 09:00	零条	空	0
+A05	A	每周，九点检查	A.weekly	选中了这份周报	插入历史并提交	已登记本轮开始	这一条历史有独立编号，稍后按它写回。	Scheduler._execute	336-343	G34	start	P336	A.call	start	2	ACTIVE	01-22 09:00	running	空	0
+A06	A	每周，九点检查	A.weekly	已记录开始时间	只带一条用户消息请求模型替身	替身给出两块文本	没有带入过去的会话或文件。	Scheduler._execute	348-363	G42	invoke	P348	A.call、finish	invoke	2	ACTIVE	01-22 09:00	running	空	0
+A07	A	每周，九点检查	A.weekly	两段文字已返回	拼接文本写回原行	峰值在第三季，共 24 张。	历史刚更新，最近结果还没写。	Scheduler._execute	365-379	G49	finish	P365	A.finish	finish	2	ACTIVE	01-22 09:00	success	空	0
+A08	A	每周，九点检查	A.weekly	历史已写入 success	从写回时刻再推一周	最近结果与本次历史一致	下周四九点再查。	Scheduler._update_state_after_run	391-412	G80	advance	P391	A.after	advance	3	ACTIVE	01-29 09:00	success	success	0
+A09	A	每周，九点检查	A.weekly	状态写回完成	处理数加一	执行 1 个任务	这一轮刚好成功了一次。	Scheduler.check_and_run	326-334	G74	count	P326	A.count、after	count	2	ACTIVE	01-29 09:00	success	success	0
+B01	B	比 A 早查一分钟	B.weekly	1 月 15 日九点	为周报写入定义和编号	按周启用	任务只要求用 12、18、24、16 写一句周报。定义尚未提交。	AutomationManager.create	188-201	G18	define	P188	B.new	define	0	ACTIVE	待定	零条	空	0
+B02	B	比 A 早查一分钟	B.weekly	1 月 15 日九点	按每周一次向后推七天	得到 22 日九点	每周规则未指定星期，使用一周间隔。	calculate_next_run	156-165	G55	rule	P156	B.new	rule	1	ACTIVE	01-22 09:00	零条	空	0
+B03	B	比 A 早查一分钟	B.weekly	首次时间已定	写入状态表并连同定义一起提交	已有日期，还没有运行	这次新建，不沿用上一章的历史。	AutomationManager.create	211-217	G80	state	P211	B.new	state	3	ACTIVE	01-22 09:00	零条	空	0
+B04	B	比 A 早查一分钟	B.weekly	22 日 08:59	检查启用状态、非空日期和时间先后	还差一分钟	没有候选，跳过模型请求。	Scheduler.check_and_run	307-320	G26	due	P305	B.before、count	due	1	ACTIVE	01-22 09:00	零条	空	0
+B05	B	比 A 早查一分钟	B.weekly	还差一分钟	空结果直接返回	执行 0 个任务	没有写入历史，也没有更新最近结果。	Scheduler.check_and_run	322-324	G34	count	P322	B.count、after	count	2	ACTIVE	01-22 09:00	零条	空	0
+C01	C	只把 A 的回答换成异常	C.weekly	1 月 15 日九点	为周报写入定义和编号	按周启用	任务只要求用 12、18、24、16 写一句周报。定义尚未提交。	AutomationManager.create	188-201	G18	define	P188	C.new	define	0	ACTIVE	待定	零条	空	0
+C02	C	只把 A 的回答换成异常	C.weekly	1 月 15 日九点	按每周一次向后推七天	得到 22 日九点	每周规则未指定星期，使用一周间隔。	calculate_next_run	156-165	G55	rule	P156	C.new	rule	1	ACTIVE	01-22 09:00	零条	空	0
+C03	C	只把 A 的回答换成异常	C.weekly	首次时间已定	写入状态表并连同定义一起提交	已有日期，还没有运行	这次新建，不沿用上一章的历史。	AutomationManager.create	211-217	G80	state	P211	C.new	state	3	ACTIVE	01-22 09:00	零条	空	0
+C04	C	只把 A 的回答换成异常	C.weekly	22 日 09:00	检查启用状态、非空日期和时间先后	时间相等，已到期	有一行可执行。	Scheduler.check_and_run	307-320	G26	due	P305	C.before、count	due	1	ACTIVE	01-22 09:00	零条	空	0
+C05	C	只把 A 的回答换成异常	C.weekly	选中了这份周报	插入历史并提交	已登记本轮开始	这一条历史有独立编号，稍后按它写回。	Scheduler._execute	336-343	G34	start	P336	C.call	start	2	ACTIVE	01-22 09:00	running	空	0
+C06	C	只把 A 的回答换成异常	C.weekly	已记录开始时间	只带一条用户消息请求模型替身	替身抛出模拟超时	没有带入过去的会话或文件。	Scheduler._execute	348-363	G42	invoke	P348	C.call、finish	invoke	2	ACTIVE	01-22 09:00	running	空	1
+C07	C	只把 A 的回答换成异常	C.weekly	异常已抛出	将错误写回原行	模拟超时	历史刚更新，最近结果还没写。	Scheduler._execute	381-389	G49	finish	P381	C.finish	finish	2	ACTIVE	01-22 09:00	failed	空	1
+C08	C	只把 A 的回答换成异常	C.weekly	历史已写入 failed	从写回时刻再推一周	最近结果与本次历史一致	失败没有额外重试。	Scheduler._update_state_after_run	391-412	G80	advance	P391	C.after	advance	3	ACTIVE	01-29 09:00	failed	failed	1
+C09	C	只把 A 的回答换成异常	C.weekly	状态写回完成	处理数加一	执行 1 个任务	处理了一条失败记录，成功数是 0。	Scheduler.check_and_run	326-334	G74	count	P326	C.count、after	count	2	ACTIVE	01-29 09:00	failed	failed	1
+D01	D	把 A 改为单次	D.once	1 月 15 日九点	为周报写入定义和编号	单次启用	任务只要求用 12、18、24、16 写一句周报。定义尚未提交。	AutomationManager.create	188-201	G18	define	P188	D.new	define	0	ACTIVE	待定	零条	空	0
+D02	D	把 A 改为单次	D.once	原约定是 22 日九点	从定义复制指定时间	得到首次时间	单次不用解析重复规则。	AutomationManager.create	204-205	G60	rule	P203	D.new	rule	1	ACTIVE	01-22 09:00	零条	空	0
+D03	D	把 A 改为单次	D.once	首次时间已定	写入状态表并连同定义一起提交	已有日期，还没有运行	这次新建，不沿用上一章的历史。	AutomationManager.create	211-217	G80	state	P211	D.new	state	3	ACTIVE	01-22 09:00	零条	空	0
+D04	D	把 A 改为单次	D.once	22 日 09:00	检查启用状态、非空日期和时间先后	时间相等，已到期	有一行可执行。	Scheduler.check_and_run	307-320	G26	due	P305	D.before、count	due	1	ACTIVE	01-22 09:00	零条	空	0
+D05	D	把 A 改为单次	D.once	选中了这份周报	插入历史并提交	已登记本轮开始	这一条历史有独立编号，稍后按它写回。	Scheduler._execute	336-343	G34	start	P336	D.call	start	2	ACTIVE	01-22 09:00	running	空	0
+D06	D	把 A 改为单次	D.once	已记录开始时间	只带一条用户消息请求模型替身	替身给出两块文本	没有带入过去的会话或文件。	Scheduler._execute	348-363	G42	invoke	P348	D.call、finish	invoke	2	ACTIVE	01-22 09:00	running	空	0
+D07	D	把 A 改为单次	D.once	两段文字已返回	拼接文本写回原行	峰值在第三季，共 24 张。	历史刚更新，最近结果还没写。	Scheduler._execute	365-379	G49	finish	P365	D.finish	finish	2	ACTIVE	01-22 09:00	success	空	0
+D08	D	把 A 改为单次	D.once	历史已写入 success	暂停并清空下次时间	最近结果与本次历史一致	无论成败，单次都暂停。	Scheduler._update_state_after_run	391-412	G80	advance	P391	D.after	advance	3	PAUSED	空	success	success	0
+D09	D	把 A 改为单次	D.once	状态写回完成	处理数加一	执行 1 个任务	这一轮刚好成功了一次。	Scheduler.check_and_run	326-334	G74	count	P326	D.count、after	count	2	PAUSED	空	success	success	0
+D10	D	把 A 改为单次	D.once	这次已经写入最近运行时间	重新启用，再查一次	已启用，下次时间依然为空	同一份单次周报不会再次触发，第二轮计数为 0。	AutomationManager.update_status	250-265	G80	resume	P250	D.resumed	resume	1	ACTIVE	空	success	success	0
+E01	E	只把 D 的回答换成异常	E.once	1 月 15 日九点	为周报写入定义和编号	单次启用	任务只要求用 12、18、24、16 写一句周报。定义尚未提交。	AutomationManager.create	188-201	G18	define	P188	E.new	define	0	ACTIVE	待定	零条	空	0
+E02	E	只把 D 的回答换成异常	E.once	原约定是 22 日九点	从定义复制指定时间	得到首次时间	单次不用解析重复规则。	AutomationManager.create	204-205	G60	rule	P203	E.new	rule	1	ACTIVE	01-22 09:00	零条	空	0
+E03	E	只把 D 的回答换成异常	E.once	首次时间已定	写入状态表并连同定义一起提交	已有日期，还没有运行	这次新建，不沿用上一章的历史。	AutomationManager.create	211-217	G80	state	P211	E.new	state	3	ACTIVE	01-22 09:00	零条	空	0
+E04	E	只把 D 的回答换成异常	E.once	22 日 09:00	检查启用状态、非空日期和时间先后	时间相等，已到期	有一行可执行。	Scheduler.check_and_run	307-320	G26	due	P305	E.before、count	due	1	ACTIVE	01-22 09:00	零条	空	0
+E05	E	只把 D 的回答换成异常	E.once	选中了这份周报	插入历史并提交	已登记本轮开始	这一条历史有独立编号，稍后按它写回。	Scheduler._execute	336-343	G34	start	P336	E.call	start	2	ACTIVE	01-22 09:00	running	空	0
+E06	E	只把 D 的回答换成异常	E.once	已记录开始时间	只带一条用户消息请求模型替身	替身抛出模拟超时	没有带入过去的会话或文件。	Scheduler._execute	348-363	G42	invoke	P348	E.call、finish	invoke	2	ACTIVE	01-22 09:00	running	空	1
+E07	E	只把 D 的回答换成异常	E.once	异常已抛出	将错误写回原行	模拟超时	历史刚更新，最近结果还没写。	Scheduler._execute	381-389	G49	finish	P381	E.finish	finish	2	ACTIVE	01-22 09:00	failed	空	1
+E08	E	只把 D 的回答换成异常	E.once	历史已写入 failed	暂停并清空下次时间	最近结果与本次历史一致	无论成败，单次都暂停。	Scheduler._update_state_after_run	391-412	G80	advance	P391	E.after	advance	3	PAUSED	空	failed	failed	1
+E09	E	只把 D 的回答换成异常	E.once	状态写回完成	处理数加一	执行 1 个任务	处理了一条失败记录，成功数是 0。	Scheduler.check_and_run	326-334	G74	count	P326	E.count、after	count	2	PAUSED	空	failed	failed	1
+E10	E	只把 D 的回答换成异常	E.once	这次已经写入最近运行时间	重新启用，再查一次	已启用，下次时间依然为空	同一份单次周报不会再次触发，第二轮计数为 0。	AutomationManager.update_status	250-265	G80	resume	P250	E.resumed	resume	1	ACTIVE	空	failed	failed	0
+F01	F	D 在检查前暂停又恢复	F.once	1 月 15 日九点	为周报写入定义和编号	单次启用	任务只要求用 12、18、24、16 写一句周报。定义尚未提交。	AutomationManager.create	188-201	G18	define	P188	F.new	define	0	ACTIVE	待定	零条	空	0
+F02	F	D 在检查前暂停又恢复	F.once	原约定是 22 日九点	从定义复制指定时间	得到首次时间	单次不用解析重复规则。	AutomationManager.create	204-205	G60	rule	P203	F.new	rule	1	ACTIVE	01-22 09:00	零条	空	0
+F03	F	D 在检查前暂停又恢复	F.once	首次时间已定	写入状态表并连同定义一起提交	已有日期，还没有运行	这次新建，不沿用上一章的历史。	AutomationManager.create	211-217	G80	state	P211	F.new	state	3	ACTIVE	01-22 09:00	零条	空	0
+F04	F	D 在检查前暂停又恢复	F.once	首次时间已存	暂停并清空下次时间	定义仍保留原约定	暂停的任务仍出现在列表里。	AutomationManager.update_status	238-249	G68	control	P238	F.pause	control	0	PAUSED	空	零条	空	0
+F05	F	D 在检查前暂停又恢复	F.once	从没跑过，最近运行时间为空	恢复并复制原先的 22 日九点	再次启用，日期恢复	再运行一次后，同样的恢复会得到不同结果。	AutomationManager.update_status	250-265	G80	restore	P250	F.before	restore	1	ACTIVE	01-22 09:00	零条	空	0
+F06	F	D 在检查前暂停又恢复	F.once	22 日 09:00	检查启用状态、非空日期和时间先后	时间相等，已到期	有一行可执行。	Scheduler.check_and_run	307-320	G26	due	P305	F.before、count	due	1	ACTIVE	01-22 09:00	零条	空	0
+F07	F	D 在检查前暂停又恢复	F.once	选中了这份周报	插入历史并提交	已登记本轮开始	这一条历史有独立编号，稍后按它写回。	Scheduler._execute	336-343	G34	start	P336	F.call	start	2	ACTIVE	01-22 09:00	running	空	0
+F08	F	D 在检查前暂停又恢复	F.once	已记录开始时间	只带一条用户消息请求模型替身	替身给出两块文本	没有带入过去的会话或文件。	Scheduler._execute	348-363	G42	invoke	P348	F.call、finish	invoke	2	ACTIVE	01-22 09:00	running	空	0
+F09	F	D 在检查前暂停又恢复	F.once	两段文字已返回	拼接文本写回原行	峰值在第三季，共 24 张。	历史刚更新，最近结果还没写。	Scheduler._execute	365-379	G49	finish	P365	F.finish	finish	2	ACTIVE	01-22 09:00	success	空	0
+F10	F	D 在检查前暂停又恢复	F.once	历史已写入 success	暂停并清空下次时间	最近结果与本次历史一致	无论成败，单次都暂停。	Scheduler._update_state_after_run	391-412	G80	advance	P391	F.after	advance	3	PAUSED	空	success	success	0
+F11	F	D 在检查前暂停又恢复	F.once	状态写回完成	处理数加一	执行 1 个任务	这一轮刚好成功了一次。	Scheduler.check_and_run	326-334	G74	count	P326	F.count、after	count	2	PAUSED	空	success	success	0
+F12	F	D 在检查前暂停又恢复	F.once	这次已经写入最近运行时间	重新启用，再查一次	已启用，下次时间依然为空	同一份单次周报不会再次触发，第二轮计数为 0。	AutomationManager.update_status	250-265	G80	resume	P250	F.resumed	resume	1	ACTIVE	空	success	success	0
+G01	G	D 在检查前暂停	G.once	1 月 15 日九点	为周报写入定义和编号	单次启用	任务只要求用 12、18、24、16 写一句周报。定义尚未提交。	AutomationManager.create	188-201	G18	define	P188	G.new	define	0	ACTIVE	待定	零条	空	0
+G02	G	D 在检查前暂停	G.once	原约定是 22 日九点	从定义复制指定时间	得到首次时间	单次不用解析重复规则。	AutomationManager.create	204-205	G60	rule	P203	G.new	rule	1	ACTIVE	01-22 09:00	零条	空	0
+G03	G	D 在检查前暂停	G.once	首次时间已定	写入状态表并连同定义一起提交	已有日期，还没有运行	这次新建，不沿用上一章的历史。	AutomationManager.create	211-217	G80	state	P211	G.new	state	3	ACTIVE	01-22 09:00	零条	空	0
+G04	G	D 在检查前暂停	G.once	首次时间已存	暂停并清空下次时间	定义仍保留原约定	暂停的任务仍出现在列表里。	AutomationManager.update_status	238-249	G68	control	P238	G.pause	control	0	PAUSED	空	零条	空	0
+G05	G	D 在检查前暂停	G.once	22 日 09:00	检查启用状态、非空日期和时间先后	任务已暂停，日期也为空	没有候选，跳过模型请求。	Scheduler.check_and_run	307-320	G26	due	P305	G.before、count	due	1	PAUSED	空	零条	空	0
+G06	G	D 在检查前暂停	G.once	任务已暂停，日期也为空	空结果直接返回	执行 0 个任务	没有写入历史，也没有更新最近结果。	Scheduler.check_and_run	322-324	G34	count	P322	G.count、after	count	2	PAUSED	空	零条	空	0
+H01	H	A 在检查前软删除	H.weekly	1 月 15 日九点	为周报写入定义和编号	按周启用	任务只要求用 12、18、24、16 写一句周报。定义尚未提交。	AutomationManager.create	188-201	G18	define	P188	H.new	define	0	ACTIVE	待定	零条	空	0
+H02	H	A 在检查前软删除	H.weekly	1 月 15 日九点	按每周一次向后推七天	得到 22 日九点	每周规则未指定星期，使用一周间隔。	calculate_next_run	156-165	G55	rule	P156	H.new	rule	1	ACTIVE	01-22 09:00	零条	空	0
+H03	H	A 在检查前软删除	H.weekly	首次时间已定	写入状态表并连同定义一起提交	已有日期，还没有运行	这次新建，不沿用上一章的历史。	AutomationManager.create	211-217	G80	state	P211	H.new	state	3	ACTIVE	01-22 09:00	零条	空	0
+H04	H	A 在检查前软删除	H.weekly	日期已定	将周报标为软删除	列表和详情都隐藏周报	日期仍留在状态表。	AutomationManager.soft_delete	267-280	G68	control	P267	H.before	control	0	deleted	01-22 09:00	零条	空	0
+H05	H	A 在检查前软删除	H.weekly	22 日 09:00	检查启用状态、非空日期和时间先后	软删除后状态不符	没有候选，跳过模型请求。	Scheduler.check_and_run	307-320	G26	due	P305	H.before、count	due	1	deleted	01-22 09:00	零条	空	0
+H06	H	A 在检查前软删除	H.weekly	软删除后状态不符	空结果直接返回	执行 0 个任务	没有写入历史，也没有更新最近结果。	Scheduler.check_and_run	322-324	G34	count	P322	H.count、after	count	2	deleted	01-22 09:00	零条	空	0

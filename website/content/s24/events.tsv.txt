@@ -1,0 +1,58 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation
+H01	H	固定回复	第一轮	end_turn	找出工具块 call_1	请求 list_files	停一下，两个信号相信谁	offline_walkthrough	1296-1312	G027	entry	H	walkthrough.0
+H02	H	照请求处理	第一轮	call_1 待处理	按注册表列临时目录	call_1 有结果	请求与返回连线	offline_walkthrough	1311-1318	G049	entry	H	walkthrough.1
+H03	H	换成纯文本	第二轮	没有工具块	打印结束语	两轮结束	从工具回到答案	offline_walkthrough	1311-1316	G029	entry	H	walkthrough.2
+A01	A	新项目	项目 A	空目录	检查 cwd，装载三章，追加 W	项目日志 1 行	M1 亮起，用项目编号分区	run_rag_memory_harness	810-818	G072	storage	A	rag.counts.0
+A02	A	新问题	尝试 1	无事件	建会话并追加问题	事件 1	显示用户原话和新会话	run_rag_memory_harness	820-822	G069	opening	A	rag.types.0
+A03	A	两条规则	尝试 1	存储空	用不同作用域分别存 W 和 U	远端模拟 2 条	M1 到 M2，两条来源分色加标签	run_rag_memory_harness	824-849	G078	storage	A	rag.memoryReused.0
+A04	A	同一次查询	尝试 1	W 与 U	按查询找至多三条，写召回	事件 2 命中两条	Q 与 M2 汇入 R1，R2 展开来源	run_rag_memory_harness	851-861	G078	recall	A	rag.types.1
+A05	A	同一冲突键	尝试 1	两条都相关	把两条交给 s15 排序与准入	W 入选，U 落选	R3 拆成两路，U 留在候选区	run_rag_memory_harness	862-879	G126	selection	A	rag.selected
+A06	A	入选列表	尝试 1	只选 W	按入选编号从候选取证	一份 W 的依据	R5 到 R6，文字与证据并排	build_durable_retrieval_state	601-616	G092	capture	A	rag.checks
+A07	A	普通短消息	尝试 1	问题和入选文字	压缩后接回依据，写选择	事件 3	标出版本与编号，不点亮有损层	run_rag_memory_harness	880-903	G092	capture	A	rag.types.2
+A08	A	两段分开	尝试 1	文字与持久依据	渲染依据，组装提示	提示已生成	R4 和 R6 到 H1，问题单列，未发模型	run_rag_memory_harness	904-909	G126	graph	A	rag.checks
+A09	A	唯一工具	尝试 1	已选 W	按 ALLOW 列当前目录	事件 4	H2 到 H3，列目录一次，测试未执行	run_rag_memory_harness	910-916	G049	replay	A	rag.types.3
+A10	A	模板结束语	尝试 1	事件 4	追加完成语和工作区日志	事件 5，项目 2 行	H3 回 M1，显示两份不同记录	run_rag_memory_harness	917-919	G069	replay	A	rag.types.4
+A11	A	保存材料	尝试 1	两段文字	各自写文件并计算散列	两份摘要值	对照正文和证据文件名	run_rag_memory_harness	921-932	G135	replay	A	rag.artifacts
+A12	A	换对象	尝试 1	原文件	新建适配器读事件、项目和存储	回放 W	M2 到 M3，M3 和 H3 汇入 H4	run_rag_memory_harness	934-946	G115	replay	A	rag.checks
+A13	A	独立复核	尝试 1	回放结束	形成清单，探针重算两份散列	12 项成立	展开条件，标明只验证本次链路	run_rag_memory_harness	947-1037	G155	rerun	A	rag.artifacts
+B01	B	原问题再问	尝试 2	W 和 U 已存	重新开会话，重新写 W	会话和查询均更换	固定事实编号，换尝试编号	run_rag_memory_harness	817-861	G072	retry	B	rag.distinctSessions
+B02	B	完全相同	尝试 2	两条事实	按编号比对不可变字段	复用两条	两条原记录都不追加	_ensure_remote_fact	735-770	G078	retry	B	rag.memoryReused.1
+B03	B	再执行	尝试 2	已复用	再选、列目录、写新记录	2 条、4 行、本次 5 事件	公共事实不变，双会话各一列	run_rag_memory_harness	851-946	G069	retry	B	rag.counts.1
+B04	B	只加空格	独立编号对照	同范围相同文本	只改内容末尾空格再算编号	编号不同	只展示编号差异，不假设已写入	_memory_fact_identity	706-720	G078	retry	B	rag.contentSpaceChangesID
+C01	C	只有召回	回放	从空白到事件 2	查找最后一条选择	空证明	R2 保持可见，R5 空	replay_durable_retrieval_state	619-630	G069	validate	C	probe.py@169
+C02	C	旧记录	回放	选择无证据版本	读取最后一条选择	空证明	提示旧记录没有声明依据	replay_durable_retrieval_state	630-636	G069	validate	C	rag.legacyProofs
+C03	C	未选新问题	回放	五条加新提问与召回	沿上一次选择向前配对	仍为旧 W 的依据	标出两个问题编号，禁止归给新问题	replay_durable_retrieval_state	623-665	G115	challenge	C	rag.lastSelectionBeforeNewRecall
+C04	C	恢复两次	回放	同一份五条	两次仅读取选择依据	处理器增量 0	H4 不向 H2 发起调用	replay_durable_retrieval_state	619-703	G115	validate	C	rag.proofOnlyToolDelta
+C05	C	只改排名	回放	W 在两处一致	只给选择证据的排名加一	ValueError	六字段对照，红框只标排名	replay_durable_retrieval_state	675-703	G069	validate	C	rag.replayRejects.0
+C06	C	删去命中	回放	仍称 W 入选	删掉召回中的 W	ValueError	找不到对应命中，不补造证据	replay_durable_retrieval_state	666-703	G069	validate	C	rag.replayRejects.12
+C07	C	单独改一处	各自重置	原五条	分别改版本、来源、编号、查询、拒绝表或命中结构	逐次拒绝	按首个失败位置停止，列出各自原因	replay_durable_retrieval_state	635-703	G069	validate	C	rag.replayRejects
+C08	C	单改冲突键	回放	同样的六字段	只换成另一非空键	接受新键	标出存储且未交叉比对的字段	replay_durable_retrieval_state	675-703	G069	validate	C	rag.changedConflictKeyAccepted
+D01	D	加长上下文	上游压力用例	缩小阈值，W 已选	强制 L3 和 L4，摘要要求恢复 U	消息缩短，原消息不变	分开显示原文、工作消息和依据	compact_context	1050-1066	G092	pressure	D	upstreamBodies.test_s14_compaction_cannot_rewrite_or_backfill_retrieval_proof
+D02	D	看依据	同一压力用例	检索原文已不见	渲染持久状态	W 保留，U 未回填	证据绕过有损层，保留冲突键	build_durable_retrieval_state	601-616	G092	pressure	D	upstreamBodies.test_s14_compaction_cannot_rewrite_or_backfill_retrieval_proof
+D03	D	超硬限	另一上游用例	10 和 20 的小阈值	压缩后仍超限，审计并抛错	请求 0 次	在发请求前停住，保留较早的输入审计	ComprehensiveAgent.run	1128-1154	G092	limit	D	upstreamBodies.test_comprehensive_agent_blocks_over_limit_view_before_provider
+E01	E	审批中断	写请求	累计 0	模拟中断	累计 0	ASK 关闭，灰显处理器	execute_tool	559-576	G146	approve	E	approvals.writeHandlerTotals.0
+E02	E	允许	写请求	累计 0	本次允许，进入计数替身	累计 1	只点亮本次审批与处理器	execute_tool	559-576	G146	approve	E	approvals.writeHandlerTotals.1
+E03	E	再次允许	同输入	累计 1	重新询问并允许	累计 2	保持路径内容不变，次数加一	execute_tool	559-576	G146	approve	E	approvals.writeHandlerTotals.2
+E04	E	缺审批函数	同输入	累计 2	没有人批准	累计 2	旧批准不能沿用	execute_tool	559-576	G146	approve	E	approvals.writeHandlerTotals.3
+E05	E	终端输入	另起对照	七次各自询问	比较中断、结束、空行、否、长答、两种 y	两次允许五次拒绝	显示去空白、转小写后的判断	console_approver	579-582	G146	approve	E	approvals.consoleDenied
+E06	E	路径越界	单测函数	目录外相对路径	只调用路径检查	PermissionError	单独亮路径检查，未运行写工具	_scoped_path	508-514	G049	tools	E	approvals.escapeRejectedByPathCheck
+F01	F	换项目	项目 B	A 已有日志	读取空白 B	无 A 内容	切换目录与项目编号	Memory.get_workspace	331-342	G072	storage	F	workspace.scoped
+F02	F	追加第七条	项目 B	六条	追加再读，切回 A	B 盘上七行，窗口六行，A 无 B 样本	第一条移出可见窗口，仍在文件	Memory.get_workspace	331-342	G072	storage	F	workspace.onDisk
+F03	F	模拟竞争	写入者乙	首次未见记录	追加遇重复，重读到匹配记录	按原值复用	标注假存储，六字段逐项相等	_ensure_remote_fact	723-795	G078	race	F	upstreamBodies.test_remote_fact_recovers_only_a_matching_concurrent_winner
+F04	F	竞争者正文不同	新对照	编号相同	重复后重读，正文冲突	拒绝	停在字段比较，不覆盖	_ensure_remote_fact	745-795	G078	race	F	upstreamBodies.test_remote_fact_recovers_only_a_matching_concurrent_winner
+G01	G	固定模型替身	第 1 次请求	一条问题	写输入，压缩，组装，取两块	end_turn 但有 u 和 w	块数为二，保持两条调用编号	ComprehensiveAgent.run	1116-1183	G027	loop	G	loop.calls
+G02	G	未知工具	u	未登记	拒绝并审计	产生拒绝结果	跳过工具统计和函数结果转录	ComprehensiveAgent.run	1183-1201	G146	loop	G	loop.auditBeforeClose.2
+G03	G	无批准	w	ASK	记开始，调度返回拒绝	写处理器增量 0	审计中有开始，计数器不动	ComprehensiveAgent.run	1199-1217	G146	loop	G	loop.handlerDelta
+G04	G	记录返回	w	拒绝字符串	计工具，写审计与转录	工具统计 1	并列处理器 0、统计 1	ComprehensiveAgent.run	1201-1229	G095	ledger	G	loop.usage.0
+G05	G	配对返回	第 2 次请求	u 和 w 的结果	按原 ID 回传给模型替身	收到两个拒绝结果	user 角色的结果块和人输入分开	ComprehensiveAgent.run	1201-1231	G049	sequence	G	loop.toolResultIDs
+G06	G	纯文字却称要工具	第 2 次请求	没有工具块	记协议错误，退出循环	完成审计随后出现	并列协议错误、完成与实际写入零次	ComprehensiveAgent.run	1175-1251	G152	sequence	G	loop.auditBeforeClose.5
+G07	G	回看记录	关闭前	两轮已结束	读转录、统计、链	转录四条，函数结果仅 w	同一位置切换记录来源，保持 w 高亮	AuditLog.verify	234-247	G069	ledger	G	loop.trace
+H04	H	高风险路径	临时分类样本	七组输入	检查分类与拦截	无系统命令	仅展示分类和拒绝，不提供执行入口	run_bash	475-479	G152	tools	H	upstreamBodies.test_adversarial_personal_zone_operations
+H05	H	读取异常	临时文件	目录、异常字节、长文本	分别读取	错误、替代字符或截断	显示字符数和失败边界	_read_file	517-519	G049	tools	H	upstreamBodies.test_read_file_preserves_text_replaces_bytes_and_limits_output
+H06	H	看第二部分	完整演示	两轮固定回复结束	运行两次记忆链，打印摘要	九处标记均找到	分隔第一次清单和第二次复用	offline_walkthrough	1320-1342	G155	rerun	H	walkthrough.8
+I01	I	合成分数	每次重置	W 0.35，U 0.95	达标后按优先级比较	W	R3 先看最低分再看项目覆盖	run_rag_memory_harness	862-882	G126	selection	I	selection.baseline
+I02	I	只改 W 分数	基于 I01	W 0.349	先筛分	U	W 在优先级比较前出局	run_rag_memory_harness	862-882	G126	selection	I	selection.low
+I03	I	只改字符预算	基于 I01	预算 0	先决出胜者再装箱	没有入选	U 不回填，W 放不下	run_rag_memory_harness	862-882	G126	selection	I	selection.zero
+I04	I	只撤 U 的键	基于 I01	文本仍不相同	取消 U 所属冲突组	W 和 U	两段都出现，提示调用者承担分组责任	run_rag_memory_harness	862-882	G126	selection	I	selection.unlinked
+C09	C	构造前缺候选	首次取证	选择 W 但候选表是空的	按入选编号查找	ValueError	停在 R5 之前，区分回放时丢失命中	build_durable_retrieval_state	601-616	G092	capture	C	rag.missingCandidateRejected
+F05	F	工作区参数不符	当前位于 B	传入 A 路径	比对规范目录	ValueError	在追加日志与调用工具前停住	run_rag_memory_harness	810-812	G072	storage	F	workspace.cwdMismatchRejected

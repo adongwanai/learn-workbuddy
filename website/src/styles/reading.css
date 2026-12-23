@@ -1,0 +1,45 @@
+.heading div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.heading b{font:700 18px/28px var(--mono);padding:4px 12px;border-radius:8px;background:oklch(96.68% .001 286.375);color:#09090b}
+.heading h1{font-size:30px;line-height:36px;letter-spacing:-.025em;color:#09090b}
+.heading h1+span,.facts small{font-size:12px;font-weight:500;line-height:16px;background:#dbeafe;color:#1447e6;padding:2px 10px;border-radius:20px}
+.heading p{margin:12px 0;font-size:18px;line-height:28px;color:var(--muted)}
+.heading div.facts{font-size:14px;line-height:20px;color:var(--muted);gap:16px}
+.facts code{font-family:var(--mono)}
+.facts small{background:oklch(96.7% .001 286.375);color:inherit;font-weight:400}
+.heading blockquote{font-size:14px;line-height:20px;color:var(--muted);font-style:italic;margin-top:12px;border-left:4px solid #d4d4d8;padding-left:16px}
+.demo{margin:40px 0 24px}
+.demo h2,.lesson h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.02em;margin-bottom:16px}
+/* Keep diagram rasterization independent of the thin frame's antialiasing. */
+.static-figure img{transform:translateZ(0)}
+.static-figure{background:#fff;border:1px solid oklch(91.995% .004 286.32);margin:0;padding:16px;border-radius:8px}
+.static-figure img,.lesson img{display:block;width:100%;height:auto}
+.static-figure figcaption{color:var(--muted);font-size:14px;margin-top:12px}
+.static-figure figcaption a,.lesson a[href]{color:var(--blue);text-decoration:underline;text-underline-offset:2px}
+/* V02.1: tab text is calibrated independently from the sidebar. */
+.views{display:flex;border-bottom:1px solid var(--border);margin-bottom:44px}
+.views a{display:flex;align-items:center;font-size:14px;font-weight:500;line-height:20px;color:oklch(55.1996% .015982 285.908);padding:8px 16px}
+.views a[aria-current]{color:oklch(21% .005991 285.885);border-bottom:2px solid currentColor}
+.views a:not([aria-current]):hover{color:oklch(37% .013 285.805)}
+@media(prefers-reduced-motion:no-preference){.views a{transition:color .15s cubic-bezier(.4,0,.2,1)}}
+.lesson{font-size:16px;line-height:1.85;color:#3f3f46;overflow-wrap:anywhere}
+.lesson p,.lesson li,.lesson details{margin:16px 0}
+.lesson p.trail{font-size:14px;line-height:22px;margin-bottom:12px}
+.lesson blockquote{position:relative;border-radius:12px;background:linear-gradient(110deg,#eff6ff,#f0fdf4);color:#1d4ed8;padding:20px 28px;font-weight:500;overflow:hidden}
+.lesson blockquote:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(#3b82f6,#10b981)}
+.lesson blockquote p{margin:0}
+.lesson h2{margin:40px 0 16px;color:#09090b;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.lesson h3{color:#18181b;font-size:17px;margin:28px 0 8px}
+.lesson pre{border-radius:8px;font:13px/1.7 var(--mono);padding:14px 16px;overflow:auto;background:#fafafa!important;border:1px solid var(--border)}
+.lesson :not(pre)>code{font:13px/1.5 var(--mono);color:#be123c;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:5px;padding:1px 5px}
+.lesson table{display:block;overflow:auto;border-collapse:collapse;font-size:14px;line-height:1.65}
+.lesson th,.lesson td{text-align:left;vertical-align:top;min-width:100px;border-bottom:1px solid var(--border);padding:9px 12px}
+.lesson th{background:#fafafa}
+.lesson summary{font-weight:600;color:#1e40af;line-height:1.7;padding:8px 0}
+.lesson a[id]{display:block;scroll-margin-top:64px}
+@media(max-width:540px){
+  .heading h1{font-size:24px}
+  .heading p{font-size:16px}
+  .views a{padding-inline:10px}
+  .lesson td{min-width:115px}
+  .lesson blockquote{padding:16px}
+}

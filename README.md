@@ -19,6 +19,8 @@
   </a>
 </p>
 
+[打开交互教学站 ↗](https://learn-workbuddy.vercel.app/zh/)
+
 <table align="center">
   <tr>
     <td align="center"><b>📚 24章</b><br/><sub>从 agent loop 到审计沙盒</sub></td>

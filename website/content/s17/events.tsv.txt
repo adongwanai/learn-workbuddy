@@ -1,0 +1,89 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	信任 GitHub，只准查问题	A.setup	为 docs-check 准备许可	登记三个模拟服务和当前技能的许可	网络已准，名单有查问题	目标是 demo/docs 中还没关闭的问题。此刻没有服务启动。	ConnectorManager.__init__	296-308	G31	grant	P293	A.start	grant	1	未连接	仅查问题	未加载	0 次	0
+A02	A	信任 GitHub，只准查问题	A.setup	GitHub 尚未连接	模拟用户信任 GitHub	准备连接	trust 先改标记和状态，随后同一函数内调用 connect。	ConnectorManager.trust_connector	340-348	G83	trust	P340	A.trust、initial.trusted	trust	0	已信任	仅查问题	未加载	0 次	0
+A03	A	信任 GitHub，只准查问题	A.setup	GitHub 已受信	经 connecting 取得预制清单	服务有两项工具	模拟 tools/list 一次。查问题和创建合并请求都在服务清单上。	MCPConnector.connect	241-252	G77	discover	P241	A.discover、initial.tools	discover	0	已连 2 项	仅查问题	未加载	0 次	0
+A04	A	信任 GitHub，只准查问题	A.setup	服务清单有 2 项	按连接状态、网络和完整工具名筛选	只见查问题	目录只有名字和简介。完整参数说明还没交给模型。	ConnectorManager.get_deferred_tools_list	357-372	G90	catalog	P357	A.initial.catalog、initial.context	catalog	1	已连 2 项	目录 1 项	未加载	0 次	0
+A05	A	信任 GitHub，只准查问题	A.search	给 ToolSearch 一个数组	检查 tool_names 的外层类型	将查一个名字	查询目标是 mcp__github__list_issues。	MCPAgent.handle_tool_call	510-516	G15	shape	P510	A.query、search	shape	2	已连 2 项	目录 1 项	名单有效	0 次	0
+A06	A	信任 GitHub，只准查问题	A.search	进入管理器查找一次	先查许可，再匹配已连接的服务工具	说明已缓存	仓库 repo 必填，state 可选 open。此时没有调用服务。	ConnectorManager.tool_search	380-395	G77	search	P374	A.search、query、loaded.cache	search	2	已连 2 项	目录 1 项	已加载	0 次	0
+A07	A	信任 GitHub，只准查问题	A.change	说明已缓存	不改服务和授权，准备执行请求	仓库 demo/docs，状态 open	为核对执行入口，查询失败的案例也提交相同的模拟请求。	MCPAgent.handle_tool_call	523-526	G15	change	P523	A.changed、answer	change	2	已连 2 项	目录 1 项	已加载	0 次	0
+A08	A	信任 GitHub，只准查问题	A.execute	准备执行 list_issues	再查当前网络许可和名单	继续检查说明	许可仍在，不代表已加载。	ConnectorManager.defer_execute_tool	402-406	G90	recheck	P397	A.changed.network、changed.allow、answer	recheck	1	已连 2 项	许可通过	已加载	0 次	0
+A09	A	信任 GitHub，只准查问题	A.execute	许可检查通过	核对说明是否还在缓存	缓存命中	已加载不等于服务仍在线。	ConnectorManager.defer_execute_tool	408-410	G77	cache	P397	A.changed.cache、answer	cache	2	已连 2 项	许可通过	有缓存	0 次	0
+A10	A	信任 GitHub，只准查问题	A.execute	命中缓存	匹配服务清单里的完整工具名	交给 GitHub	传给服务的原名是 list_issues。	ConnectorManager.defer_execute_tool	412-418	G31	route	P412	A.changed.tools、answer	route	0	已连 2 项	许可通过	有缓存	0 次	0
+A11	A	信任 GitHub，只准查问题	A.execute	按相同仓库和状态执行请求	核对首次模拟调用次数	收到模拟回执	ok 表示模拟入口收到参数，不代表问题清单为空。	MCPConnector.call_tool	278-290	G77	result	P278	A.calls、answer	result	3	已连 2 项	许可通过	有缓存	1 次	0
+B01	B	只取消本次信任操作	B.setup	为 docs-check 准备许可	登记三个模拟服务和当前技能的许可	网络已准，名单有查问题	目标是 demo/docs 中还没关闭的问题。此刻没有服务启动。	ConnectorManager.__init__	296-308	G31	grant	P293	B.start	grant	1	未连接	仅查问题	未加载	0 次	0
+B02	B	只取消本次信任操作	B.setup	GitHub 尚未连接	不调用信任操作	保持未连接	没有额外的拒绝命令，也没有进入连接函数。	ConnectorManager.__init__	303-308	G86	trust	P293	B.trust、initial.trusted	trust	0	未信任	仅查问题	未加载	0 次	1
+B03	B	只取消本次信任操作	B.setup	没有信任操作	核对初始工具列表	未发现工具	模拟 tools/list 没有发生。	MCPConnector	226-233	G86	discover	P226	B.discover、initial.tools	discover	0	未连 0 项	仅查问题	未加载	0 次	0
+B04	B	只取消本次信任操作	B.setup	服务清单有 0 项	按连接状态、网络和完整工具名筛选	目录为空	服务没连，跳过整张工具表。	ConnectorManager.get_deferred_tools_list	357-372	G90	catalog	P357	B.initial.catalog、initial.context	catalog	1	未连 0 项	目录 0 项	未加载	0 次	1
+B05	B	只取消本次信任操作	B.search	给 ToolSearch 一个数组	检查 tool_names 的外层类型	将查一个名字	查询目标是 mcp__github__list_issues。	MCPAgent.handle_tool_call	510-516	G15	shape	P510	B.query、search	shape	2	未连 0 项	目录 0 项	名单有效	0 次	0
+B06	B	只取消本次信任操作	B.search	进入管理器查找一次	先查许可，再匹配已连接的服务工具	找不到工具	技能获准，但没有已连接的工具。	ConnectorManager.tool_search	380-395	G77	search	P374	B.search、query、loaded.cache	search	2	未连 0 项	目录 0 项	未加载	0 次	1
+B07	B	只取消本次信任操作	B.change	找不到工具	不改服务和授权，准备执行请求	仓库 demo/docs，状态 open	为核对执行入口，查询失败的案例也提交相同的模拟请求。	MCPAgent.handle_tool_call	523-526	G15	change	P523	B.changed、answer	change	2	未连 0 项	目录 0 项	未加载	0 次	0
+B08	B	只取消本次信任操作	B.execute	准备执行 list_issues	再查当前网络许可和名单	继续检查说明	许可仍在，不代表已加载。	ConnectorManager.defer_execute_tool	402-406	G90	recheck	P397	B.changed.network、changed.allow、answer	recheck	1	未连 0 项	许可通过	未加载	0 次	0
+B09	B	只取消本次信任操作	B.execute	许可检查通过	核对说明是否还在缓存	需要先查说明	没有连接，查不到说明。	ConnectorManager.defer_execute_tool	408-410	G77	cache	P397	B.changed.cache、answer	cache	2	未连 0 项	许可通过	缺缓存	0 次	1
+B10	B	只取消本次信任操作	B.execute	执行入口已返回	跳过分发	未进入工具查找	没有对连接器发出调用。	ConnectorManager.defer_execute_tool	402-410	G31	route	P397	B.changed.tools、answer	route	0	未连 0 项	许可通过	缺缓存	0 次	0
+B11	B	只取消本次信任操作	B.execute	按相同仓库和状态执行请求	核对首次模拟调用次数	缺少说明	模拟服务收到 0 次调用。后续纠正和重连另计。	ConnectorManager.defer_execute_tool	402-418	G90	result	P397	B.calls、answer	result	3	未连 0 项	许可通过	缺缓存	0 次	1
+C01	C	只关网络许可	C.setup	为 docs-check 准备许可	登记三个模拟服务和当前技能的许可	网络未准，名单有查问题	目标是 demo/docs 中还没关闭的问题。此刻没有服务启动。	ConnectorManager.__init__	296-308	G31	grant	P293	C.start	grant	1	未连接	未准联网	未加载	0 次	0
+C02	C	只关网络许可	C.setup	GitHub 尚未连接	模拟用户信任 GitHub	准备连接	trust 先改标记和状态，随后同一函数内调用 connect。	ConnectorManager.trust_connector	340-348	G83	trust	P340	C.trust、initial.trusted	trust	0	已信任	未准联网	未加载	0 次	0
+C03	C	只关网络许可	C.setup	GitHub 已受信	经 connecting 取得预制清单	服务有两项工具	模拟 tools/list 一次。查问题和创建合并请求都在服务清单上。	MCPConnector.connect	241-252	G77	discover	P241	C.discover、initial.tools	discover	0	已连 2 项	未准联网	未加载	0 次	0
+C04	C	只关网络许可	C.setup	服务清单有 2 项	按连接状态、网络和完整工具名筛选	目录为空	服务连着，网络没获准。	ConnectorManager.get_deferred_tools_list	357-372	G90	catalog	P357	C.initial.catalog、initial.context	catalog	1	已连 2 项	目录 0 项	未加载	0 次	1
+C05	C	只关网络许可	C.search	给 ToolSearch 一个数组	检查 tool_names 的外层类型	将查一个名字	查询目标是 mcp__github__list_issues。	MCPAgent.handle_tool_call	510-516	G15	shape	P510	C.query、search	shape	2	已连 2 项	目录 0 项	名单有效	0 次	0
+C06	C	只关网络许可	C.search	进入管理器查找一次	先查许可，再匹配已连接的服务工具	未准联网	拒绝原因是没有网络许可。	ConnectorManager.tool_search	380-395	G77	search	P374	C.search、query、loaded.cache	search	2	已连 2 项	目录 0 项	未加载	0 次	1
+C07	C	只关网络许可	C.change	未准联网	不改服务和授权，准备执行请求	仓库 demo/docs，状态 open	为核对执行入口，查询失败的案例也提交相同的模拟请求。	MCPAgent.handle_tool_call	523-526	G15	change	P523	C.changed、answer	change	2	已连 2 项	目录 0 项	未加载	0 次	0
+C08	C	只关网络许可	C.execute	准备执行 list_issues	再查当前网络许可和名单	权限检查拒绝	返回 permission_denied。先看网络，再看名单。	ConnectorManager.defer_execute_tool	402-406	G90	recheck	P397	C.changed.network、changed.allow、answer	recheck	1	已连 2 项	网络未准	未加载	0 次	1
+C09	C	只关网络许可	C.execute	已因许可返回	跳过缓存检查	不再读取缓存	这次失败的原因是许可，不是缺少说明。	ConnectorManager.defer_execute_tool	402-406	G77	cache	P397	C.changed.cache、answer	cache	2	已连 2 项	网络未准	未查缓存	0 次	0
+C10	C	只关网络许可	C.execute	执行入口已返回	跳过分发	未进入工具查找	没有对连接器发出调用。	ConnectorManager.defer_execute_tool	402-410	G31	route	P397	C.changed.tools、answer	route	0	已连 2 项	网络未准	未查缓存	0 次	0
+C11	C	只关网络许可	C.execute	按相同仓库和状态执行请求	核对首次模拟调用次数	拒绝联网	模拟服务收到 0 次调用。后续纠正和重连另计。	ConnectorManager.defer_execute_tool	402-418	G90	result	P397	C.calls、answer	result	3	已连 2 项	网络未准	未查缓存	0 次	1
+D01	D	只去掉技能里的工具名	D.setup	为 docs-check 准备许可	登记三个模拟服务和当前技能的许可	网络已准，名单为空	目标是 demo/docs 中还没关闭的问题。此刻没有服务启动。	ConnectorManager.__init__	296-308	G31	grant	P293	D.start	grant	1	未连接	工具未准	未加载	0 次	0
+D02	D	只去掉技能里的工具名	D.setup	GitHub 尚未连接	模拟用户信任 GitHub	准备连接	trust 先改标记和状态，随后同一函数内调用 connect。	ConnectorManager.trust_connector	340-348	G83	trust	P340	D.trust、initial.trusted	trust	0	已信任	工具未准	未加载	0 次	0
+D03	D	只去掉技能里的工具名	D.setup	GitHub 已受信	经 connecting 取得预制清单	服务有两项工具	模拟 tools/list 一次。查问题和创建合并请求都在服务清单上。	MCPConnector.connect	241-252	G77	discover	P241	D.discover、initial.tools	discover	0	已连 2 项	工具未准	未加载	0 次	0
+D04	D	只去掉技能里的工具名	D.setup	服务清单有 2 项	按连接状态、网络和完整工具名筛选	目录为空	服务连着，名单没有这项。	ConnectorManager.get_deferred_tools_list	357-372	G90	catalog	P357	D.initial.catalog、initial.context	catalog	1	已连 2 项	目录 0 项	未加载	0 次	1
+D05	D	只去掉技能里的工具名	D.search	给 ToolSearch 一个数组	检查 tool_names 的外层类型	将查一个名字	查询目标是 mcp__github__list_issues。	MCPAgent.handle_tool_call	510-516	G15	shape	P510	D.query、search	shape	2	已连 2 项	目录 0 项	名单有效	0 次	0
+D06	D	只去掉技能里的工具名	D.search	进入管理器查找一次	先查许可，再匹配已连接的服务工具	工具未准	拒绝原因是没有声明工具。	ConnectorManager.tool_search	380-395	G77	search	P374	D.search、query、loaded.cache	search	2	已连 2 项	目录 0 项	未加载	0 次	1
+D07	D	只去掉技能里的工具名	D.change	工具未准	不改服务和授权，准备执行请求	仓库 demo/docs，状态 open	为核对执行入口，查询失败的案例也提交相同的模拟请求。	MCPAgent.handle_tool_call	523-526	G15	change	P523	D.changed、answer	change	2	已连 2 项	目录 0 项	未加载	0 次	0
+D08	D	只去掉技能里的工具名	D.execute	准备执行 list_issues	再查当前网络许可和名单	权限检查拒绝	返回 permission_denied。先看网络，再看名单。	ConnectorManager.defer_execute_tool	402-406	G90	recheck	P397	D.changed.network、changed.allow、answer	recheck	1	已连 2 项	工具未准	未加载	0 次	1
+D09	D	只去掉技能里的工具名	D.execute	已因许可返回	跳过缓存检查	不再读取缓存	这次失败的原因是许可，不是缺少说明。	ConnectorManager.defer_execute_tool	402-406	G77	cache	P397	D.changed.cache、answer	cache	2	已连 2 项	工具未准	未查缓存	0 次	0
+D10	D	只去掉技能里的工具名	D.execute	执行入口已返回	跳过分发	未进入工具查找	没有对连接器发出调用。	ConnectorManager.defer_execute_tool	402-410	G31	route	P397	D.changed.tools、answer	route	0	已连 2 项	工具未准	未查缓存	0 次	0
+D11	D	只去掉技能里的工具名	D.execute	按相同仓库和状态执行请求	核对首次模拟调用次数	工具未获准	模拟服务收到 0 次调用。后续纠正和重连另计。	ConnectorManager.defer_execute_tool	402-418	G90	result	P397	D.calls、answer	result	3	已连 2 项	工具未准	未查缓存	0 次	1
+E01	E	仅在查完说明后撤权	E.setup	为 docs-check 准备许可	登记三个模拟服务和当前技能的许可	网络已准，名单有查问题	目标是 demo/docs 中还没关闭的问题。此刻没有服务启动。	ConnectorManager.__init__	296-308	G31	grant	P293	E.start	grant	1	未连接	仅查问题	未加载	0 次	0
+E02	E	仅在查完说明后撤权	E.setup	GitHub 尚未连接	模拟用户信任 GitHub	准备连接	trust 先改标记和状态，随后同一函数内调用 connect。	ConnectorManager.trust_connector	340-348	G83	trust	P340	E.trust、initial.trusted	trust	0	已信任	仅查问题	未加载	0 次	0
+E03	E	仅在查完说明后撤权	E.setup	GitHub 已受信	经 connecting 取得预制清单	服务有两项工具	模拟 tools/list 一次。查问题和创建合并请求都在服务清单上。	MCPConnector.connect	241-252	G77	discover	P241	E.discover、initial.tools	discover	0	已连 2 项	仅查问题	未加载	0 次	0
+E04	E	仅在查完说明后撤权	E.setup	服务清单有 2 项	按连接状态、网络和完整工具名筛选	只见查问题	目录只有名字和简介。完整参数说明还没交给模型。	ConnectorManager.get_deferred_tools_list	357-372	G90	catalog	P357	E.initial.catalog、initial.context	catalog	1	已连 2 项	目录 1 项	未加载	0 次	0
+E05	E	仅在查完说明后撤权	E.search	给 ToolSearch 一个数组	检查 tool_names 的外层类型	将查一个名字	查询目标是 mcp__github__list_issues。	MCPAgent.handle_tool_call	510-516	G15	shape	P510	E.query、search	shape	2	已连 2 项	目录 1 项	名单有效	0 次	0
+E06	E	仅在查完说明后撤权	E.search	进入管理器查找一次	先查许可，再匹配已连接的服务工具	说明已缓存	仓库 repo 必填，state 可选 open。此时没有调用服务。	ConnectorManager.tool_search	380-395	G77	search	P374	E.search、query、loaded.cache	search	2	已连 2 项	目录 1 项	已加载	0 次	0
+E07	E	仅在查完说明后撤权	E.change	已查过说明	撤销授权	旧说明清空	服务仍然连接，网络和工具许可都已收回。	ConnectorManager.set_permission_grant	310-313	G90	change	P310	E.changed	change	2	已连 2 项	撤回许可	缓存清空	0 次	0
+E08	E	仅在查完说明后撤权	E.execute	准备执行 list_issues	再查当前网络许可和名单	权限检查拒绝	返回 permission_denied。先看网络，再看名单。	ConnectorManager.defer_execute_tool	402-406	G90	recheck	P397	E.changed.network、changed.allow、answer	recheck	1	已连 2 项	网络未准	缓存清空	0 次	1
+E09	E	仅在查完说明后撤权	E.execute	已因许可返回	跳过缓存检查	不再读取缓存	这次失败的原因是许可，不是缺少说明。	ConnectorManager.defer_execute_tool	402-406	G77	cache	P397	E.changed.cache、answer	cache	2	已连 2 项	网络未准	未查缓存	0 次	0
+E10	E	仅在查完说明后撤权	E.execute	执行入口已返回	跳过分发	未进入工具查找	没有对连接器发出调用。	ConnectorManager.defer_execute_tool	402-410	G31	route	P397	E.changed.tools、answer	route	0	已连 2 项	网络未准	未查缓存	0 次	0
+E11	E	仅在查完说明后撤权	E.execute	按相同仓库和状态执行请求	核对首次模拟调用次数	撤权后拒绝	模拟服务收到 0 次调用。后续纠正和重连另计。	ConnectorManager.defer_execute_tool	402-418	G90	result	P397	E.calls、answer	result	3	已连 2 项	网络未准	未查缓存	0 次	1
+F01	F	仅在查完说明后断开服务	F.setup	为 docs-check 准备许可	登记三个模拟服务和当前技能的许可	网络已准，名单有查问题	目标是 demo/docs 中还没关闭的问题。此刻没有服务启动。	ConnectorManager.__init__	296-308	G31	grant	P293	F.start	grant	1	未连接	仅查问题	未加载	0 次	0
+F02	F	仅在查完说明后断开服务	F.setup	GitHub 尚未连接	模拟用户信任 GitHub	准备连接	trust 先改标记和状态，随后同一函数内调用 connect。	ConnectorManager.trust_connector	340-348	G83	trust	P340	F.trust、initial.trusted	trust	0	已信任	仅查问题	未加载	0 次	0
+F03	F	仅在查完说明后断开服务	F.setup	GitHub 已受信	经 connecting 取得预制清单	服务有两项工具	模拟 tools/list 一次。查问题和创建合并请求都在服务清单上。	MCPConnector.connect	241-252	G77	discover	P241	F.discover、initial.tools	discover	0	已连 2 项	仅查问题	未加载	0 次	0
+F04	F	仅在查完说明后断开服务	F.setup	服务清单有 2 项	按连接状态、网络和完整工具名筛选	只见查问题	目录只有名字和简介。完整参数说明还没交给模型。	ConnectorManager.get_deferred_tools_list	357-372	G90	catalog	P357	F.initial.catalog、initial.context	catalog	1	已连 2 项	目录 1 项	未加载	0 次	0
+F05	F	仅在查完说明后断开服务	F.search	给 ToolSearch 一个数组	检查 tool_names 的外层类型	将查一个名字	查询目标是 mcp__github__list_issues。	MCPAgent.handle_tool_call	510-516	G15	shape	P510	F.query、search	shape	2	已连 2 项	目录 1 项	名单有效	0 次	0
+F06	F	仅在查完说明后断开服务	F.search	进入管理器查找一次	先查许可，再匹配已连接的服务工具	说明已缓存	仓库 repo 必填，state 可选 open。此时没有调用服务。	ConnectorManager.tool_search	380-395	G77	search	P374	F.search、query、loaded.cache	search	2	已连 2 项	目录 1 项	已加载	0 次	0
+F07	F	仅在查完说明后断开服务	F.change	服务正连接，已查过说明	只断开 GitHub	服务工具清空，旧说明还在	连接器保留信任标记。管理器的缓存没有被清除。	MCPConnector.disconnect	254-257	G31	change	P254	F.changed	change	0	已断开	目录 0 项	已加载	0 次	0
+F08	F	仅在查完说明后断开服务	F.execute	准备执行 list_issues	再查当前网络许可和名单	继续检查说明	许可仍在，不代表已加载。	ConnectorManager.defer_execute_tool	402-406	G90	recheck	P397	F.changed.network、changed.allow、answer	recheck	1	已断开	许可通过	已加载	0 次	0
+F09	F	仅在查完说明后断开服务	F.execute	许可检查通过	核对说明是否还在缓存	缓存命中	已加载不等于服务仍在线。	ConnectorManager.defer_execute_tool	408-410	G77	cache	P397	F.changed.cache、answer	cache	2	已断开	许可通过	有缓存	0 次	0
+F10	F	仅在查完说明后断开服务	F.execute	命中缓存	匹配服务清单里的完整工具名	找不到服务工具	断开时清空了服务的工具列表。	ConnectorManager.defer_execute_tool	412-418	G31	route	P412	F.changed.tools、answer	route	0	已断开	许可通过	有缓存	0 次	1
+F11	F	仅在查完说明后断开服务	F.execute	按相同仓库和状态执行请求	核对首次模拟调用次数	找不到工具	模拟服务收到 0 次调用。后续纠正和重连另计。	ConnectorManager.defer_execute_tool	402-418	G90	result	P397	F.calls、answer	result	3	已断开	许可通过	有缓存	0 次	1
+G01	G	只把查询名单改为字符串	G.setup	为 docs-check 准备许可	登记三个模拟服务和当前技能的许可	网络已准，名单有查问题	目标是 demo/docs 中还没关闭的问题。此刻没有服务启动。	ConnectorManager.__init__	296-308	G31	grant	P293	G.start	grant	1	未连接	仅查问题	未加载	0 次	0
+G02	G	只把查询名单改为字符串	G.setup	GitHub 尚未连接	模拟用户信任 GitHub	准备连接	trust 先改标记和状态，随后同一函数内调用 connect。	ConnectorManager.trust_connector	340-348	G83	trust	P340	G.trust、initial.trusted	trust	0	已信任	仅查问题	未加载	0 次	0
+G03	G	只把查询名单改为字符串	G.setup	GitHub 已受信	经 connecting 取得预制清单	服务有两项工具	模拟 tools/list 一次。查问题和创建合并请求都在服务清单上。	MCPConnector.connect	241-252	G77	discover	P241	G.discover、initial.tools	discover	0	已连 2 项	仅查问题	未加载	0 次	0
+G04	G	只把查询名单改为字符串	G.setup	服务清单有 2 项	按连接状态、网络和完整工具名筛选	只见查问题	目录只有名字和简介。完整参数说明还没交给模型。	ConnectorManager.get_deferred_tools_list	357-372	G90	catalog	P357	G.initial.catalog、initial.context	catalog	1	已连 2 项	目录 1 项	未加载	0 次	0
+G05	G	只把查询名单改为字符串	G.search	给 ToolSearch 一个字符串	检查 tool_names 的外层类型	返回格式错误	少了方括号，分发器直接返回错误。	MCPAgent.handle_tool_call	510-516	G15	shape	P510	G.query、search	shape	2	已连 2 项	目录 1 项	格式不对	0 次	1
+G06	G	只把查询名单改为字符串	G.search	分发器提前返回	核对查找次数为零	查询未进入	没有逐字查找，也没缓存任何说明。	MCPAgent.handle_tool_call	510-513	G77	search	P510	G.search、query、loaded.cache	search	2	已连 2 项	目录 1 项	未加载	0 次	1
+G07	G	只把查询名单改为字符串	G.change	查询未进入	不改服务和授权，准备执行请求	仓库 demo/docs，状态 open	为核对执行入口，查询失败的案例也提交相同的模拟请求。	MCPAgent.handle_tool_call	523-526	G15	change	P523	G.changed、answer	change	2	已连 2 项	目录 1 项	未加载	0 次	0
+G08	G	只把查询名单改为字符串	G.execute	准备执行 list_issues	再查当前网络许可和名单	继续检查说明	许可仍在，不代表已加载。	ConnectorManager.defer_execute_tool	402-406	G90	recheck	P397	G.changed.network、changed.allow、answer	recheck	1	已连 2 项	许可通过	未加载	0 次	0
+G09	G	只把查询名单改为字符串	G.execute	许可检查通过	核对说明是否还在缓存	需要先查说明	错误查询从未写入缓存。	ConnectorManager.defer_execute_tool	408-410	G77	cache	P397	G.changed.cache、answer	cache	2	已连 2 项	许可通过	缺缓存	0 次	1
+G10	G	只把查询名单改为字符串	G.execute	执行入口已返回	跳过分发	未进入工具查找	没有对连接器发出调用。	ConnectorManager.defer_execute_tool	402-410	G31	route	P397	G.changed.tools、answer	route	0	已连 2 项	许可通过	缺缓存	0 次	0
+G11	G	只把查询名单改为字符串	G.execute	按相同仓库和状态执行请求	核对首次模拟调用次数	缺少说明	模拟服务收到 0 次调用。后续纠正和重连另计。	ConnectorManager.defer_execute_tool	402-418	G90	result	P397	G.calls、answer	result	3	已连 2 项	许可通过	缺缓存	0 次	1
+H01	H	仅在查完说明后重装原许可	H.setup	为 docs-check 准备许可	登记三个模拟服务和当前技能的许可	网络已准，名单有查问题	目标是 demo/docs 中还没关闭的问题。此刻没有服务启动。	ConnectorManager.__init__	296-308	G31	grant	P293	H.start	grant	1	未连接	仅查问题	未加载	0 次	0
+H02	H	仅在查完说明后重装原许可	H.setup	GitHub 尚未连接	模拟用户信任 GitHub	准备连接	trust 先改标记和状态，随后同一函数内调用 connect。	ConnectorManager.trust_connector	340-348	G83	trust	P340	H.trust、initial.trusted	trust	0	已信任	仅查问题	未加载	0 次	0
+H03	H	仅在查完说明后重装原许可	H.setup	GitHub 已受信	经 connecting 取得预制清单	服务有两项工具	模拟 tools/list 一次。查问题和创建合并请求都在服务清单上。	MCPConnector.connect	241-252	G77	discover	P241	H.discover、initial.tools	discover	0	已连 2 项	仅查问题	未加载	0 次	0
+H04	H	仅在查完说明后重装原许可	H.setup	服务清单有 2 项	按连接状态、网络和完整工具名筛选	只见查问题	目录只有名字和简介。完整参数说明还没交给模型。	ConnectorManager.get_deferred_tools_list	357-372	G90	catalog	P357	H.initial.catalog、initial.context	catalog	1	已连 2 项	目录 1 项	未加载	0 次	0
+H05	H	仅在查完说明后重装原许可	H.search	给 ToolSearch 一个数组	检查 tool_names 的外层类型	将查一个名字	查询目标是 mcp__github__list_issues。	MCPAgent.handle_tool_call	510-516	G15	shape	P510	H.query、search	shape	2	已连 2 项	目录 1 项	名单有效	0 次	0
+H06	H	仅在查完说明后重装原许可	H.search	进入管理器查找一次	先查许可，再匹配已连接的服务工具	说明已缓存	仓库 repo 必填，state 可选 open。此时没有调用服务。	ConnectorManager.tool_search	380-395	G77	search	P374	H.search、query、loaded.cache	search	2	已连 2 项	目录 1 项	已加载	0 次	0
+H07	H	仅在查完说明后重装原许可	H.change	已查过说明	原封不动地重装许可	旧说明清空	许可内容不变，调用替换函数仍会清缓存。	ConnectorManager.set_permission_grant	310-313	G90	change	P310	H.changed	change	2	已连 2 项	目录 1 项	缓存清空	0 次	0
+H08	H	仅在查完说明后重装原许可	H.execute	准备执行 list_issues	再查当前网络许可和名单	继续检查说明	许可仍在，不代表已加载。	ConnectorManager.defer_execute_tool	402-406	G90	recheck	P397	H.changed.network、changed.allow、answer	recheck	1	已连 2 项	许可通过	缓存清空	0 次	0
+H09	H	仅在查完说明后重装原许可	H.execute	许可检查通过	核对说明是否还在缓存	需要先查说明	重装许可清除了旧说明。	ConnectorManager.defer_execute_tool	408-410	G77	cache	P397	H.changed.cache、answer	cache	2	已连 2 项	许可通过	缺缓存	0 次	1
+H10	H	仅在查完说明后重装原许可	H.execute	执行入口已返回	跳过分发	未进入工具查找	没有对连接器发出调用。	ConnectorManager.defer_execute_tool	402-410	G31	route	P397	H.changed.tools、answer	route	0	已连 2 项	许可通过	缺缓存	0 次	0
+H11	H	仅在查完说明后重装原许可	H.execute	按相同仓库和状态执行请求	核对首次模拟调用次数	缺少说明	模拟服务收到 0 次调用。后续纠正和重连另计。	ConnectorManager.defer_execute_tool	402-418	G90	result	P397	H.calls、answer	result	3	已连 2 项	许可通过	缺缓存	0 次	1

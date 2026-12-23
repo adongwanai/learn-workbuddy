@@ -1,0 +1,387 @@
+"""Offline s14 observations. Use python3 -I -B -S probe.py.txt UPSTREAM."""
+from __future__ import annotations
+
+import ast
+import contextlib
+import copy
+import csv
+from datetime import datetime, timedelta, timezone
+import hashlib
+import base64
+import inspect
+import io
+import json
+import os
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from types import ModuleType, SimpleNamespace
+from unittest import TestCase
+from unittest.mock import patch
+
+
+HERE = Path(__file__).resolve().parent
+ROWS = 'repo\tpath\tgit_blob\tsha256\nwb\tLICENSE\t1dda9520b509166760ebecb94a2d7e7539d40bb2\tWAuTYHn/bGiOmwwI5I34/o1e8u/92MfRbQdkaVW9ID0=\nwb\tNOTICE.md\t38d7ff03b9b137835b0050217874fae20823e1d6\t3pAIJfBYCocF6glU0ZBBlHfphmrIls7o291ZUPXIRxk=\nwb\tREADME.en.md\t94255e12bb20212c6753c3d9980e464aae1a92dc\t3xefxcwj2jMZBD7lD/DIPZinVIwPz01FO2BS0uecLqQ=\nwb\tTHIRD_PARTY_NOTICES.md\t476d8673ae2dae72876200d0603672a2bec1759d\tSEC+iUt+7thrDz3aMmVHiQ6xqAic+bhKVqJ94PSxR2U=\nwb\tmini_workbuddy/agent.py\t76d5e2b2370beaa9cd739fd57932198dd158b69a\tRRLzN5INSkJ/QXJe88auOzwMWvl+fd4yZsmnAIe+GIs=\nwb\tmini_workbuddy/events.py\tece1d737ceec77f325825f0b4d2f1d05f4b8e0b7\tkevsDJbj/ymmLJfN3gPULxV+mtgneUo9PFDeyWT3q5Y=\nwb\tmini_workbuddy/paths.py\t10cb364bddbea6ec5c9ff3180a6a09f5f33f78a0\tqUQ1Pp2klSCldjp65vp+HIFGHO7h7UVp1ekxrZuTC+U=\nwb\tmini_workbuddy/storage.py\t8b3499ee8937ce0b5042571e61d692828977fb45\tFpHMgfbU5bByLjapfKA7i/vkvWLPSCHqSvRkNlg8nYg=\nwb\tmini_workbuddy/tools.py\tb4991067ee9e7df81f6f78bdc8bfcb284d7599ac\tkAJTsMIRKirPWSs8gF9N/JM/aGk6l7yrvu2YhJJldUg=\nwb\tpyproject.toml\td7727be5641c4689707a78aa1c9979b63dfe0aa2\tYKx/YIpMl0mEyvy6GV/nHoMGHAmwsb+V6eD2E/003/w=\nwb\trequirements.txt\tfe66f7ff26159d83c538c8318ec35fc2b5b81cca\tj3WQ3SCSihFpffaYyK4/wFhQTJz+uU0/BHjIoWlFs2k=\nwb\ts02_tool_dispatch/README.en.md\t4893b761d1583c8efd4b12e78e57bc47b84773d1\tFweUkMhcf1U1ivoZoR5b2bYS3uvCxAqJjFEc9STso9s=\nwb\ts02_tool_dispatch/README.md\tbf43315bbc8e7f1cdfa5bc6b5c69af1ed1197537\teLLRFsSFR6H/0nBUdIgmCbeBrkS3LNLuFBAXr1liKFc=\nwb\ts02_tool_dispatch/code.py\t4f1665683c2598263d41301a7d9aa942bd6bf8ba\t1PR25upTYi5TTlU1jkBMw9plxepmLp8LUFb4ECjmglE=\nwb\ts02_tool_dispatch/images/tool-dispatch-en.svg\t1d5b1cd5bfc7fa348b5cce27e95e780619562870\tESu3BL5PtG6Gmibwgr4WeMy3R79tMcl2uTFM20+ZI4E=\nwb\ts02_tool_dispatch/images/tool-dispatch.svg\t5a579ba94755bccdbc6df2971d616e86a12793dd\tj2DtSsBhDgtwEtz7X5w+2c9ny/L65KAeLV2xVla3W6s=\nwb\ts07_session_management/README.en.md\tecd05be2a042baaae04dd3035d037aa0435a24cd\t/ed8xHhA65oj5fwcuGCTKM1xWpSYjFzqLPuaw9yBIvE=\nwb\ts07_session_management/README.md\tf2ca5737a9ed116efdcec8f10d624e9260178947\tBJKRV6/625QoeP2vRb5sxpc8bPwEsJAHkOmLy7GxVIs=\nwb\ts07_session_management/code.py\t0502672fce26d7b2f506c4f4ad5df17caaaf1e49\tmm4DkdhUW0cA7yiUkN0n5LvUGpVSxbLlpMFbX0b9PjA=\nwb\ts07_session_management/images/session-lifecycle-en.svg\t9ef7f786629107a0a43a3f23eff0a99e4fa9012b\t+BZdhdB0+dIipUowgcYpeCz+PCmY/v2DE5RArK4JVlo=\nwb\ts07_session_management/images/session-lifecycle.svg\t63d900ac4275c97b7f752f3c7cb0f3e6de838dc7\t1yDvEwgyCE7pni5Vctu1S9cuw53gzJdBvKVks0khFac=\nwb\ts14_context_compact/README.en.md\t23a332355d6ead794ac9fc0032b04470e8c299be\tksRF+0uhcq+d5mb6/GBkaYFML3LWIb8RYtC4dvLl+pg=\nwb\ts14_context_compact/README.md\t962c412f8d3ba542050a5d3991fa8906b8ea242a\t7jHdNGa/S7pifS3p4CH7KR6/MzZ5yNeBOuYH9ONuyrg=\nwb\ts14_context_compact/code.py\t49894eea7aa3a8852d1f241519902aba5f70f325\t3JJZoX7j0wUdwJ9vVsWxW4tT41PPeXgKIfXjKl54E00=\nwb\ts14_context_compact/images/context-compact-en.svg\t1b3f8ae9e1d877a61fda5e61020c13e20711976c\tDBW3eMxJZW2Q7YGa/6V86kFxUgfQeR58hr55S98peXc=\nwb\ts14_context_compact/images/context-compact.svg\tb5c9f65761efa54536f7290c77089a7d26a8283a\twlrkLfe+7w2WerdaCSeJoST4GKrs1NDxsPTabCi9fQ0=\nwb\ts24_comprehensive/README.en.md\t99f0711f23dd9834768ddbd2d5161c3f16fe4999\tVXf/hfKpuycUZOc/7bWs6Njeh+GHYBUbHaPHh5yxypc=\nwb\ts24_comprehensive/README.md\t3918a7eb2517b0e588b18756b901d1d62f63539d\tT+QxuE6Qk1uo8vrs7p4g/jqZeOYoy1YfqxfqoJawQOY=\nwb\ts24_comprehensive/code.py\tce70988851c111c2c7a6f2bf0854af3b1a1d62c7\tu80JLp/lSZA/AXi7OzkgwYoQ74p17B3CJA9LotbU+S4=\nwb\ts24_comprehensive/images/comprehensive-overview-en.svg\t4b3594e51cf0d57904ef383933bee49a734caad6\tNX5vMsnzMerLwt4TGT7TTqcD/AntrFahtPeQPlNihh0=\nwb\ts24_comprehensive/images/comprehensive-overview.svg\t11cd9b7245cce5ba020fe9e5238a22e40344de9b\t/79aGbky0Y96m54gaZZ5cD6I8pCEQ70UXYmFn3LKliU=\nwb\ttests/test_s02_handler_error_strings.py\t5dc94e1120a653e23ee0eabe02e8bba89f91ce6c\tc72co999vfwT2J2iTpkPPFSvo7qbvvxITUzlsx//kqg=\nwb\ttests/test_s02_s04_glob_metachar_adversarial.py\t5e4623fea75baeb20a726f2ff8a44db01cd1ed48\tHYuSF+e8Di6ObZruAeSFBFP2pdYdvQGZSRNev1vmbZo=\nwb\ttests/test_s02_tool_dispatch.py\ta1d5cb8268f3ee84fae3c33ebeac7c9e8565f1c7\tAgcshPohlXKNVTSm+UHLNESgs0Q3kUQT5shSAw6rePc=\nwb\ttests/test_s07_agent_messages_python_repr.py\te25fb975957f0f811dc97850b682c5e5926af32f\tybr27+sL6UFeuGK2jD1Haa3t7VgLla+kBUqWLju4KcM=\nwb\ttests/test_s14_adversarial.py\t90134f80ec2cadb121c93ce0548cda10f0251fbb\twwF0ngsENjQCLhgtIsU72i2Ri9uipiwNp2hUhpVTB1k=\nwb\ttests/test_s14_adversarial_r2.py\t8ad2be0dffb737b5d7c22ebb1775ba6b0da32d7c\tTQak5Nd4Om9Rcs5NTMWg3BNJ5i2CSSZaaMpw8QEqa84=\nwb\ttests/test_s14_pending_lifecycle_adversarial_r2.py\t47f5490236e96042145e2789d5f58731250017df\tU8y9DB37qBjqIWhNZACazKP1UBnaHCzTwStE+FmrRLA=\nwb\ttests/test_s14_read_file_reaches_layer1.py\t07904439c93923e8e45f9ea5e35130947dc9380f\tWTZQvyrmLhKmjtmLaDIY/2slW9WnjSBRNzoctFAsbZg=\nwb\ttests/test_s24_high_risk_mv_desktop.py\t61f93cca8cba3b57d4e19004bc8b96a970228315\tKSI5tFa1oVuacX61p+lG6/roQTdDe47d8qRIdwkJboo=\nwb\ttests/test_s24_read_file_non_utf8.py\tec9530699f9c2612e463a54a90c895f5a1340304\tRM/xxkZ4xjnOjmKAN6EocrA3QUfu1b0T3r2M9+WaNUY=\nwb\ttests/test_s24_repl_write_file_approval.py\td8c73916455bb8804e2b9b58393bdbd3f01097a4\tUGMLDmhVLGRuX417MlstmrOPzWGtEiZs9kayi+Jwdiw=\nwb\ttests/test_compaction_survival_eval.py\t624cd164d92657b410026f6a54bb96579c6b5c4a\tnuR1b0C420+MUnRUNEtyffJHLDjoRua3BBvRetDqzJA=\nwb\ttests/test_comprehensive_contracts.py\t04610f4025bc68eee6a600eb074b453f42fb9d9f\tGADtgW9WKYWXF++S4O9HrkyhzlkJs+wSevjubOCy01o=\nwb\ttests/test_context_compaction.py\t13b02671f4d41ed79762ea740bbf3769999403c0\thXqT5N1By45m63MX/2KP7V8VHcdDqA3LLXI1QLSFS2E=\nwb\ttests/test_session_lifecycle.py\tef22eba5805d8cc9d093c051f0d1830c5a0af11f\t5veTBtehO9KVWU/ncwsAUWbY2tfTYas5Kh2lhhLXKwM=\nwb\ts01_agent_loop/README.en.md\tfd2b0ed6d6d6000ee4d15c4fa32719a61b98c75c\tvOGkXMqVc4zhLcUhxyeaESAryLlwWkCgdXCtLimGa8Q=\nwb\ts01_agent_loop/README.md\t86409585359213612866ba460f7fc2f357608dc3\tb+5WQv91iXc+NM2QFLM+VRo/CFUteWiLEarF5RkkLO8=\nwb\ts01_agent_loop/code.py\t4f09aa2b374d2aabafd6ad4049e60aaccf51f2f7\tnfsnMsgIsGCTC5r1TMAQ9Ms2WEtTBD+e4s1PgqLbVcc=\nwb\ts01_agent_loop/images/agent-loop-en.svg\t20e1aabded31062facdf203e2672db6785dc308d\t555bM+LBxiYE9CsvUFRYSTR0zLhA+yfO1GOkH4kgl5g=\nwb\ts01_agent_loop/images/agent-loop.svg\tef57455a43ca1e1035be1c69cb82997619d6bd41\t3fNqQzQDrmX7muB7i37y8Ku3I1Elr/tRQk1f5nDMrB8=\nwb\ts03_deferred_loading/README.en.md\t089ea7a8510590331143e0ff097875a501838320\tig+PJ0rcBfEvz4VO4moKJHX12l2UeEOoGIjZxlrr7vc=\nwb\ts03_deferred_loading/README.md\t76fbebb2432602de2b69c35e4347a66a2adcab71\tCo9Vt+jsVtcgi4s7O+RHJMsLMIuSyU4MN9Mm40GfBwY=\nwb\ts03_deferred_loading/code.py\t7c1dbccaff769b6896157e640c28002ed117158a\tTknmFMk3mSo1x5gJBwKTh5r9YRVUdBsolTDqcoiAKgo=\nwb\ts03_deferred_loading/images/deferred-loading-en.svg\t64aa333107ca470414944628773627d3ac6d818a\tvVv1RRFckZJX2tYH4bYecBkruroiBJ2HWgN8x2WNfNw=\nwb\ts03_deferred_loading/images/deferred-loading.svg\ta1ddeff281ba1d6dda3dac9337e5ddfbe91f6c3a\t53IccsxEevsWgJunMp/J3N89tZAuzq8HmuLmCTcmHTs=\nwb\ttests/test_s01_agent_loop.py\t60ee61349db55370cea3107d0098698e23d68fe1\twkEoy22PkG+cwFHsLBIjTJTB2jb3C63rP1HtmIYZZlU=\nwb\ttests/test_s01_bash_non_utf8_output.py\t31c56cec21a6487d5539ed8bce8429476d2fb01c\tsmw5Tcf7E2i4zaaAN2byZHdb3QjYJlNafa8uGNcF3og=\nwb\ttests/test_s03_deferred_loading.py\t1b916a5258d1763212610da11e4acb34d206c20c\tVlvOOwG5HR+NxywmJNzuIEoU5LEQdfOjEbz/2+T/vqo=\nwb\ttests/test_s03_deferred_schema_adversarial.py\te5d411646de5d9a1233e1c5529241dd964cac7c0\t1A4LwRgBg5El0IpgQIjwqm2DoCnrt3F0d6CjYBbna5o=\nwb\ttests/test_s03_deferred_schema_handler_parity.py\tcabe955fa8317d5e29c9f4adcc7308b1d837c904\tGUpyR3pOAcfi9AZ+xO3WrBYRpBgtDPur8XsNggk7WCM=\nwb\ttests/test_s03_toolsearch_tool_names_type.py\t7b9fd74a80de2b1211f251e9729118fb13d27394\tg2ypJspMOQjOoeHe9NZqM/oHUVxjnzwYuzZWckjTxuw=\n'
+CHAPTER = "s14_context_compact"
+TESTS = ("test_context_compaction", "test_s14_adversarial", "test_s14_adversarial_r2",
+         "test_s14_pending_lifecycle_adversarial_r2", "test_s14_read_file_reaches_layer1")
+LAYERS = ("truncate_tool_results", "dedup_file_reads", "prune_old_messages", "generate_summary")
+NAMES = ("tool_result_truncation", "file_read_deduplication", "message_pruning", "conversation_summary")
+
+
+def originals(folder):
+    """Only load files named and hashed in the reviewed local snapshot."""
+    files = {}
+    with io.StringIO(ROWS) as handle:
+        for row in csv.DictReader(handle, delimiter="\t"):
+            key = row["path"]
+            if row["repo"] != "wb" or not (
+                key.startswith(CHAPTER + "/")
+                or key in {"tests/" + t + ".py" for t in TESTS}
+                or key in {"tests/test_compaction_survival_eval.py", "s24_comprehensive/code.py",
+                           "mini_workbuddy/agent.py", "mini_workbuddy/storage.py", "README.en.md",
+                           "LICENSE", "NOTICE.md", "THIRD_PARTY_NOTICES.md"}
+            ):
+                continue
+            data = (folder / key).read_bytes()
+            # Accept the pinned textbook or the exact edition with the website link.
+            if key == 'README.en.md' and base64.b64encode(hashlib.sha256(data).digest()).decode() == 'CmXlFvTTAEzz03oeOMKruuRCg57DOJz5iYX6GnUMkXw=':
+                row['sha256'], row['git_blob'] = 'CmXlFvTTAEzz03oeOMKruuRCg57DOJz5iYX6GnUMkXw=', 'c22d52cc51a67163d0b3587bf3b2f2e72d70a36d'
+            assert base64.b64encode(hashlib.sha256(data).digest()).decode() == row["sha256"], key
+            payload = f"blob {len(data)}\0".encode() + data
+            assert hashlib.sha1(payload).hexdigest() == row["git_blob"], key
+            files[key] = data.decode("utf8")
+    assert len(files) == 18
+    print("pinned files", len(files), "chapter source and figures", sum(k.startswith(CHAPTER + "/") and k.endswith((".py", ".svg")) for k in files))
+    return files
+
+
+def load_module(source):
+    """Preserve original line numbers. Do not execute optional imports or CLI."""
+    module = ModuleType("chapter_s14_offline")
+    sys.modules[module.__name__] = module
+    module.WORKDIR = Path.cwd()
+    module.SYSTEM, module.MODEL = "test-system", "local-double"
+    def forbidden(*args, **kwargs):
+        raise AssertionError("unexpected external adapter")
+    module.runtime_client = module._model_summary = forbidden
+    module.run_bash = module.run_write = forbidden
+    tree = ast.parse(source)
+    tree.body = [n for n in tree.body if (n.lineno <= 79 or 140 <= n.lineno <= 1267
+                 or 1291 <= n.lineno <= 1533 or n.lineno in (1555, 1568, 1575))]
+    exec(compile(tree, "s14_context_compact/code.py", "exec"), vars(module))
+    return module
+
+
+# Implement only the assertion, parameter and patch APIs used by the five files.
+@contextlib.contextmanager
+def raises(error, match=None):
+    info = SimpleNamespace()
+    with TestCase().assertRaisesRegex(error, match or "") as raised:
+        yield info
+    info.value = raised.exception
+
+
+class Changes(contextlib.ExitStack):
+    def setattr(self, obj, key, value):
+        self.enter_context(patch.object(obj, key, value))
+
+    def context(self):
+        return Changes()
+
+
+def parameters(names, values, ids=None):
+    keys = [s.strip() for s in names.split(",")]
+    def decorate(fn):
+        old = getattr(fn, "cases", [{}])
+        fn.cases = [dict(row, **dict(zip(keys, (v,) if len(keys) == 1 else v, strict=True)))
+                    for row in old for v in values]
+        return fn
+    return decorate
+
+
+def check_originals(module, files):
+    total = 0
+    for name in TESTS:
+        path = "tests/" + name + ".py"
+        tree = ast.parse(files[path])
+        # Exclude the loader fixture, sys.path and any SDK/environment setup.
+        tree.body = [n for n in tree.body if (
+            isinstance(n, ast.FunctionDef) and n.name != "s14"
+            or isinstance(n, ast.Assign) and n.targets[0].id in ("NOW", "WEEK", "T0")
+            or isinstance(n, ast.ImportFrom)
+            or isinstance(n, ast.Import) and n.names[0].name in ("copy", "json", "hashlib")
+        )]
+        env = {"pytest": SimpleNamespace(raises=raises, mark=SimpleNamespace(parametrize=parameters))}
+        exec(compile(tree, path, "exec"), env)
+        passed = 0
+        for key, fn in env.items():
+            if not key.startswith("test_"):
+                continue
+            for case in getattr(fn, "cases", [{}]):
+                with Changes() as changes, TemporaryDirectory(dir=Path.cwd()) as tmp:
+                    fixtures = dict(s14=module, tmp_path=Path(tmp), monkeypatch=changes, **case)
+                    fn(**{k: fixtures[k] for k in inspect.signature(fn).parameters})
+                    passed += 1
+        print(name, passed)
+        total += passed
+    print("original parameter cases", total)
+
+
+def plain(n, count=5):
+    return [{"role": "user" if i % 2 == 0 else "assistant",
+             "content": str(i) if i else "x" * (4 * (n - 4 * count))} for i in range(count)]
+
+
+def pair(key, size, path="a"):
+    return [{"role": "assistant", "content": [
+                {"type": "tool_use", "name": "read_file", "id": key, "input": {"path": path}}]},
+            {"role": "user", "content": [
+                {"type": "tool_result", "tool_use_id": key, "content": "a" * size, "_read_path": path}]}]
+
+
+def observations(m, wrong):
+    first = "2026-10-01T09:00:00Z"
+    pointer = "transcript:demo:1"
+    hit = SimpleNamespace(provenance=SimpleNamespace(source_id="db", source_type="transcript",
+                          captured_at=first), memory_id="db", score=0.923456, rank=1,
+                          conflict_key="architecture:persistence", content="RECALL_BODY")
+    state = m.DurableContextState(
+        facts=(m.DurableFact("db", "SQLite WAL", pointer, first),),
+        pending_items=(m.PendingItem("ship-docs", "更新部署文档", pointer, first),),
+        retrieval_evidence=m.capture_retrieval_evidence([hit]))
+    initial = copy.deepcopy(state)
+
+    def run(case, msgs, kind, attempted, applied, calls, after=None, rejected=False):
+        before = copy.deepcopy(msgs)
+        inputs, steps = [], []
+        def summarize(text):
+            inputs.append(text)
+            if kind == "error":
+                raise RuntimeError("offline")
+            if kind == "tie":
+                # For N=80000, two new messages plus tail must total exactly 80000.
+                return "x" * (4 * (80000 - 24 - 5) - 10)
+            return " " if kind == "blank" else "短"
+        def watch(i, fn):
+            def invoke(view, **kw):
+                result, saved = fn(view, **kw)
+                steps.append((i, saved, m.estimate_tokens(result), len(result)))
+                return result, saved
+            return invoke
+        with Changes() as changes:
+            for i, fn in enumerate(LAYERS, 1):
+                changes.setattr(m, fn, watch(i, getattr(m, fn)))
+            try:
+                obj = m.compact_context(msgs, state, summarizer=summarize, verbose=False)
+            except m.MessageViewLimitExceeded as exc:
+                obj = exc
+                assert obj.hard_limit == 120000 and not hasattr(obj, "messages")
+                assert set(vars(obj)) == {"tokens_before", "tokens_after", "hard_limit", "applied_layers"}
+                assert "x" * 100 not in str(obj)
+            else:
+                assert obj.durable_state is state and obj.messages is not msgs
+                assert obj.messages[0] is not msgs[0]
+                assert obj.tokens_after == m.estimate_tokens(obj.messages)
+                m.validate_tool_protocol(obj.messages)
+        assert isinstance(obj, m.MessageViewLimitExceeded) == rejected, case + " delivery"
+        assert msgs == before and initial == state
+        assert obj.tokens_before == m.estimate_tokens(before)
+        assert [s[0] for s in steps] == list(range(1, attempted + 1))
+        assert obj.applied_layers == tuple(NAMES[int(c)-1] for c in applied)
+        assert len(inputs) == calls
+        assert all("ship-docs" not in text and "SQLite WAL" not in text for text in inputs)
+        if after is not None:
+            assert obj.tokens_after == after
+        if case in "ABCDEFJ" and inputs:
+            assert inputs == ["user: " + "x" * 500]
+        if case in ["A", "C", "D", "J"]:
+            assert obj.messages == msgs
+        if case in ["B", "F"]:
+            assert len(obj.messages) == 6 and obj.messages[2:] == msgs[1:]
+            assert obj.messages[0]["content"] == "[之前的对话摘要]\n短"
+        print(case, obj.tokens_before, kind, *("/".join(map(str, s)) for s in steps),
+              "calls", calls, "applied", applied or "-", "after", obj.tokens_after,
+              "reject" if rejected else "return", "original+state intact")
+        return obj, inputs
+
+    for key, n, kind, after in (("A", 79999, "short", 79999), ("B", 80000, "short", 31),
+             ("C", 80000, "blank", 80000), ("D", 119999, "error", 119999),
+             ("E", 120000, "error", 120000), ("F", 120000, "short", 31), ("J", 80000, "tie", 80000)):
+        data = plain(n)
+        assert m.estimate_tokens(data) == n
+        run(key, data, kind, 0 if key == "A" else 4, "4" if key in "BF" else "",
+            int(key != "A"), after, key == "E" and not wrong)
+    run("G", plain(120000, 1), "short", 4, "", 0, 120000, True)
+    for n in (119999, 120000):
+        eight = plain(n, 7)
+        eight.insert(1, {"role": "assistant", "content": "drop" * 10})
+        result, _ = run("H" + str(n), eight, "error", 4, "3", 1, n, n >= 120000)
+        if n == 119999:
+            assert result.messages == plain(n, 7)
+    with patch.object(m, "estimate_tokens", side_effect=AssertionError):
+        with raises(m.ToolProtocolError, "no matching tool_use"):
+            m.compact_context(pair("i", 1)[1:], state, verbose=False)
+    print("I protocol error before estimate")
+    for size in (20003, 20004):
+        data = pair("k", size)
+        original = m.estimate_tokens(data)
+        new, saved = m.truncate_tool_results(data)
+        delta = m.estimate_tokens(new) - original
+        assert saved == (size == 20004) and (delta > 0 if saved else delta == 0)
+        print("K", size, "saved", saved, "net growth", delta)
+    short, _ = run("L", plain(74800, 1) + pair("l", 24000), "short", 1, "1", 0)
+    assert "已截断" in short.messages[-1]["content"][0]["content"]
+    dedup, _ = run("M", plain(79900, 1) + pair("a", 100) + pair("b", 100), "short", 2, "2", 0)
+    assert list(m.validate_tool_protocol(dedup.messages)) == ["b"]
+    cut, _ = run("N", plain(80000, 8), "short", 3, "3", 0, 79996)
+    assert len(cut.messages) == 7
+    all_steps = plain(81000, 1) + pair("a", 24000) + pair("b", 100) + plain(80, 7)
+    final, entered = run("O", all_steps, "short", 4, "1234", 1, 31)
+    assert len(final.messages) == 6 and "tool_" not in entered[0]
+    return state, hit
+
+
+
+def durable_checks(m, state, hit, source):
+    """Exercise the documented CLI case, using only the offline branches."""
+    printed = io.StringIO()
+    tree = ast.parse(source)
+    tree.body = [n for n in tree.body if n.lineno == 1631]
+    with patch.object(m, "__name__", "__main__"), patch("builtins.input", side_effect=[
+            "/pending-demo", "stats", "q"]), contextlib.redirect_stdout(printed):
+        exec(compile(tree, "s14_context_compact/code.py", "exec"), vars(m))
+    text = printed.getvalue()
+    for token in ("status=open", "open -> done", "status=done", "done -> open rejected",
+                  "archived_at=2026-10-09T10:00:00+00:00 source=transcript:demo:7",
+                  "[after-archive] (no pending work)", "Token 估算: 0 / 80,000"):
+        assert token in text
+    original = copy.deepcopy(state)
+    now, week = datetime(2026, 10, 9, 10, tzinfo=timezone.utc), timedelta(days=7)
+    item = state.pending_items[0]
+    args = {"source_pointer": item.source_pointer, "last_confirmed_at": "2026-10-02T10:00:00Z"}
+    change = m.transition_pending_item
+    with raises(ValueError, "reason"):
+        change(state, "ship-docs", "blocked", **args)
+    blocked = change(state, "ship-docs", "blocked", reason="待确认", **args)
+    with raises(ValueError, "later"):
+        change(blocked, "ship-docs", "open", last_confirmed_at="2026-10-02T18:00:00+08:00")
+    unblocked = change(blocked, "ship-docs", "open", last_confirmed_at="2026-10-02T10:01:00Z")
+    assert unblocked.pending_items[0].reason is None
+    assert blocked.pending_items[0].source_pointer == item.source_pointer
+    done = change(blocked, "ship-docs", "done", source_pointer=item.source_pointer,
+                  last_confirmed_at="2026-10-02T10:01:00Z")
+    assert done.pending_items[0].reason is None
+    print("P demo+stats passed; blocked -> open/done clears reason; equal instant rejected; reused pointer accepted")
+    due = now - week
+    times = [due, due + timedelta(microseconds=1), now + week, due - week]
+    closed = [m.PendingItem(f"d{i}", "文档", item.source_pointer, t.isoformat(), status="done")
+              for i, t in enumerate(times)]
+    many = m.DurableContextState(pending_items=[*closed, item,
+        m.PendingItem("b", "待核", item.source_pointer, "2026-01-01T00:00:00Z", "等", "blocked")])
+    prompt = m.render_durable_context(many)
+    assert all(x in prompt for x in ("d0:", "d1:", "d2:", "done_omitted=1", "status=open", "status=blocked"))
+    assert "d3:" not in prompt and len(many.pending_items) == 6
+    for t, age in [(now.replace(tzinfo=None), week), (now.astimezone(timezone(timedelta(hours=1))), week),
+                   (now, timedelta()), (now, -week), (now, 7)]:
+        with raises(ValueError):
+            m.archive_done_pending_items(many, now=t, older_than=age)
+    after, audit = m.archive_done_pending_items(many, now=now, older_than=week)
+    assert [r.item.item_id for r in audit] == ["d0", "d3"] and audit[0].item is closed[0]
+    assert after.pending_items == many.pending_items[1:3] + many.pending_items[4:]
+    unchanged, none = m.archive_done_pending_items(after, now=now, older_than=week)
+    assert unchanged is after and none == ()
+    print("Q shown d0,d1,d2 and open,blocked; archive d0,d3; keep d1,d2,open,blocked; repeat empty")
+
+    root = Path.cwd()
+    tr = root / "demo.jsonl"
+    body = json.dumps({"session_id": "demo", "sequence": 1, "event_id": item.source_pointer,
+                       "content": "ORIGINAL_ONLY"})
+    tr.write_text(body + "\n", encoding="utf8")
+    art = root / "demo" / "tool-results" / "memo.txt"
+    art.parent.mkdir(parents=True)
+    data = ("z" * 65535 + "中").encode()
+    art.write_bytes(data)
+    digest = hashlib.sha256(data).hexdigest()
+    ap = "artifact:demo:memo.txt:" + digest[:12]
+    checked = []
+    def auth(parsed):
+        checked.append(parsed.raw)
+        return parsed.session_id == "demo"
+    resolver = m.SourcePointerResolver(transcript_root=root, artifact_root=root, authorize=auth)
+    both = m.replace(state, pending_items=(*state.pending_items,
+                     m.PendingItem("memo", "核对", ap, item.last_confirmed_at)))
+    messages = plain(80000)
+    messages[0]["content"] = "SQLite WAL" + messages[0]["content"][10:]
+    original_messages = copy.deepcopy(messages)
+    received = []
+    result = m.compact_context(messages, both, summarizer=lambda t: received.append(t) or "JSON 文件，已完成",
+                               verbose=False)
+    assert "SQLite WAL" in received[0] and "ship-docs" not in received[0]
+    assert "JSON 文件" in result.messages[0]["content"] and messages == original_messages
+    assert result.durable_state is both and tr.read_bytes() == (body+"\n").encode() and art.read_bytes() == data
+    assert checked == []
+    res = m.resolve_durable_sources(both, resolver)
+    assert checked == [item.source_pointer, ap]
+    assert [r.evidence_sha256 for r in res] == [hashlib.sha256(body.encode()).hexdigest(), digest]
+    assert len(res[1].excerpt) == 2000
+    before = m.render_durable_context(both, source_resolutions=res)
+    assert "SQLite WAL" in before and "status=open" in before
+    assert "ORIGINAL_ONLY" not in before and "zzzz" not in before and digest in before
+    assert resolver.resolve("transcript:outside:1").status.value == "denied"
+    assert resolver.resolve("other:demo:1").status.value == "unsupported"
+    art.write_bytes(b"changed")
+    assert resolver.resolve(ap).status.value == "corrupt"
+    art.unlink()
+    assert m.render_durable_context(both, source_resolutions=res) == before
+    fresh = m.resolve_durable_sources(both, resolver)
+    assert [r.status.value for r in fresh] == ["available", "missing"]
+    new = m.render_durable_context(both, source_resolutions=fresh)
+    assert "evidence_unavailable=true" in new and digest not in new
+    with raises(ValueError):
+        m.render_durable_context(state, source_resolutions=res)
+    print("R bytes and original intact; 2 distinct pointers, 5 statuses; stale same-set accepted; refresh missing")
+    other = SimpleNamespace(memory_id="two", provenance=hit.provenance, score=0.99, rank=1, source_rank=3)
+    evidence = m.capture_retrieval_evidence([hit, other])
+    assert [r.source_rank for r in evidence] == [1, 3] and evidence[0].score == hit.score
+    assert [r.memory_id for r in evidence] == ["db", "two"]
+    assert "RECALL_BODY" not in str(evidence)
+    render = m.render_durable_context(m.DurableContextState(retrieval_evidence=evidence))
+    assert "conflict_winner=architecture:persistence" in render and "conflict=none" in render
+    with raises(ValueError):
+        m.capture_retrieval_evidence([hit, hit])
+    print("S scores 0.923456/0.99 ranks 1/3; order and conflict retained; no recalled body; duplicate rejected")
+    calls = []
+    def create(**kwargs):
+        calls.append(kwargs["system"])
+        return SimpleNamespace(content=[], stop_reason="end_turn")
+    local = SimpleNamespace(messages=SimpleNamespace(create=create))
+    with patch.object(m, "runtime_client", return_value=local), contextlib.redirect_stdout(io.StringIO()):
+        m.agent_loop(plain(100), state)
+        assert len(calls) == 1 and "SQLite WAL" in calls[0] and "source_status=" not in calls[0]
+        with raises(m.MessageViewLimitExceeded):
+            m.agent_loop(plain(120000, 1), state)
+        assert len(calls) == 1
+    assert state == original
+    print("T stub main request counts 1/0; default render has no source_status; no network")
+
+def main():
+    assert __debug__ and sys.flags.isolated and sys.flags.no_site and sys.dont_write_bytecode
+    # Empty process environment, including platform-injected locale variables.
+    os.environ.clear()
+    files = originals(Path(sys.argv[1]).resolve())
+    source = files[CHAPTER + "/code.py"]
+    previous = Path.cwd()
+    with TemporaryDirectory(dir=HERE) as temp:
+        try:
+            os.chdir(temp)
+            module = load_module(source)
+            check_originals(module, files)
+            state, hit = observations(module, "--wrong" in sys.argv)
+            durable_checks(module, state, hit, source)
+        finally:
+            os.chdir(previous)
+
+
+if __name__ == "__main__":
+    main()

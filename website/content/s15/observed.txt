@@ -1,0 +1,89 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	分析和自动化分开，提示总额 534	A.select	传入顺序为 c、b、a	检查编号，按层级和证据排序	依次检查 a、b、c	a 分数最低，本轮要求却排最前。三条都没入选。	select_memory_context	466-479	G19	rank	P443	A.candidates 与 memory.decisions 顺序	rank	0	abc	待核对	待选	未规划	0
+A02	A	分析和自动化分开，提示总额 534	A.select	当前用户是 alice	逐条核对记录归属	三条都属于 alice	通过归属还要查分。图中两道检查在同一个循环内。	select_memory_context	480-488	G26	scope	P480	A.memory.decisions，判断见 L481	scope	1	abc	同一用户	待选	未规划	0
+A03	A	分析和自动化分开，提示总额 534	A.select	三条都需查分	比较分数和门槛 0.35	三条都达标	a 的 0.40 也过线，分数高低还没决定谁赢。	select_memory_context	489-501	G33	score	P489	A.memory.decisions，分数见 candidates	score	1	abc	均过线	待选	未规划	0
+A04	A	分析和自动化分开，提示总额 534	A.select	a、b 同文不同槽	同时比较规范化的槽位和正文	没有重复项	只比正文会误删 b，自动化项目约定就丢了。	select_memory_context	503-532	G40	dedupe	P503	A.memory.decisions，比较键见 L509–521	dedupe	1	abc	还剩 abc	待选	未规划	0
+A05	A	分析和自动化分开，提示总额 534	A.select	b、c 都管自动化	逐个槽位确定胜者	a、b 继续，c 退出	c 记 authority_loser，关联 b。即使 b 放不下也不会再试 c。	select_memory_context	534-571	G40	conflict	P534	A.memory.decisions.related_memory_id	conflict	1	abc	b 胜 c	待选	未规划	1
+A06	A	分析和自动化分开，提示总额 534	A.select	最多 5 条、3000 字符、800 单位	先装 a，再试 b	两条都装下	ab 合计 522 字符，149 单位，两道预算都够。	select_memory_context	573-626	G47	pack	P573	A.memory.policy 与 decisions.detail	pack	2	abc	b 胜 c	ab	未规划	0
+A07	A	分析和自动化分开，提示总额 534	A.select	各条决定已分别登记	按预排顺序核对三条决定	b 的原因是 selected	c 的败因仍是层级较低，关联 b。	select_memory_context	619-637	G58	log	P627	A.memory.decisions	log	1	abc	b 入选	ab	未规划	0
+A08	A	分析和自动化分开，提示总额 534	A.select	第一层选中 ab	把入选记录和来源包进外层标签	522 字符，149 单位	这是整段 memory 的成本，尚未计入提示总额。	select_memory_context	628-637	G65	render	P627	A.memory.context、used_chars、used_tokens	render	2	abc	b 入选	ab 522字	未规划	0
+A09	A	分析和自动化分开，提示总额 534	A.plan	总额 534 字符	先为必需工具说明 TOOLS 留位置	占用 5 字符	memory 是可选片段。当前用户的原话另在对话中。	plan_prompt	817-835	G81	required	P817	A.prompt.decisions.required	required	3	abc	b 入选	ab 522字	预留5字	0
+A10	A	分析和自动化分开，提示总额 534	A.plan	总额 534 字符	522 字符加分隔符 7 和工具 5	需要 534，未超限	保留整段记忆。分隔符同样花空间。	plan_prompt	836-855	G98	plan	P836	A.prompt.decisions.reason	plan	3	abc	b 入选	ab 522字	两段可放	0
+A11	A	分析和自动化分开，提示总额 534	A.plan	两个片段都入选	按展示位置渲染并核对片段记录	系统提示 534 字符	memory 在前，tools 在后。选中 ab 的记忆随提示一起保留。	plan_prompt	856-895	G102	final	P856	A.prompt.prompt 与 used_chars	final	3	abc	b 入选	ab 522字	共534字	0
+B01	B	只把记忆字符上限改为 521	B.select	传入顺序为 c、b、a	检查编号，按层级和证据排序	依次检查 a、b、c	a 分数最低，本轮要求却排最前。三条都没入选。	select_memory_context	466-479	G19	rank	P443	B.candidates 与 memory.decisions 顺序	rank	0	abc	待核对	待选	未规划	0
+B02	B	只把记忆字符上限改为 521	B.select	当前用户是 alice	逐条核对记录归属	三条都属于 alice	通过归属还要查分。图中两道检查在同一个循环内。	select_memory_context	480-488	G26	scope	P480	B.memory.decisions，判断见 L481	scope	1	abc	同一用户	待选	未规划	0
+B03	B	只把记忆字符上限改为 521	B.select	三条都需查分	比较分数和门槛 0.35	三条都达标	a 的 0.40 也过线，分数高低还没决定谁赢。	select_memory_context	489-501	G33	score	P489	B.memory.decisions，分数见 candidates	score	1	abc	均过线	待选	未规划	0
+B04	B	只把记忆字符上限改为 521	B.select	a、b 同文不同槽	同时比较规范化的槽位和正文	没有重复项	只比正文会误删 b，自动化项目约定就丢了。	select_memory_context	503-532	G40	dedupe	P503	B.memory.decisions，比较键见 L509–521	dedupe	1	abc	还剩 abc	待选	未规划	0
+B05	B	只把记忆字符上限改为 521	B.select	b、c 都管自动化	逐个槽位确定胜者	a、b 继续，c 退出	c 记 authority_loser，关联 b。即使 b 放不下也不会再试 c。	select_memory_context	534-571	G40	conflict	P534	B.memory.decisions.related_memory_id	conflict	1	abc	b 胜 c	待选	未规划	1
+B06	B	只把记忆字符上限改为 521	B.select	记忆上限 521 字符	先装 a，再试 b	只留下 a	加入 b 要 522 字符，超过 521。	select_memory_context	573-626	G47	pack	P573	B.memory.policy 与 decisions.detail	pack	2	abc	b 胜 c	a	未规划	1
+B07	B	只把记忆字符上限改为 521	B.select	各条决定已分别登记	按预排顺序核对三条决定	b 的原因是 char_budget_exceeded	c 的败因仍是层级较低，关联 b。	select_memory_context	619-637	G58	log	P627	B.memory.decisions	log	1	abc	b 超字数	a	未规划	0
+B08	B	只把记忆字符上限改为 521	B.select	第一层选中 a	把入选记录和来源包进外层标签	291 字符，83 单位	这是整段 memory 的成本，尚未计入提示总额。	select_memory_context	628-637	G65	render	P627	B.memory.context、used_chars、used_tokens	render	2	abc	b 超字数	a 291字	未规划	0
+B09	B	只把记忆字符上限改为 521	B.plan	总额 534 字符	先为必需工具说明 TOOLS 留位置	占用 5 字符	memory 是可选片段。当前用户的原话另在对话中。	plan_prompt	817-835	G81	required	P817	B.prompt.decisions.required	required	3	abc	b 超字数	a 291字	预留5字	0
+B10	B	只把记忆字符上限改为 521	B.plan	总额 534 字符	291 字符加分隔符 7 和工具 5	需要 303，未超限	保留整段记忆。分隔符同样花空间。	plan_prompt	836-855	G98	plan	P836	B.prompt.decisions.reason	plan	3	abc	b 超字数	a 291字	两段可放	0
+B11	B	只把记忆字符上限改为 521	B.plan	两个片段都入选	按展示位置渲染并核对片段记录	系统提示 303 字符	memory 在前，tools 在后。选中 a 的记忆随提示一起保留。	plan_prompt	856-895	G102	final	P856	B.prompt.prompt 与 used_chars	final	3	abc	b 超字数	a 291字	共303字	0
+C01	C	只把提示总额改为 533	C.select	传入顺序为 c、b、a	检查编号，按层级和证据排序	依次检查 a、b、c	a 分数最低，本轮要求却排最前。三条都没入选。	select_memory_context	466-479	G19	rank	P443	C.candidates 与 memory.decisions 顺序	rank	0	abc	待核对	待选	未规划	0
+C02	C	只把提示总额改为 533	C.select	当前用户是 alice	逐条核对记录归属	三条都属于 alice	通过归属还要查分。图中两道检查在同一个循环内。	select_memory_context	480-488	G26	scope	P480	C.memory.decisions，判断见 L481	scope	1	abc	同一用户	待选	未规划	0
+C03	C	只把提示总额改为 533	C.select	三条都需查分	比较分数和门槛 0.35	三条都达标	a 的 0.40 也过线，分数高低还没决定谁赢。	select_memory_context	489-501	G33	score	P489	C.memory.decisions，分数见 candidates	score	1	abc	均过线	待选	未规划	0
+C04	C	只把提示总额改为 533	C.select	a、b 同文不同槽	同时比较规范化的槽位和正文	没有重复项	只比正文会误删 b，自动化项目约定就丢了。	select_memory_context	503-532	G40	dedupe	P503	C.memory.decisions，比较键见 L509–521	dedupe	1	abc	还剩 abc	待选	未规划	0
+C05	C	只把提示总额改为 533	C.select	b、c 都管自动化	逐个槽位确定胜者	a、b 继续，c 退出	c 记 authority_loser，关联 b。即使 b 放不下也不会再试 c。	select_memory_context	534-571	G40	conflict	P534	C.memory.decisions.related_memory_id	conflict	1	abc	b 胜 c	待选	未规划	1
+C06	C	只把提示总额改为 533	C.select	最多 5 条、3000 字符、800 单位	先装 a，再试 b	两条都装下	ab 合计 522 字符，149 单位，两道预算都够。	select_memory_context	573-626	G47	pack	P573	C.memory.policy 与 decisions.detail	pack	2	abc	b 胜 c	ab	未规划	0
+C07	C	只把提示总额改为 533	C.select	各条决定已分别登记	按预排顺序核对三条决定	b 的原因是 selected	c 的败因仍是层级较低，关联 b。	select_memory_context	619-637	G58	log	P627	C.memory.decisions	log	1	abc	b 入选	ab	未规划	0
+C08	C	只把提示总额改为 533	C.select	第一层选中 ab	把入选记录和来源包进外层标签	522 字符，149 单位	这是整段 memory 的成本，尚未计入提示总额。	select_memory_context	628-637	G65	render	P627	C.memory.context、used_chars、used_tokens	render	2	abc	b 入选	ab 522字	未规划	0
+C09	C	只把提示总额改为 533	C.plan	总额 533 字符	先为必需工具说明 TOOLS 留位置	占用 5 字符	memory 是可选片段。当前用户的原话另在对话中。	plan_prompt	817-835	G81	required	P817	C.prompt.decisions.required	required	3	abc	b 入选	ab 522字	预留5字	0
+C10	C	只把提示总额改为 533	C.plan	总额 533 字符	522 字符加分隔符 7 和工具 5	需要 534，超出 1 字符	舍弃整段记忆，不回头重选。	plan_prompt	836-855	G98	plan	P836	C.prompt.decisions.reason	plan	3	abc	b 入选	ab 522字	舍弃记忆	1
+C11	C	只把提示总额改为 533	C.plan	只剩 TOOLS	按展示位置渲染并核对片段记录	系统提示 5 字符	a、b 仍在记忆名单，提示只含 TOOLS，不需要分隔符。	plan_prompt	856-895	G102	final	P856	C.prompt.prompt 与 used_chars	final	3	abc	b 入选	ab 522字	仅工具 5	0
+D01	D	只把 b 的归属换成 bob	D.select	传入顺序为 c、b、a	检查编号，按层级和证据排序	依次检查 a、b、c	a 分数最低，本轮要求却排最前。三条都没入选。	select_memory_context	466-479	G19	rank	P443	D.candidates 与 memory.decisions 顺序	rank	0	abc	待核对	待选	未规划	0
+D02	D	只把 b 的归属换成 bob	D.select	当前用户是 alice	逐条核对记录归属	b 归 bob，退出	b 记 scope_mismatch，不参与后续竞争。	select_memory_context	480-488	G26	scope	P480	D.memory.decisions，判断见 L481	scope	1	abc	b 跨用户	待选	未规划	1
+D03	D	只把 b 的归属换成 bob	D.select	只检查 a、c	比较分数和门槛 0.35	a、c 达标	b 未通过归属，不再比较它的分数。	select_memory_context	489-501	G33	score	P489	D.memory.decisions，分数见 candidates	score	1	abc	仅 ac 过关	待选	未规划	0
+D04	D	只把 b 的归属换成 bob	D.select	a、c 内容不同	同时比较规范化的槽位和正文	没有重复项	b 已出局，没有同槽同文记录。	select_memory_context	503-532	G40	dedupe	P503	D.memory.decisions，比较键见 L509–521	dedupe	1	abc	ac 无重复	待选	未规划	0
+D05	D	只把 b 的归属换成 bob	D.select	b 已退出	逐个槽位确定胜者	a、c 无冲突	自动化只剩 c，未被裁决淘汰。	select_memory_context	534-571	G40	conflict	P534	D.memory.decisions.related_memory_id	conflict	1	abc	各管一槽	待选	未规划	0
+D06	D	只把 b 的归属换成 bob	D.select	最多 5 条、3000 字符、800 单位	先装 a，再试 c	两条都装下	ac 合计 514 字符，149 单位，两道预算都够。	select_memory_context	573-626	G47	pack	P573	D.memory.policy 与 decisions.detail	pack	2	abc	各管一槽	ac	未规划	0
+D07	D	只把 b 的归属换成 bob	D.select	各条决定已分别登记	按预排顺序核对三条决定	b 的原因是 scope_mismatch	c 没有被淘汰，最终入选。	select_memory_context	619-637	G58	log	P627	D.memory.decisions	log	1	abc	b 跨用户	ac	未规划	0
+D08	D	只把 b 的归属换成 bob	D.select	第一层选中 ac	把入选记录和来源包进外层标签	514 字符，149 单位	这是整段 memory 的成本，尚未计入提示总额。	select_memory_context	628-637	G65	render	P627	D.memory.context、used_chars、used_tokens	render	2	abc	b 跨用户	ac 514字	未规划	0
+D09	D	只把 b 的归属换成 bob	D.plan	总额 534 字符	先为必需工具说明 TOOLS 留位置	占用 5 字符	memory 是可选片段。当前用户的原话另在对话中。	plan_prompt	817-835	G81	required	P817	D.prompt.decisions.required	required	3	abc	b 跨用户	ac 514字	预留5字	0
+D10	D	只把 b 的归属换成 bob	D.plan	总额 534 字符	514 字符加分隔符 7 和工具 5	需要 526，未超限	保留整段记忆。分隔符同样花空间。	plan_prompt	836-855	G98	plan	P836	D.prompt.decisions.reason	plan	3	abc	b 跨用户	ac 514字	两段可放	0
+D11	D	只把 b 的归属换成 bob	D.plan	两个片段都入选	按展示位置渲染并核对片段记录	系统提示 526 字符	memory 在前，tools 在后。选中 ac 的记忆随提示一起保留。	plan_prompt	856-895	G102	final	P856	D.prompt.prompt 与 used_chars	final	3	abc	b 跨用户	ac 514字	共526字	0
+E01	E	只把 b 的分数降至 0.34	E.select	传入顺序为 c、b、a	检查编号，按层级和证据排序	依次检查 a、b、c	a 分数最低，本轮要求却排最前。三条都没入选。	select_memory_context	466-479	G19	rank	P443	E.candidates 与 memory.decisions 顺序	rank	0	abc	待核对	待选	未规划	0
+E02	E	只把 b 的分数降至 0.34	E.select	当前用户是 alice	逐条核对记录归属	三条都属于 alice	通过归属还要查分。图中两道检查在同一个循环内。	select_memory_context	480-488	G26	scope	P480	E.memory.decisions，判断见 L481	scope	1	abc	同一用户	待选	未规划	0
+E03	E	只把 b 的分数降至 0.34	E.select	三条都需查分	比较分数和门槛 0.35	b 的 0.34 不够	b 记 low_confidence，即使有余量也拒绝。	select_memory_context	489-501	G33	score	P489	E.memory.decisions，分数见 candidates	score	1	abc	b 低分	待选	未规划	1
+E04	E	只把 b 的分数降至 0.34	E.select	a、c 内容不同	同时比较规范化的槽位和正文	没有重复项	b 已出局，没有同槽同文记录。	select_memory_context	503-532	G40	dedupe	P503	E.memory.decisions，比较键见 L509–521	dedupe	1	abc	ac 无重复	待选	未规划	0
+E05	E	只把 b 的分数降至 0.34	E.select	b 已退出	逐个槽位确定胜者	a、c 无冲突	自动化只剩 c，未被裁决淘汰。	select_memory_context	534-571	G40	conflict	P534	E.memory.decisions.related_memory_id	conflict	1	abc	各管一槽	待选	未规划	0
+E06	E	只把 b 的分数降至 0.34	E.select	最多 5 条、3000 字符、800 单位	先装 a，再试 c	两条都装下	ac 合计 514 字符，149 单位，两道预算都够。	select_memory_context	573-626	G47	pack	P573	E.memory.policy 与 decisions.detail	pack	2	abc	各管一槽	ac	未规划	0
+E07	E	只把 b 的分数降至 0.34	E.select	各条决定已分别登记	按预排顺序核对三条决定	b 的原因是 low_confidence	c 没有被淘汰，最终入选。	select_memory_context	619-637	G58	log	P627	E.memory.decisions	log	1	abc	b 低分	ac	未规划	0
+E08	E	只把 b 的分数降至 0.34	E.select	第一层选中 ac	把入选记录和来源包进外层标签	514 字符，149 单位	这是整段 memory 的成本，尚未计入提示总额。	select_memory_context	628-637	G65	render	P627	E.memory.context、used_chars、used_tokens	render	2	abc	b 低分	ac 514字	未规划	0
+E09	E	只把 b 的分数降至 0.34	E.plan	总额 534 字符	先为必需工具说明 TOOLS 留位置	占用 5 字符	memory 是可选片段。当前用户的原话另在对话中。	plan_prompt	817-835	G81	required	P817	E.prompt.decisions.required	required	3	abc	b 低分	ac 514字	预留5字	0
+E10	E	只把 b 的分数降至 0.34	E.plan	总额 534 字符	514 字符加分隔符 7 和工具 5	需要 526，未超限	保留整段记忆。分隔符同样花空间。	plan_prompt	836-855	G98	plan	P836	E.prompt.decisions.reason	plan	3	abc	b 低分	ac 514字	两段可放	0
+E11	E	只把 b 的分数降至 0.34	E.plan	两个片段都入选	按展示位置渲染并核对片段记录	系统提示 526 字符	memory 在前，tools 在后。选中 ac 的记忆随提示一起保留。	plan_prompt	856-895	G102	final	P856	E.prompt.prompt 与 used_chars	final	3	abc	b 低分	ac 514字	共526字	0
+F01	F	只把 b 移到分析槽	F.select	传入顺序为 c、b、a	检查编号，按层级和证据排序	依次检查 a、b、c	a 分数最低，本轮要求却排最前。三条都没入选。	select_memory_context	466-479	G19	rank	P443	F.candidates 与 memory.decisions 顺序	rank	0	abc	待核对	待选	未规划	0
+F02	F	只把 b 移到分析槽	F.select	当前用户是 alice	逐条核对记录归属	三条都属于 alice	通过归属还要查分。图中两道检查在同一个循环内。	select_memory_context	480-488	G26	scope	P480	F.memory.decisions，判断见 L481	scope	1	abc	同一用户	待选	未规划	0
+F03	F	只把 b 移到分析槽	F.select	三条都需查分	比较分数和门槛 0.35	三条都达标	a 的 0.40 也过线，分数高低还没决定谁赢。	select_memory_context	489-501	G33	score	P489	F.memory.decisions，分数见 candidates	score	1	abc	均过线	待选	未规划	0
+F04	F	只把 b 移到分析槽	F.select	a、b 同槽同文	同时比较规范化的槽位和正文	b 重复，留下 a、c	b 记 duplicate_content，关联 a。	select_memory_context	503-532	G40	dedupe	P503	F.memory.decisions，比较键见 L509–521	dedupe	1	abc	b 重复	待选	未规划	1
+F05	F	只把 b 移到分析槽	F.select	b 已退出	逐个槽位确定胜者	a、c 无冲突	自动化只剩 c，未被裁决淘汰。	select_memory_context	534-571	G40	conflict	P534	F.memory.decisions.related_memory_id	conflict	1	abc	各管一槽	待选	未规划	0
+F06	F	只把 b 移到分析槽	F.select	最多 5 条、3000 字符、800 单位	先装 a，再试 c	两条都装下	ac 合计 514 字符，149 单位，两道预算都够。	select_memory_context	573-626	G47	pack	P573	F.memory.policy 与 decisions.detail	pack	2	abc	各管一槽	ac	未规划	0
+F07	F	只把 b 移到分析槽	F.select	各条决定已分别登记	按预排顺序核对三条决定	b 的原因是 duplicate_content	c 没有被淘汰，最终入选。	select_memory_context	619-637	G58	log	P627	F.memory.decisions	log	1	abc	b 重复	ac	未规划	0
+F08	F	只把 b 移到分析槽	F.select	第一层选中 ac	把入选记录和来源包进外层标签	514 字符，149 单位	这是整段 memory 的成本，尚未计入提示总额。	select_memory_context	628-637	G65	render	P627	F.memory.context、used_chars、used_tokens	render	2	abc	b 重复	ac 514字	未规划	0
+F09	F	只把 b 移到分析槽	F.plan	总额 534 字符	先为必需工具说明 TOOLS 留位置	占用 5 字符	memory 是可选片段。当前用户的原话另在对话中。	plan_prompt	817-835	G81	required	P817	F.prompt.decisions.required	required	3	abc	b 重复	ac 514字	预留5字	0
+F10	F	只把 b 移到分析槽	F.plan	总额 534 字符	514 字符加分隔符 7 和工具 5	需要 526，未超限	保留整段记忆。分隔符同样花空间。	plan_prompt	836-855	G98	plan	P836	F.prompt.decisions.reason	plan	3	abc	b 重复	ac 514字	两段可放	0
+F11	F	只把 b 移到分析槽	F.plan	两个片段都入选	按展示位置渲染并核对片段记录	系统提示 526 字符	memory 在前，tools 在后。选中 ac 的记忆随提示一起保留。	plan_prompt	856-895	G102	final	P856	F.prompt.prompt 与 used_chars	final	3	abc	b 重复	ac 514字	共526字	0
+G01	G	只把条数上限改为 1	G.select	传入顺序为 c、b、a	检查编号，按层级和证据排序	依次检查 a、b、c	a 分数最低，本轮要求却排最前。三条都没入选。	select_memory_context	466-479	G19	rank	P443	G.candidates 与 memory.decisions 顺序	rank	0	abc	待核对	待选	未规划	0
+G02	G	只把条数上限改为 1	G.select	当前用户是 alice	逐条核对记录归属	三条都属于 alice	通过归属还要查分。图中两道检查在同一个循环内。	select_memory_context	480-488	G26	scope	P480	G.memory.decisions，判断见 L481	scope	1	abc	同一用户	待选	未规划	0
+G03	G	只把条数上限改为 1	G.select	三条都需查分	比较分数和门槛 0.35	三条都达标	a 的 0.40 也过线，分数高低还没决定谁赢。	select_memory_context	489-501	G33	score	P489	G.memory.decisions，分数见 candidates	score	1	abc	均过线	待选	未规划	0
+G04	G	只把条数上限改为 1	G.select	a、b 同文不同槽	同时比较规范化的槽位和正文	没有重复项	只比正文会误删 b，自动化项目约定就丢了。	select_memory_context	503-532	G40	dedupe	P503	G.memory.decisions，比较键见 L509–521	dedupe	1	abc	还剩 abc	待选	未规划	0
+G05	G	只把条数上限改为 1	G.select	b、c 都管自动化	逐个槽位确定胜者	a、b 继续，c 退出	c 记 authority_loser，关联 b。即使 b 放不下也不会再试 c。	select_memory_context	534-571	G40	conflict	P534	G.memory.decisions.related_memory_id	conflict	1	abc	b 胜 c	待选	未规划	1
+G06	G	只把条数上限改为 1	G.select	最多选一条	先装 a，再试 b	只留下 a	已有 a，名额用完，不再试算加入 b 的总长。	select_memory_context	573-626	G47	pack	P573	G.memory.policy 与 decisions.detail	pack	2	abc	b 胜 c	a	未规划	1
+G07	G	只把条数上限改为 1	G.select	各条决定已分别登记	按预排顺序核对三条决定	b 的原因是 top_k_reached	c 的败因仍是层级较低，关联 b。	select_memory_context	619-637	G58	log	P627	G.memory.decisions	log	1	abc	名额用尽	a	未规划	0
+G08	G	只把条数上限改为 1	G.select	第一层选中 a	把入选记录和来源包进外层标签	291 字符，83 单位	这是整段 memory 的成本，尚未计入提示总额。	select_memory_context	628-637	G65	render	P627	G.memory.context、used_chars、used_tokens	render	2	abc	名额用尽	a 291字	未规划	0
+G09	G	只把条数上限改为 1	G.plan	总额 534 字符	先为必需工具说明 TOOLS 留位置	占用 5 字符	memory 是可选片段。当前用户的原话另在对话中。	plan_prompt	817-835	G81	required	P817	G.prompt.decisions.required	required	3	abc	名额用尽	a 291字	预留5字	0
+G10	G	只把条数上限改为 1	G.plan	总额 534 字符	291 字符加分隔符 7 和工具 5	需要 303，未超限	保留整段记忆。分隔符同样花空间。	plan_prompt	836-855	G98	plan	P836	G.prompt.decisions.reason	plan	3	abc	名额用尽	a 291字	两段可放	0
+G11	G	只把条数上限改为 1	G.plan	两个片段都入选	按展示位置渲染并核对片段记录	系统提示 303 字符	memory 在前，tools 在后。选中 a 的记忆随提示一起保留。	plan_prompt	856-895	G102	final	P856	G.prompt.prompt 与 used_chars	final	3	abc	名额用尽	a 291字	共303字	0
+H01	H	只把记忆计数上限改为 148	H.select	传入顺序为 c、b、a	检查编号，按层级和证据排序	依次检查 a、b、c	a 分数最低，本轮要求却排最前。三条都没入选。	select_memory_context	466-479	G19	rank	P443	H.candidates 与 memory.decisions 顺序	rank	0	abc	待核对	待选	未规划	0
+H02	H	只把记忆计数上限改为 148	H.select	当前用户是 alice	逐条核对记录归属	三条都属于 alice	通过归属还要查分。图中两道检查在同一个循环内。	select_memory_context	480-488	G26	scope	P480	H.memory.decisions，判断见 L481	scope	1	abc	同一用户	待选	未规划	0
+H03	H	只把记忆计数上限改为 148	H.select	三条都需查分	比较分数和门槛 0.35	三条都达标	a 的 0.40 也过线，分数高低还没决定谁赢。	select_memory_context	489-501	G33	score	P489	H.memory.decisions，分数见 candidates	score	1	abc	均过线	待选	未规划	0
+H04	H	只把记忆计数上限改为 148	H.select	a、b 同文不同槽	同时比较规范化的槽位和正文	没有重复项	只比正文会误删 b，自动化项目约定就丢了。	select_memory_context	503-532	G40	dedupe	P503	H.memory.decisions，比较键见 L509–521	dedupe	1	abc	还剩 abc	待选	未规划	0
+H05	H	只把记忆计数上限改为 148	H.select	b、c 都管自动化	逐个槽位确定胜者	a、b 继续，c 退出	c 记 authority_loser，关联 b。即使 b 放不下也不会再试 c。	select_memory_context	534-571	G40	conflict	P534	H.memory.decisions.related_memory_id	conflict	1	abc	b 胜 c	待选	未规划	1
+H06	H	只把记忆计数上限改为 148	H.select	上限 148 单位	先装 a，再试 b	只留下 a	加入 b 要 149 个单位，超过 148。	select_memory_context	573-626	G47	pack	P573	H.memory.policy 与 decisions.detail	pack	2	abc	b 胜 c	a	未规划	1
+H07	H	只把记忆计数上限改为 148	H.select	各条决定已分别登记	按预排顺序核对三条决定	b 的原因是 token_budget_exceeded	c 的败因仍是层级较低，关联 b。	select_memory_context	619-637	G58	log	P627	H.memory.decisions	log	1	abc	b 超计数	a	未规划	0
+H08	H	只把记忆计数上限改为 148	H.select	第一层选中 a	把入选记录和来源包进外层标签	291 字符，83 单位	这是整段 memory 的成本，尚未计入提示总额。	select_memory_context	628-637	G65	render	P627	H.memory.context、used_chars、used_tokens	render	2	abc	b 超计数	a 291字	未规划	0
+H09	H	只把记忆计数上限改为 148	H.plan	总额 534 字符	先为必需工具说明 TOOLS 留位置	占用 5 字符	memory 是可选片段。当前用户的原话另在对话中。	plan_prompt	817-835	G81	required	P817	H.prompt.decisions.required	required	3	abc	b 超计数	a 291字	预留5字	0
+H10	H	只把记忆计数上限改为 148	H.plan	总额 534 字符	291 字符加分隔符 7 和工具 5	需要 303，未超限	保留整段记忆。分隔符同样花空间。	plan_prompt	836-855	G98	plan	P836	H.prompt.decisions.reason	plan	3	abc	b 超计数	a 291字	两段可放	0
+H11	H	只把记忆计数上限改为 148	H.plan	两个片段都入选	按展示位置渲染并核对片段记录	系统提示 303 字符	memory 在前，tools 在后。选中 a 的记忆随提示一起保留。	plan_prompt	856-895	G102	final	P856	H.prompt.prompt 与 used_chars	final	3	abc	b 超计数	a 291字	共303字	0

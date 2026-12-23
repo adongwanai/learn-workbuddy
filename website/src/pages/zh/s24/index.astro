@@ -1,0 +1,9 @@
+---
+import Chapter from '../../../components/pilot/Chapter.astro';
+import { Content } from '../../../../content/s24/lesson.md';
+import source from '../../../../.tmp/public/s24/code.py?raw';
+import events from '../../../../content/s24/events.json';
+import makeChapter from '../../../components/pilot/s24';
+const data = makeChapter(events);
+---
+<Chapter integrated={true} compute={true} events={events} data={data} source={source}><Content /></Chapter>

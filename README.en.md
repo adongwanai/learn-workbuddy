@@ -18,6 +18,8 @@
   </a>
 </p>
 
+[Open the interactive course (Chinese) ↗](https://learn-workbuddy.vercel.app/zh/)
+
 <table align="center">
   <tr>
 <td align="center"><b>📚 Chapter 24</b><br/><sub>From agent loop to audit sandbox</sub></td>

@@ -1,0 +1,43 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	两词查两条	A.python	独立空文件，同一用户	按顺序追加 p、notes、cover	审计 3 条，有效 3 条	资料 1 条，对话 2 条	RemoteMemoryStore.append	694-710	G34	sample	P675,P712	A.counts，原库实际写入	store	0	3/3	未提问	未检索	未加载	0
+A02	A	两词查两条	A.python	已有 3 条有效记录	从有效记录中单独取最新档案	系统提示含 p 的正文与出处	只见「请用中文回答」，没放两段历史	build_system_prompt	942-951	G39	picture	P827,P939	A.profile，先组装独立提示	profile	3	3/3	未提问	未检索	档案 p	0
+A03	A	两词查两条	A.python	输入「ＲＥＡＤＭＥ 路径」	折叠空白，统一字形和大小写，取词去重	查询 q1，上限 2	检索词为 readme 路径	normalize_recall_query	500-529	G47	query	P462,P490	A.result.query，库层实测	query	1	3/3	readme 路径	未检索	档案 p	0
+A04	A	两词查两条	A.python	2 条有效对话，不含 p	对照摘要与正文中的词，不查标题	搜过 2 条，候选 2 条	notes 两词都中，cover 只中 readme	build_recall_candidates	540-560	G53	candidate	P532,P852	A.result.candidate_records，交集按源码复核	candidate	2	3/3	readme 路径	2/待排	档案 p	0
+A05	A	两词查两条	A.python	2 条候选，还没有名次	按覆盖率和来源时间分别算分再相加	notes 0.925，cover 0.575	笔记早了 30 天，仍凭覆盖率领先	score_recall_candidate	571-589	G60	score	P563,P592	A.result.hits 的得分，截掉的分数与 A 同输入手算	score	2	3/3	readme 路径	2/已评分	档案 p	0
+A06	A	两词查两条	A.python	分数已算好	依次比较总分、覆盖率、来源时间、编号	notes 在 cover 之前	再按上限 2 取前 2 条	stable_rank_recall_candidates	600-618	G67	score	P592,P611	A.result.hits，排序阶段据源码	rank	2	3/3	readme 路径	2/已排	档案 p	0
+A07	A	两词查两条	A.python	2 条排好序的候选	按上限截取，名次从 1 开始	先 notes，后 cover	每个命中都带摘要、用户范围、来源和分数	stable_rank_recall_candidates	619-633	G74	result	P619,P329	A.result.hits，逐条读回	hit	2	3/3	readme 路径	2/2	档案 p	0
+A08	A	两词查两条	A.python	有 2 条命中	连同原查询和两项计数返回	搜过 2，候选 2，命中 2	空原因是 null，没有向日志写入	RecallEngine.recall	879-885	G87	result	P852,P374	A.result，检查日志字节未改	result	3	3/3	readme 路径	2/2	2 条命中	0
+A09	A	两词查两条	A.python	已返回 2 条命中	另调渲染函数，转义文字，保留出处与分项	片段只用摘要	可回查笔记出处和头图出处	render_recall_context	898-936	G93	result	P888,P906	A.render，独立调用，不发送模型	render	3	3/3	readme 路径	2/2	2 段摘要	0
+B01	B	仅把上限改成 1	B.python	独立空文件，同一用户	按顺序追加 p、notes、cover	审计 3 条，有效 3 条	资料 1 条，对话 2 条	RemoteMemoryStore.append	694-710	G34	sample	P675,P712	B.counts，原库实际写入	store	0	3/3	未提问	未检索	未加载	0
+B02	B	仅把上限改成 1	B.python	已有 3 条有效记录	从有效记录中单独取最新档案	系统提示含 p 的正文与出处	只见「请用中文回答」，没放两段历史	build_system_prompt	942-951	G39	picture	P827,P939	B.profile，先组装独立提示	profile	3	3/3	未提问	未检索	档案 p	0
+B03	B	仅把上限改成 1	B.python	输入「ＲＥＡＤＭＥ 路径」	折叠空白，统一字形和大小写，取词去重	查询 q1，上限 1	检索词为 readme 路径	normalize_recall_query	500-529	G47	query	P462,P490	B.result.query，库层实测	query	1	3/3	readme 路径	未检索	档案 p	0
+B04	B	仅把上限改成 1	B.python	2 条有效对话，不含 p	对照摘要与正文中的词，不查标题	搜过 2 条，候选 2 条	notes 两词都中，cover 只中 readme	build_recall_candidates	540-560	G53	candidate	P532,P852	B.result.candidate_records，交集按源码复核	candidate	2	3/3	readme 路径	2/待排	档案 p	0
+B05	B	仅把上限改成 1	B.python	2 条候选，还没有名次	按覆盖率和来源时间分别算分再相加	notes 0.925，cover 0.575	笔记早了 30 天，仍凭覆盖率领先	score_recall_candidate	571-589	G60	score	P563,P592	B.result.hits 的得分，截掉的分数与 A 同输入手算	score	2	3/3	readme 路径	2/已评分	档案 p	0
+B06	B	仅把上限改成 1	B.python	分数已算好	依次比较总分、覆盖率、来源时间、编号	notes 在 cover 之前	再按上限 1 取前 1 条	stable_rank_recall_candidates	600-618	G67	score	P592,P611	B.result.hits，排序阶段据源码	rank	2	3/3	readme 路径	2/已排	档案 p	0
+B07	B	仅把上限改成 1	B.python	2 条排好序的候选	按上限截取，名次从 1 开始	仅返回 notes	每个命中都带摘要、用户范围、来源和分数	stable_rank_recall_candidates	619-633	G74	result	P619,P329	B.result.hits，逐条读回	hit	2	3/3	readme 路径	2/1	档案 p	0
+B08	B	仅把上限改成 1	B.python	有 1 条命中	连同原查询和两项计数返回	搜过 2，候选 2，命中 1	空原因是 null，没有向日志写入	RecallEngine.recall	879-885	G87	result	P852,P374	B.result，检查日志字节未改	result	3	3/3	readme 路径	2/1	1 条命中	0
+B09	B	仅把上限改成 1	B.python	已返回 1 条命中	另调渲染函数，转义文字，保留出处与分项	片段只用摘要	只有笔记说明	render_recall_context	898-936	G93	result	P888,P906	B.render，独立调用，不发送模型	render	3	3/3	readme 路径	2/1	1 段摘要	0
+C01	C	仅改查星图	C.python	独立空文件，同一用户	按顺序追加 p、notes、cover	审计 3 条，有效 3 条	资料 1 条，对话 2 条	RemoteMemoryStore.append	694-710	G34	sample	P675,P712	C.counts，原库实际写入	store	0	3/3	未提问	未检索	未加载	0
+C02	C	仅改查星图	C.python	已有 3 条有效记录	从有效记录中单独取最新档案	系统提示含 p 的正文与出处	只见「请用中文回答」，没放两段历史	build_system_prompt	942-951	G39	picture	P827,P939	C.profile，先组装独立提示	profile	3	3/3	未提问	未检索	档案 p	0
+C03	C	仅改查星图	C.python	输入「星图」	折叠空白，统一字形和大小写，取词去重	查询 q1，上限 2	检索词为 星图	normalize_recall_query	500-529	G47	query	P462,P490	C.result.query，库层实测	query	1	3/3	星图	未检索	档案 p	0
+C04	C	仅改查星图	C.python	2 条有效对话，不含 p	对照摘要与正文中的词，不查标题	搜过 2 条，候选 0 条	星图只在标题中，交集为空	build_recall_candidates	540-560	G53	candidate	P532,P852	C.result.candidate_records，交集按源码复核	candidate	2	3/3	星图	0/待排	档案 p	0
+C05	C	仅改查星图	C.python	候选集合为空	对空集合执行排序	没有可选记录	未调用单条评分	stable_rank_recall_candidates	600-618	G67	score	P592,P611	C.result.hits，排序阶段据源码	rank	2	3/3	星图	0/0	档案 p	0
+C06	C	仅改查星图	C.python	有 0 条命中	连同原查询和两项计数返回	搜过 2，候选 0，命中 0	空原因是 no_matching_terms	RecallEngine.recall	879-885	G87	result	P852,P374	C.result，检查日志字节未改	result	3	3/3	星图	0/0	无匹配	0
+C07	C	仅改查星图	C.python	合法查询，零命中	另调渲染函数，检查空列表	直接返回空字符串	不加空标签，查询结果仍可查	render_recall_context	896-897	G82	empty	P888	C.render，独立调用	empty	3	3/3	星图	0/0	空字符串	0
+D01	D	仅改查三个问号	D.python	独立空文件，同一用户	按顺序追加 p、notes、cover	审计 3 条，有效 3 条	资料 1 条，对话 2 条	RemoteMemoryStore.append	694-710	G34	sample	P675,P712	D.counts，原库实际写入	store	0	3/3	未提问	未检索	未加载	0
+D02	D	仅改查三个问号	D.python	已有 3 条有效记录	从有效记录中单独取最新档案	系统提示含 p 的正文与出处	只见「请用中文回答」，没放两段历史	build_system_prompt	942-951	G39	picture	P827,P939	D.profile，先组装独立提示	profile	3	3/3	未提问	未检索	档案 p	0
+D03	D	仅改查三个问号	D.python	输入「？？？」	规范化后找不到检索词	抛出查询校验错误	没有搜对话，也没有空结果对象	normalize_recall_query	500-504	G47	empty	P490	D.error，库层异常	query	1	3/3	拒绝	未检索	档案 p	1
+E01	E	仅在检索前撤回笔记	E.python	独立空文件，同一用户	按顺序追加 p、notes、cover	审计 3 条，有效 3 条	资料 1 条，对话 2 条	RemoteMemoryStore.append	694-710	G34	sample	P675,P712	E.counts，原库实际写入	store	0	3/3	未提问	未检索	未加载	0
+E02	E	仅在检索前撤回笔记	E.python	已有 3 条有效记录	从有效记录中单独取最新档案	系统提示含 p 的正文与出处	只见「请用中文回答」，没放两段历史	build_system_prompt	942-951	G39	picture	P827,P939	E.profile，先组装独立提示	profile	3	3/3	未提问	未检索	档案 p	0
+E03	E	仅在检索前撤回笔记	E.python	审计和有效记录各 3 条	明确指定 notes，追加撤回事件	日志多一行，有效记录少一条	审计仍能读到 notes，有效只剩 p 和 cover	RemoteMemoryStore.retract	782-799	G34	retract	P772,P801	E.event 和 after，重试不再追加	retract	0	4/2	未提问	未检索	档案 p	0
+E04	E	仅在检索前撤回笔记	E.python	输入「ＲＥＡＤＭＥ 路径」	折叠空白，统一字形和大小写，取词去重	查询 q1，上限 2	检索词为 readme 路径	normalize_recall_query	500-529	G47	query	P462,P490	E.result.query，库层实测	query	1	4/2	readme 路径	未检索	档案 p	0
+E05	E	仅在检索前撤回笔记	E.python	1 条有效对话，不含 p	对照摘要与正文中的词，不查标题	搜过 1 条，候选 1 条	只剩 cover，命中一个词	build_recall_candidates	540-560	G53	candidate	P532,P852	E.result.candidate_records，交集按源码复核	candidate	2	4/2	readme 路径	1/待排	档案 p	0
+E06	E	仅在检索前撤回笔记	E.python	1 条候选，还没有名次	按覆盖率和来源时间分别算分再相加	cover 得 0.575	头图仅覆盖一半检索词	score_recall_candidate	571-589	G60	score	P563,P592	E.result.hits 的得分，截掉的分数与 A 同输入手算	score	2	4/2	readme 路径	1/已评分	档案 p	0
+E07	E	仅在检索前撤回笔记	E.python	分数已算好	依次比较总分、覆盖率、来源时间、编号	只有 cover	再按上限 2 取前 1 条	stable_rank_recall_candidates	600-618	G67	score	P592,P611	E.result.hits，排序阶段据源码	rank	2	4/2	readme 路径	1/已排	档案 p	0
+E08	E	仅在检索前撤回笔记	E.python	1 条排好序的候选	按上限截取，名次从 1 开始	第 1 名 cover	每个命中都带摘要、用户范围、来源和分数	stable_rank_recall_candidates	619-633	G74	result	P619,P329	E.result.hits，逐条读回	hit	2	4/2	readme 路径	1/1	档案 p	0
+E09	E	仅在检索前撤回笔记	E.python	有 1 条命中	连同原查询和两项计数返回	搜过 1，候选 1，命中 1	空原因是 null，没有向日志写入	RecallEngine.recall	879-885	G87	result	P852,P374	E.result，检查日志字节未改	result	3	4/2	readme 路径	1/1	1 条命中	0
+E10	E	仅在检索前撤回笔记	E.python	已返回 1 条命中	另调渲染函数，转义文字，保留出处与分项	片段只用摘要	只见头图说明	render_recall_context	898-936	G93	result	P888,P906	E.render，独立调用，不发送模型	render	3	4/2	readme 路径	1/1	1 段摘要	0
+F01	F	仅在检索时换用户	F.python	独立空文件，同一用户	按顺序追加 p、notes、cover	审计 3 条，有效 3 条	资料 1 条，对话 2 条	RemoteMemoryStore.append	694-710	G34	sample	P675,P712	F.counts，原库实际写入	store	0	3/3	未提问	未检索	未加载	0
+F02	F	仅在检索时换用户	F.python	已有 3 条有效记录	从有效记录中单独取最新档案	系统提示含 p 的正文与出处	只见「请用中文回答」，没放两段历史	build_system_prompt	942-951	G39	picture	P827,P939	F.profile，先组装独立提示	profile	3	3/3	未提问	未检索	档案 p	0
+F03	F	仅在检索时换用户	F.python	换用户打开同一文件，再查 ＲＥＡＤＭＥ 路径	折叠空白，统一字形和大小写，取词去重	查询 q1，上限 2	另一位用户的查询，检索词没变	normalize_recall_query	500-529	G47	query	P462,P490	F.error，调用前后次序据源码	query	1	3/3	readme 路径	未检索	档案 p	0
+F04	F	仅在检索时换用户	F.python	新用户要读原用户的文件	对照第一条记录的用户范围	p 的归属不符，整次读取失败	未取得候选，也没有改读本机偏好	RemoteMemoryStore.read_all	762-767	G34	failure	P749,P852	F.error，读到 p 时失败	scope	3	3/3	readme 路径	未检索	拒绝读取	1

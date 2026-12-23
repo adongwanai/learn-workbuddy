@@ -1,0 +1,47 @@
+event	case	change	call	before	action	after	visible	symbol	lines	figure	anchor	basis	observation	phase	focus	v0	v1	v2	v3	failed
+A01	A	两条支持 3.12	A.python	只有 old，3.11 已生效	按日逐条追加 a1、a2	甲共 3 条有键事实	原记录仍在，新增材料还没进入笔记	WorkspaceMemory.append_daily_log	1005-1032	G21	replace	P1005	A.appended，实际文件	evidence	0	甲 3 条	3.11 v1	未开始	未组装	0
+A02	A	两条支持 3.12	A.python	3 条都够旧	排除已用的 old，再按键和答案分组	3.12 有两条	每条新建议都是 4 分，原版 5 分不参加排名	WorkspaceMemory.distill	2093-2114	G28	replace	P1987,P2093	A.report，分组次序据源码	gate	0	甲 3 条	3.11 v1	比较候选	未组装	0
+A03	A	两条支持 3.12	A.python	3.12 有两条更新的证据	唯一新答案合格，建立第 2 版并双向链接	3.11 被替代，原证据保留	新建 1 版，替代 1 版	WorkspaceMemory.distill	2222-2243	G41,G43	replace	P2156,P2202,P2222,P2245	A.distilled，实际保存见 L2256–2259	revise	1	甲 3 条	3.12 v2	自动更新	未组装	0
+A04	A	两条支持 3.12	A.python	将要给新会话准备材料	读取当前工作区的长期笔记	只保留生效答案 3.12	笔记显示 Python 3.12	WorkspaceMemory.read_memory_md	1948-1960	G51	context	P1888,P1948	A.view 直接读取	view	1	甲 3 条	3.12 v2	自动更新	未组装	0
+A05	A	两条支持 3.12	A.python	已查长期笔记	排除有键原始事实，拼接近期区	无额外的无键事实	工作区说明中只见 Python 3.12	WorkspaceMemory.get_context_for_agent	2277-2296	G56	context	P2274	A.prompt，未向外部模型发送	prompt	3	甲 3 条	3.12 v2	自动更新	Python 3.12	0
+B01	B	比 A 少一条	B.python	只有 old，3.11 已生效	按日逐条追加 a1	甲共 2 条有键事实	原记录仍在，新增材料还没进入笔记	WorkspaceMemory.append_daily_log	1005-1032	G21	replace	P1005	B.appended，实际文件	evidence	0	甲 2 条	3.11 v1	未开始	未组装	0
+B02	B	比 A 少一条	B.python	2 条都够旧	排除已用的 old，再按键和答案分组	3.12 有一条	每条新建议都是 4 分，原版 5 分不参加排名	WorkspaceMemory.distill	2093-2114	G28	replace	P1987,P2093	B.report，分组次序据源码	gate	0	甲 2 条	3.11 v1	比较候选	未组装	0
+B03	B	比 A 少一条	B.python	3.12 有一条 4 分证据	通过普通门槛，再查替代门槛	1 条少于 2 条，停止替代	跳过 2 条，原版仍生效	WorkspaceMemory.distill	2156-2173	G28,G37	replace	P2156	B.distilled，report	retain	1	甲 2 条	3.11 v1	保留旧版	未组装	0
+B04	B	比 A 少一条	B.python	将要给新会话准备材料	读取当前工作区的长期笔记	只保留生效答案 3.11	笔记显示 Python 3.11	WorkspaceMemory.read_memory_md	1948-1960	G51	context	P1888,P1948	B.view 直接读取	view	1	甲 2 条	3.11 v1	保留旧版	未组装	0
+B05	B	比 A 少一条	B.python	已查长期笔记	排除有键原始事实，拼接近期区	无额外的无键事实	工作区说明中只见 Python 3.11	WorkspaceMemory.get_context_for_agent	2277-2296	G56	context	P2274	B.prompt，未向外部模型发送	prompt	3	甲 2 条	3.11 v1	保留旧版	Python 3.11	0
+C01	C	比 A 多一组同分答案	C.python	只有 old，3.11 已生效	按日逐条追加 a1、a2、b1、b2	甲共 5 条有键事实	原记录仍在，新增材料还没进入笔记	WorkspaceMemory.append_daily_log	1005-1032	G21	replace	P1005	C.appended，实际文件	evidence	0	甲 5 条	3.11 v1	未开始	未组装	0
+C02	C	比 A 多一组同分答案	C.python	5 条都够旧	排除已用的 old，再按键和答案分组	同日两组各有两条	每条新建议都是 4 分，原版 5 分不参加排名	WorkspaceMemory.distill	2093-2114	G28	replace	P1987,P2093	C.report，分组次序据源码	gate	0	甲 5 条	3.11 v1	比较候选	未组装	0
+C03	C	比 A 多一组同分答案	C.python	3.12 和 3.13 各有两条	比最高分、证据数、最新时刻，三项全同	新建第 1 版待审案，原版保留	候选为 3.11、3.12、3.13	WorkspaceMemory.distill	2181-2200	G64,G69	tie	P2172,P2181,P1523	C.distilled，案件实读	tie	2	甲 5 条	3.11 v1	待审 1 件	未组装	0
+C04	C	比 A 多一组同分答案	C.python	案件开放，快照有五个编号	审核者选 3.12，准备提交第 1 版案件	决定尚未写入	候选支持为 a1 和 a2	WorkspaceMemory.list_conflicts	1185-1205	G71	review	P1185	C.流程输入，直接调用裁决函数	review	2	甲 5 条	3.11 v1	选择 3.12	未组装	0
+C05	C	比 A 多一组同分答案	C.python	案件和证据没有改变	验证选择并把完整计划追加到事务日志	仅有 prepared 一行	磁盘仍是第 1 版，待审 1 件	WorkspaceMemory.resolve_conflict	1771-1789	G80,G85	transaction	P1771,P1288	C.steps.after_prepared	prepare	2	甲 5 条	3.11 v1	准备完成	未组装	0
+C06	C	比 A 多一组同分答案	C.python	事务只有准备记录	写好修订历史和可读笔记	已有第 2 版，案件仍然开放	此刻阶段记录仍只有 prepared	WorkspaceMemory._ensure_curated_transaction_state	1451-1457	G77,G43	transaction	P1430,P1924	C.steps.after_curated_write	revise	1	甲 5 条	3.12 v2	新版已写	未组装	0
+C07	C	比 A 多一组同分答案	C.python	已记应用完成，案件仍开放	保存已裁决的案件快照，再记结案进度	待审 0，已裁决 1	审计还没有追加	WorkspaceMemory._complete_resolution_transaction	1503-1510	G86,G64	transaction	P1459,P1497	C.steps.after_conflict_closed	close	2	甲 5 条	3.12 v2	已结案	未组装	0
+C08	C	比 A 多一组同分答案	C.python	审计中没有这个事件	核对事件编号，追加选择和理由，再记进度	审计现在有一条	选中证据为 a1 与 a2	WorkspaceMemory._complete_resolution_transaction	1511-1513	G96	transaction	P1476,P1497	C.steps.after_audit_appended	audit	2	甲 5 条	3.12 v2	审计 1 条	未组装	0
+C09	C	比 A 多一组同分答案	C.python	选择、结案和审计都已写好	追加 committed 阶段	事务日志共 5 行	同一选择重试仍只有 1 条审计	WorkspaceMemory._complete_resolution_transaction	1514-1515	G80	transaction	P1497,P1635	C.steps.after_committed，final	commit	2	甲 5 条	3.12 v2	已提交	未组装	0
+C10	C	比 A 多一组同分答案	C.python	将要给新会话准备材料	读取当前工作区的长期笔记	只保留生效答案 3.12	笔记显示 Python 3.12	WorkspaceMemory.read_memory_md	1948-1960	G51	context	P1888,P1948	C.view 直接读取	view	1	甲 5 条	3.12 v2	已提交	未组装	0
+C11	C	比 A 多一组同分答案	C.python	已查长期笔记	排除有键原始事实，拼接近期区	无额外的无键事实	工作区说明中只见 Python 3.12	WorkspaceMemory.get_context_for_agent	2277-2296	G56	context	P2274	C.prompt，未向外部模型发送	prompt	3	甲 5 条	3.12 v2	已提交	Python 3.12	0
+D01	D	比 C 多一条新事实	D.python	只有 old，3.11 已生效	按日逐条追加 a1、a2、b1、b2	甲共 5 条有键事实	原记录仍在，新增材料还没进入笔记	WorkspaceMemory.append_daily_log	1005-1032	G21	replace	P1005	D.appended，实际文件	evidence	0	甲 5 条	3.11 v1	未开始	未组装	0
+D02	D	比 C 多一条新事实	D.python	5 条都够旧	排除已用的 old，再按键和答案分组	同日两组各有两条	每条新建议都是 4 分，原版 5 分不参加排名	WorkspaceMemory.distill	2093-2114	G28	replace	P1987,P2093	D.report，分组次序据源码	gate	0	甲 5 条	3.11 v1	比较候选	未组装	0
+D03	D	比 C 多一条新事实	D.python	3.12 和 3.13 各有两条	比最高分、证据数、最新时刻，三项全同	新建第 1 版待审案，原版保留	候选为 3.11、3.12、3.13	WorkspaceMemory.distill	2181-2200	G64,G69	tie	P2172,P2181,P1523	D.distilled，案件实读	tie	2	甲 5 条	3.11 v1	待审 1 件	未组装	0
+D04	D	比 C 多一条新事实	D.python	案件开放，快照有五个编号	审核者选 3.12，准备提交第 1 版案件	决定尚未写入	候选支持为 a1 和 a2	WorkspaceMemory.list_conflicts	1185-1205	G71	review	P1185	D.流程输入，直接调用裁决函数	review	2	甲 5 条	3.11 v1	选择 3.12	未组装	0
+D05	D	比 C 多一条新事实	D.python	看到 5 条后又新增一条同键事实	提交时重读同键下的编号集合	6 个编号与原 5 个不符	拒绝原选择，事务 0，审计 0	WorkspaceMemory.resolve_conflict	1682-1711	G89	review	P1682	D.error，final，新增同键事实	stale	0	甲 6 条	3.11 v1	旧快照失效	未组装	1
+D06	D	比 C 多一条新事实	D.python	将要给新会话准备材料	读取当前工作区的长期笔记	只保留生效答案 3.11	笔记显示 Python 3.11	WorkspaceMemory.read_memory_md	1948-1960	G51	context	P1888,P1948	D.view 直接读取	view	1	甲 6 条	3.11 v1	未结案	未组装	0
+D07	D	比 C 多一条新事实	D.python	已查长期笔记	排除有键原始事实，拼接近期区	无额外的无键事实	工作区说明中只见 Python 3.11	WorkspaceMemory.get_context_for_agent	2277-2296	G56	context	P2274	D.prompt，未向外部模型发送	prompt	3	甲 6 条	3.11 v1	未结案	Python 3.11	0
+E01	E	比 C 多一次中断	E.python	只有 old，3.11 已生效	按日逐条追加 a1、a2、b1、b2	甲共 5 条有键事实	原记录仍在，新增材料还没进入笔记	WorkspaceMemory.append_daily_log	1005-1032	G21	replace	P1005	E.appended，实际文件	evidence	0	甲 5 条	3.11 v1	未开始	未组装	0
+E02	E	比 C 多一次中断	E.python	5 条都够旧	排除已用的 old，再按键和答案分组	同日两组各有两条	每条新建议都是 4 分，原版 5 分不参加排名	WorkspaceMemory.distill	2093-2114	G28	replace	P1987,P2093	E.report，分组次序据源码	gate	0	甲 5 条	3.11 v1	比较候选	未组装	0
+E03	E	比 C 多一次中断	E.python	3.12 和 3.13 各有两条	比最高分、证据数、最新时刻，三项全同	新建第 1 版待审案，原版保留	候选为 3.11、3.12、3.13	WorkspaceMemory.distill	2181-2200	G64,G69	tie	P2172,P2181,P1523	E.distilled，案件实读	tie	2	甲 5 条	3.11 v1	待审 1 件	未组装	0
+E04	E	比 C 多一次中断	E.python	案件开放，快照有五个编号	审核者选 3.12，准备提交第 1 版案件	决定尚未写入	候选支持为 a1 和 a2	WorkspaceMemory.list_conflicts	1185-1205	G71	review	P1185	E.流程输入，直接调用裁决函数	review	2	甲 5 条	3.11 v1	选择 3.12	未组装	0
+E05	E	比 C 多一次中断	E.python	案件和证据没有改变	验证选择并把完整计划追加到事务日志	仅有 prepared 一行	磁盘仍是第 1 版，待审 1 件	WorkspaceMemory.resolve_conflict	1771-1789	G80,G85	transaction	P1771,P1288	E.steps.after_prepared	prepare	2	甲 5 条	3.11 v1	准备完成	未组装	0
+E06	E	比 C 多一次中断	E.python	事务只有准备记录	写好修订历史和可读笔记	已有第 2 版，案件仍然开放	在追加进度之前模拟中断	WorkspaceMemory._ensure_curated_transaction_state	1451-1457	G77,G43	recover	P1430,P1924	E.steps.after_curated_write	revise	1	甲 5 条	3.12 v2	写后中断	未组装	1
+E07	E	比 C 多一次中断	E.python	磁盘已有 3.12，只有第一行进度	同一目录重建对象，核对修改前后的快照	已与目标相同，补记应用完成	仍是第 2 版，没有重复创建	WorkspaceMemory._recover_resolution_transactions	1517-1521	G80	recover	P1430,P1497,P1517	E.steps.after_curated_applied	restart	2	甲 5 条	3.12 v2	恢复中	未组装	0
+E08	E	比 C 多一次中断	E.python	已记应用完成，案件仍开放	保存已裁决的案件快照，再记结案进度	待审 0，已裁决 1	审计还没有追加	WorkspaceMemory._complete_resolution_transaction	1503-1510	G86,G64	transaction	P1459,P1497	E.steps.after_conflict_closed	close	2	甲 5 条	3.12 v2	已结案	未组装	0
+E09	E	比 C 多一次中断	E.python	审计中没有这个事件	核对事件编号，追加选择和理由，再记进度	审计现在有一条	选中证据为 a1 与 a2	WorkspaceMemory._complete_resolution_transaction	1511-1513	G96	transaction	P1476,P1497	E.steps.after_audit_appended	audit	2	甲 5 条	3.12 v2	审计 1 条	未组装	0
+E10	E	比 C 多一次中断	E.python	选择、结案和审计都已写好	追加 committed 阶段	事务日志共 5 行	同一选择重试仍只有 1 条审计	WorkspaceMemory._complete_resolution_transaction	1514-1515	G80	transaction	P1497,P1635	E.steps.after_committed，final	commit	2	甲 5 条	3.12 v2	已提交	未组装	0
+E11	E	比 C 多一次中断	E.python	将要给新会话准备材料	读取当前工作区的长期笔记	只保留生效答案 3.12	笔记显示 Python 3.12	WorkspaceMemory.read_memory_md	1948-1960	G51	context	P1888,P1948	E.view 直接读取	view	1	甲 5 条	3.12 v2	已提交	未组装	0
+E12	E	比 C 多一次中断	E.python	已查长期笔记	排除有键原始事实，拼接近期区	无额外的无键事实	工作区说明中只见 Python 3.12	WorkspaceMemory.get_context_for_agent	2277-2296	G56	context	P2274	E.prompt，未向外部模型发送	prompt	3	甲 5 条	3.12 v2	已提交	Python 3.12	0
+F01	F	比 A 只改读取项目	F.python	只有 old，3.11 已生效	按日逐条追加 a1、a2	甲共 3 条有键事实	原记录仍在，新增材料还没进入笔记	WorkspaceMemory.append_daily_log	1005-1032	G21	replace	P1005	F.appended，实际文件	evidence	0	甲 3 条	3.11 v1	未开始	未组装	0
+F02	F	比 A 只改读取项目	F.python	3 条都够旧	排除已用的 old，再按键和答案分组	3.12 有两条	每条新建议都是 4 分，原版 5 分不参加排名	WorkspaceMemory.distill	2093-2114	G28	replace	P1987,P2093	F.report，分组次序据源码	gate	0	甲 3 条	3.11 v1	比较候选	未组装	0
+F03	F	比 A 只改读取项目	F.python	3.12 有两条更新的证据	唯一新答案合格，建立第 2 版并双向链接	3.11 被替代，原证据保留	新建 1 版，替代 1 版	WorkspaceMemory.distill	2222-2243	G41,G43	replace	P2156,P2202,P2222,P2245	F.distilled，实际保存见 L2256–2259	revise	1	甲 3 条	3.12 v2	自动更新	未组装	0
+F04	F	比 A 只改读取项目	F.python	甲已有 3.12	只把读取目录换成空项目乙	按乙的目录初始化	乙没有甲的记录	WorkspaceMemory.__init__	945-962	G21,J54	context	P945	F.view 和 prompt，切换目录	switch	0	乙 0 条	无	另一个项目	未组装	0
+F05	F	比 A 只改读取项目	F.python	将要给新会话准备材料	读取当前工作区的长期笔记	没有长期笔记	长期笔记为空	WorkspaceMemory.read_memory_md	1948-1960	G51	context	P1888,P1948	F.view 直接读取	view	1	乙 0 条	无	另一个项目	未组装	0
+F06	F	比 A 只改读取项目	F.python	已查长期笔记	排除有键原始事实，拼接近期区	无额外的无键事实	没有工作区记忆	WorkspaceMemory.get_context_for_agent	2277-2296	G56	context	P2274	F.prompt，未向外部模型发送	prompt	3	乙 0 条	无	另一个项目	暂无记忆	0

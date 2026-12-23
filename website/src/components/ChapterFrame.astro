@@ -1,0 +1,35 @@
+---
+import "../styles/base.css";
+import ChapterList from "./ChapterList.astro";
+import Links from "../book/Links.astro";
+const { title, chapter } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"/>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181b'/%3E%3Cpath d='M6 9l5 15 5-11 5 11 5-15' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="color-scheme" content="light"/>
+  <title>{title} · Learn WorkBuddy</title>
+</head>
+<body>
+  <a class="skip" href="#main">跳到本章</a>
+  <header class="bar">
+    <nav class="wrap" aria-label="站点导航">
+      <Links/>
+      <a class="upstream" href="https://github.com/adongwanai/learn-workbuddy/tree/8f74e678eacc654a9beb69c224ceaa120560680b" aria-label="GitHub 教材原仓" title="前往教材原仓">
+        <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 22v-4.4c-3.9 1-4.5-1-5.3-2.2L2.5 14M15.5 22v-4.4c0-1-.2-1.8-1-2.5 4.2-.5 6.3-2 6.3-6 0-1.5-.6-2.9-1.6-3.9.3-1.1.3-2.2-.1-3.2-1.3 0-3.3 1-4 1.5a13 13 0 0 0-6.2 0C7.8 2.7 6 2 5 2c-.4 1.2-.4 2.1-.1 3.3a5.6 5.6 0 0 0-1.6 3.9c0 4 2.2 5.5 6.3 5.9-.6.5-.8 1.6-.7 2.5"/></svg>
+      </a>
+    </nav>
+  </header>
+  <div class="wrap sheet">
+    <aside class="wide" id="catalog" tabindex="-1"><ChapterList chapter={chapter}/></aside>
+    <main id="main" tabindex="-1">
+      <details class="narrow"><summary>全部章节</summary><ChapterList chapter={chapter}/></details>
+      <slot/>
+      <footer>独立开源教学项目 · <a href="/notices.txt">来源与许可</a></footer>
+    </main>
+  </div>
+</body>
+</html>
