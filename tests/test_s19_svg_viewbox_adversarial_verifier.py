@@ -93,7 +93,7 @@ def test_real_viewbox_with_mixed_xml_separators_renders(harness, quote):
     assert result["status"] == "rendered"
     assert result["type"] == "svg"
     assert renderer.widget_count == 1
-    storage.__truediv__.return_value.write_text.assert_called_once_with(code)
+    storage.__truediv__.return_value.write_text.assert_called_once_with(code, encoding="utf-8")
     browser.assert_called_once()
 
 
@@ -136,7 +136,7 @@ def test_r2_xml_attribute_boundary_accepts_valid_prefixes(harness, prefix):
     assert result["status"] == "rendered"
     assert result["type"] == "svg"
     assert renderer.widget_count == 1
-    storage.__truediv__.return_value.write_text.assert_called_once_with(code)
+    storage.__truediv__.return_value.write_text.assert_called_once_with(code, encoding="utf-8")
     browser.assert_called_once()
 
 

@@ -347,7 +347,7 @@ class WidgetRenderer:
         safe_title = title.replace(" ", "_").replace("/", "_")
         ext = ".svg" if is_svg else ".html"
         filepath = WIDGET_DIR / f"{safe_title}{ext}"
-        filepath.write_text(widget_code)
+        filepath.write_text(widget_code, encoding="utf-8")
 
         # For HTML, wrap in full document for browser preview
         if not is_svg:
@@ -355,7 +355,7 @@ class WidgetRenderer:
 <html><head><meta charset="utf-8"><title>{title}</title>
 <style>body{{background:{self.guide.colors['bg']};color:{self.guide.colors['fg']};font-family:sans-serif;padding:20px;}}</style>
 </head><body>{widget_code}</body></html>"""
-            filepath.write_text(preview)
+            filepath.write_text(preview, encoding="utf-8")
 
         print(f"  \033[32m✓ Widget rendered: {title}\033[0m")
         print(f"  \033[90m  Saved: {filepath}\033[0m")

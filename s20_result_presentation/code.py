@@ -378,7 +378,7 @@ def run_write(path: str, content: str) -> str:
     try:
         fp = OUTPUT_DIR / path if not os.path.isabs(path) else Path(path)
         fp.parent.mkdir(parents=True, exist_ok=True)
-        fp.write_text(content)
+        fp.write_text(content, encoding="utf-8")
         return f"Wrote {len(content)} bytes to {fp}"
     except Exception as e:
         return f"Error: {e}"
@@ -386,7 +386,7 @@ def run_write(path: str, content: str) -> str:
 def run_read(path: str) -> str:
     try:
         fp = OUTPUT_DIR / path if not os.path.isabs(path) else Path(path)
-        return fp.read_text()[:5000]
+        return fp.read_text(encoding="utf-8", errors="replace")[:5000]
     except Exception as e:
         return f"Error: {e}"
 
