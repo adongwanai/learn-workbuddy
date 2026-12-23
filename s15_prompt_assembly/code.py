@@ -1369,7 +1369,7 @@ def run_bash(command: str) -> str:
     import subprocess
     try:
         r = subprocess.run(command, shell=True, cwd=WORKDIR,
-                           capture_output=True, text=True, timeout=30)
+                           capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
         return (r.stdout + r.stderr).strip()[:3000] or "(no output)"
     except Exception as e:
         return f"Error: {e}"
