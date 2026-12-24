@@ -32,6 +32,7 @@ Providers
 - DeepSeekProvider           — Anthropic-compatible API, tool_use / tool_result
 - OpenAIChatProvider         — OpenAI-compatible /v1/chat/completions
 - AtlasCloudProvider         — Atlas Cloud's OpenAI-compatible endpoint
+- MartLLMProvider            — MartLLM's OpenAI-compatible endpoint
 - OfflineMockProvider        — deterministic, no network, for tests/offline demo
 
 The offline provider is what lets CI and keyless readers exercise the
@@ -40,13 +41,14 @@ tool-using agent that proves the harness plumbing works end to end.
 
 Config (.env)
 -------------
-    PROVIDER=anthropic|deepseek|openai|openai-chat|atlas-cloud|offline
+    PROVIDER=anthropic|deepseek|openai|openai-chat|atlas-cloud|martllm|offline
         (default: auto — see select_provider)
     ANTHROPIC_API_KEY, MODEL_ID         (anthropic)
     DEEPSEEK_API_KEY, DEEPSEEK_MODEL    (deepseek)
     OPENAI_API_KEY, OPENAI_MODEL        (openai)
     OPENAI_CHAT_API_KEY, OPENAI_CHAT_BASE_URL, OPENAI_CHAT_MODEL (openai-chat)
     ATLAS_CLOUD_API_KEY, ATLAS_CLOUD_MODEL                    (atlas-cloud)
+    MARTLLM_API_KEY, MARTLLM_MODEL                            (martllm)
 """
 
 from __future__ import annotations
@@ -409,6 +411,27 @@ class AtlasCloudProvider(OpenAIChatProvider):
         )
 
 
+class MartLLMProvider(OpenAIChatProvider):
+    """Named MartLLM adapter over the shared Chat Completions transport."""
+
+    name = "martllm"
+
+    def __init__(
+        self,
+        model: str | None = None,
+        base_url: str | None = None,
+        api_key: str | None = None,
+    ) -> None:
+        key = api_key or os.getenv("MARTLLM_API_KEY")
+        if not key:
+            raise SystemExit("PROVIDER=martllm requires MARTLLM_API_KEY.")
+        super().__init__(
+            model=model or os.getenv("MARTLLM_MODEL", "deepseek/deepseek-v4-flash"),
+            base_url=base_url or os.getenv("MARTLLM_BASE_URL", "https://api.martllm.com/v1"),
+            api_key=key,
+        )
+
+
 # --------------------------------------------------------------------------
 # Offline mock — deterministic, no network. Powers CI and keyless demo.
 # --------------------------------------------------------------------------
@@ -491,6 +514,8 @@ def provider_env_ready(provider: str) -> bool:
         return bool(os.getenv("OPENAI_CHAT_API_KEY") or os.getenv("OPENAI_API_KEY"))
     if provider == "atlas-cloud":
         return bool(os.getenv("ATLAS_CLOUD_API_KEY"))
+    if provider == "martllm":
+        return bool(os.getenv("MARTLLM_API_KEY"))
     if provider == "offline":
         return True
     return False
@@ -515,6 +540,8 @@ def select_provider(explicit: str | None = None) -> Provider:
             choice = "openai-chat"
         elif provider_env_ready("atlas-cloud"):
             choice = "atlas-cloud"
+        elif provider_env_ready("martllm"):
+            choice = "martllm"
         else:
             choice = "offline"
 
@@ -556,11 +583,19 @@ def select_provider(explicit: str | None = None) -> Provider:
                 "Copy .env.example to .env and fill it, or use PROVIDER=offline."
             )
         return AtlasCloudProvider()
+    if choice in {"martllm", "mart-llm"}:
+        if not provider_env_ready("martllm"):
+            raise SystemExit(
+                "PROVIDER=martllm requires MARTLLM_API_KEY "
+                "(optional: MARTLLM_MODEL, MARTLLM_BASE_URL). "
+                "Copy .env.example to .env and fill it, or use PROVIDER=offline."
+            )
+        return MartLLMProvider()
     if choice == "offline":
         return OfflineMockProvider()
     raise SystemExit(
         f"Unknown PROVIDER '{choice}'. Use anthropic | deepseek | openai | "
-        "openai-chat | atlas-cloud | offline."
+        "openai-chat | atlas-cloud | martllm | offline."
     )
 
 
