@@ -48,6 +48,9 @@ def clean_provider_env(monkeypatch):
         "ATLAS_CLOUD_API_KEY",
         "ATLAS_CLOUD_BASE_URL",
         "ATLAS_CLOUD_MODEL",
+        "MARTLLM_API_KEY",
+        "MARTLLM_BASE_URL",
+        "MARTLLM_MODEL",
     ]:
         monkeypatch.delenv(key, raising=False)
     yield
@@ -127,6 +130,42 @@ def test_select_provider_accepts_atlas_cloud(monkeypatch):
     assert provider.name == "atlas-cloud"
 
 
+def test_martllm_provider_reads_its_env(monkeypatch):
+    monkeypatch.setenv("MARTLLM_API_KEY", "mart-test")
+    assert P.MartLLMProvider().base_url == "https://api.martllm.com/v1"
+    monkeypatch.setenv("MARTLLM_MODEL", "z-ai/glm-5.3")
+    monkeypatch.setenv("MARTLLM_BASE_URL", "http://127.0.0.1:9000/v1/")
+    provider = P.select_provider("martllm")
+    assert (provider.name, provider.model, provider.base_url) == (
+        "martllm",
+        "z-ai/glm-5.3",
+        "http://127.0.0.1:9000/v1",
+    )
+
+
+def test_martllm_request_is_a_tool_call_chat_completion(monkeypatch):
+    sent = {}
+
+    def fake_post(self, path, payload):
+        sent.update(path=path, payload=payload)
+        return {"choices": [{"message": {"content": "", "tool_calls": [
+            {"id": "call_a", "function": {"name": "pwd", "arguments": "{}"}}
+        ]}}]}
+
+    monkeypatch.setattr(P.MartLLMProvider, "_post_json", fake_post)
+    provider = P.MartLLMProvider(api_key="mart-test")
+    turn = provider.create(P.ProviderRequest(
+        system="sys",
+        messages=[{"role": "user", "content": "where am I?"}],
+        tools=[P.ToolSpec(name="pwd", description="print dir", parameters={"type": "object"})],
+        max_tokens=256,
+    ))
+    assert sent["path"] == "/chat/completions"
+    assert sent["payload"]["model"] == "deepseek/deepseek-v4-flash"
+    assert sent["payload"]["tools"][0]["function"]["name"] == "pwd"
+    assert [c.name for c in turn.tool_calls] == ["pwd"]
+
+
 def test_auto_prefers_deepseek_before_openai_when_deepseek_key_present(monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-test")
     monkeypatch.setenv("OPENAI_API_KEY", "openai-test")
@@ -168,6 +207,9 @@ def test_named_provider_without_keys_exits_cleanly(monkeypatch):
     with pytest.raises(SystemExit) as exc5:
         P.select_provider("atlas-cloud")
     assert "ATLAS_CLOUD_API_KEY" in str(exc5.value)
+    with pytest.raises(SystemExit) as exc6:
+        P.select_provider("martllm")
+    assert "MARTLLM_API_KEY" in str(exc6.value)
 
 
 def test_unknown_provider_exits():
