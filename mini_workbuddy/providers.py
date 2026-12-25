@@ -32,6 +32,7 @@ Providers
 - DeepSeekProvider           — Anthropic-compatible API, tool_use / tool_result
 - OpenAIChatProvider         — OpenAI-compatible /v1/chat/completions
 - AtlasCloudProvider         — Atlas Cloud's OpenAI-compatible endpoint
+- TrustedRouterProvider      — TrustedRouter's OpenAI-compatible endpoint
 - OfflineMockProvider        — deterministic, no network, for tests/offline demo
 
 The offline provider is what lets CI and keyless readers exercise the
@@ -40,13 +41,14 @@ tool-using agent that proves the harness plumbing works end to end.
 
 Config (.env)
 -------------
-    PROVIDER=anthropic|deepseek|openai|openai-chat|atlas-cloud|offline
+    PROVIDER=anthropic|deepseek|openai|openai-chat|atlas-cloud|trustedrouter|offline
         (default: auto — see select_provider)
     ANTHROPIC_API_KEY, MODEL_ID         (anthropic)
     DEEPSEEK_API_KEY, DEEPSEEK_MODEL    (deepseek)
     OPENAI_API_KEY, OPENAI_MODEL        (openai)
     OPENAI_CHAT_API_KEY, OPENAI_CHAT_BASE_URL, OPENAI_CHAT_MODEL (openai-chat)
     ATLAS_CLOUD_API_KEY, ATLAS_CLOUD_MODEL                    (atlas-cloud)
+    TRUSTEDROUTER_API_KEY, TRUSTEDROUTER_MODEL                (trustedrouter)
 """
 
 from __future__ import annotations
@@ -300,6 +302,7 @@ class OpenAIChatProvider(Provider):
 
     name = "openai-chat"
     user_agent: str | None = None
+    extra_headers: dict[str, str] = {}
 
     def __init__(
         self,
@@ -373,6 +376,7 @@ class OpenAIChatProvider(Provider):
         }
         if self.user_agent:
             headers["User-Agent"] = self.user_agent
+        headers.update(self.extra_headers)
         req = urllib.request.Request(
             self.base_url + path,
             data=json.dumps(payload).encode("utf-8"),
@@ -405,6 +409,28 @@ class AtlasCloudProvider(OpenAIChatProvider):
         super().__init__(
             model=model or os.getenv("ATLAS_CLOUD_MODEL", "deepseek-ai/deepseek-v4-flash"),
             base_url=base_url or os.getenv("ATLAS_CLOUD_BASE_URL", "https://api.atlascloud.ai/v1"),
+            api_key=key,
+        )
+
+
+class TrustedRouterProvider(OpenAIChatProvider):
+    """Named TrustedRouter adapter over the shared Chat Completions transport."""
+
+    name = "trustedrouter"
+    extra_headers = {"X-Title": "learn-workbuddy"}
+
+    def __init__(
+        self,
+        model: str | None = None,
+        base_url: str | None = None,
+        api_key: str | None = None,
+    ) -> None:
+        key = api_key or os.getenv("TRUSTEDROUTER_API_KEY")
+        if not key:
+            raise SystemExit("PROVIDER=trustedrouter requires TRUSTEDROUTER_API_KEY.")
+        super().__init__(
+            model=model or os.getenv("TRUSTEDROUTER_MODEL", "deepseek/deepseek-v4-flash"),
+            base_url=base_url or os.getenv("TRUSTEDROUTER_BASE_URL", "https://api.trustedrouter.com/v1"),
             api_key=key,
         )
 
@@ -491,6 +517,8 @@ def provider_env_ready(provider: str) -> bool:
         return bool(os.getenv("OPENAI_CHAT_API_KEY") or os.getenv("OPENAI_API_KEY"))
     if provider == "atlas-cloud":
         return bool(os.getenv("ATLAS_CLOUD_API_KEY"))
+    if provider == "trustedrouter":
+        return bool(os.getenv("TRUSTEDROUTER_API_KEY"))
     if provider == "offline":
         return True
     return False
@@ -515,6 +543,8 @@ def select_provider(explicit: str | None = None) -> Provider:
             choice = "openai-chat"
         elif provider_env_ready("atlas-cloud"):
             choice = "atlas-cloud"
+        elif provider_env_ready("trustedrouter"):
+            choice = "trustedrouter"
         else:
             choice = "offline"
 
@@ -556,11 +586,19 @@ def select_provider(explicit: str | None = None) -> Provider:
                 "Copy .env.example to .env and fill it, or use PROVIDER=offline."
             )
         return AtlasCloudProvider()
+    if choice == "trustedrouter":
+        if not provider_env_ready("trustedrouter"):
+            raise SystemExit(
+                "PROVIDER=trustedrouter requires TRUSTEDROUTER_API_KEY "
+                "(optional: TRUSTEDROUTER_MODEL, TRUSTEDROUTER_BASE_URL). "
+                "Copy .env.example to .env and fill it, or use PROVIDER=offline."
+            )
+        return TrustedRouterProvider()
     if choice == "offline":
         return OfflineMockProvider()
     raise SystemExit(
         f"Unknown PROVIDER '{choice}'. Use anthropic | deepseek | openai | "
-        "openai-chat | atlas-cloud | offline."
+        "openai-chat | atlas-cloud | trustedrouter | offline."
     )
 
 
