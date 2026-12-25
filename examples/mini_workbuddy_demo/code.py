@@ -126,7 +126,7 @@ def api_env_ready(provider_name: str | None = None) -> bool:
 
     choice = (provider_name or os.getenv("PROVIDER") or "auto").lower()
     if choice == "auto":
-        return any(P.provider_env_ready(name) for name in ("anthropic", "deepseek", "openai", "openai-chat"))
+        return any(P.provider_env_ready(name) for name in ("anthropic", "deepseek", "openai", "openai-chat", "trustedrouter"))
     if choice == "offline":
         return False
     return P.provider_env_ready(choice)
@@ -243,7 +243,7 @@ def main() -> None:
     parser.add_argument("--max-turns", type=int, default=8)
     parser.add_argument(
         "--provider",
-        choices=["anthropic", "deepseek", "openai", "openai-chat", "offline"],
+        choices=["anthropic", "deepseek", "openai", "openai-chat", "trustedrouter", "offline"],
         default=None,
         help="model backend for --mode real (default: PROVIDER env or auto-detect)",
     )

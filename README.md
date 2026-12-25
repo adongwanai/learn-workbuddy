@@ -339,6 +339,13 @@ python3 scripts/run_real_smoke.py --provider openai-chat --targets mini full all
 ATLAS_CLOUD_API_KEY=your-key \
 ATLAS_CLOUD_MODEL=deepseek-ai/deepseek-v4-flash \
 python3 examples/mini_workbuddy_demo/code.py --mode real --provider atlas-cloud
+
+# TrustedRouter（OpenAI-compatible Chat Completions）
+# 模型可换成 https://api.trustedrouter.com/v1/models 里任意支持 tools 的 ID，
+# 例如 anthropic/claude-sonnet-5.5、openai/gpt-6.2-sol、z-ai/glm-5.3、moonshotai/kimi-k3
+TRUSTEDROUTER_API_KEY=your-key \
+TRUSTEDROUTER_MODEL=deepseek/deepseek-v4-flash \
+python3 examples/mini_workbuddy_demo/code.py --mode real --provider trustedrouter
 ```
 
 边界说明：章节自己的交互式 CLI 多数保留 Anthropic-compatible `tool_use/tool_result` 形状，便于对标 learn-claude-code；统一 `--eval` 路径则通过 `mini_workbuddy.providers` 归一化 DeepSeek/Anthropic/OpenAI/OpenAI-compatible gateway，所以 24 章都能进入模型评测并写出 trace。
@@ -408,7 +415,7 @@ python3 scripts/model_benchmark.py --providers deepseek openai-chat
 python3 scripts/model_benchmark.py --providers deepseek openai-chat --max-lessons 3 --dry-run
 ```
 
-配置见 `.env.example`（`PROVIDER=deepseek|anthropic|openai|openai-chat|atlas-cloud|offline|auto`）。协议对照与设计
+配置见 `.env.example`（`PROVIDER=deepseek|anthropic|openai|openai-chat|atlas-cloud|trustedrouter|offline|auto`）。协议对照与设计
 说明见 [docs/appendix/provider-adapter.md](./docs/appendix/provider-adapter.md)。
 
 ---

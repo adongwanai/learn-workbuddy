@@ -48,6 +48,9 @@ def clean_provider_env(monkeypatch):
         "ATLAS_CLOUD_API_KEY",
         "ATLAS_CLOUD_BASE_URL",
         "ATLAS_CLOUD_MODEL",
+        "TRUSTEDROUTER_API_KEY",
+        "TRUSTEDROUTER_BASE_URL",
+        "TRUSTEDROUTER_MODEL",
     ]:
         monkeypatch.delenv(key, raising=False)
     yield
@@ -127,6 +130,55 @@ def test_select_provider_accepts_atlas_cloud(monkeypatch):
     assert provider.name == "atlas-cloud"
 
 
+def test_trustedrouter_provider_uses_named_defaults(monkeypatch):
+    monkeypatch.setenv("TRUSTEDROUTER_API_KEY", "tr-test")
+    provider = P.select_provider("trustedrouter")
+    assert provider.name == "trustedrouter"
+    assert provider.base_url == "https://api.trustedrouter.com/v1"
+    assert provider.model == "deepseek/deepseek-v4-flash"
+    assert provider.api_key == "tr-test"
+
+
+def test_trustedrouter_env_overrides_model_and_base_url(monkeypatch):
+    monkeypatch.setenv("TRUSTEDROUTER_API_KEY", "tr-test")
+    monkeypatch.setenv("TRUSTEDROUTER_MODEL", "z-ai/glm-5.3")
+    monkeypatch.setenv("TRUSTEDROUTER_BASE_URL", "https://gateway.example/v1/")
+    provider = P.TrustedRouterProvider()
+    assert provider.model == "z-ai/glm-5.3"
+    assert provider.base_url == "https://gateway.example/v1"
+
+
+def test_only_trustedrouter_requests_send_app_title(monkeypatch):
+    captured = []
+
+    class FakeResponse:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args):
+            return None
+
+        def read(self):
+            return b'{"choices": [{"message": {"content": "OK"}}]}'
+
+    def fake_urlopen(request, timeout):
+        captured.append(request)
+        return FakeResponse()
+
+    monkeypatch.setattr(P.urllib.request, "urlopen", fake_urlopen)
+    P.TrustedRouterProvider(api_key="tr-test")._post_json("/chat/completions", {})
+    P.AtlasCloudProvider(api_key="atlas-test")._post_json("/chat/completions", {})
+    P.OpenAIChatProvider(api_key="openai-test")._post_json("/chat/completions", {})
+
+    assert captured[0].full_url == "https://api.trustedrouter.com/v1/chat/completions"
+    assert [r.get_header("X-title") for r in captured] == ["learn-workbuddy", None, None]
+
+
+def test_auto_selects_trustedrouter_when_only_its_key_is_present(monkeypatch):
+    monkeypatch.setenv("TRUSTEDROUTER_API_KEY", "tr-test")
+    assert P.select_provider().name == "trustedrouter"
+
+
 def test_auto_prefers_deepseek_before_openai_when_deepseek_key_present(monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-test")
     monkeypatch.setenv("OPENAI_API_KEY", "openai-test")
@@ -168,6 +220,9 @@ def test_named_provider_without_keys_exits_cleanly(monkeypatch):
     with pytest.raises(SystemExit) as exc5:
         P.select_provider("atlas-cloud")
     assert "ATLAS_CLOUD_API_KEY" in str(exc5.value)
+    with pytest.raises(SystemExit) as exc6:
+        P.select_provider("trustedrouter")
+    assert "TRUSTEDROUTER_API_KEY" in str(exc6.value)
 
 
 def test_unknown_provider_exits():
