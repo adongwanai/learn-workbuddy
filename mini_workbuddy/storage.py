@@ -36,6 +36,7 @@ _WINDOWS_RESERVED_MEMORY_SCOPE = re.compile(
     r"(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\..*)?\Z",
     re.IGNORECASE,
 )
+_SESSION_ID_SAFE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}\Z")
 
 
 class TranscriptCorruptionError(RuntimeError):
@@ -96,6 +97,18 @@ def _memory_scope_filename(scope: str) -> str:
     return f"_scope-{slug or 'scope'}-{digest}.md"
 
 
+def _validate_session_id(session_id: str) -> str:
+    """Validate that a session ID is safe to use as a single file stem."""
+
+    if (
+        type(session_id) is not str
+        or _SESSION_ID_SAFE.fullmatch(session_id) is None
+        or _WINDOWS_RESERVED_MEMORY_SCOPE.fullmatch(session_id) is not None
+    ):
+        raise ValueError("session_id must be a path-safe identifier")
+    return session_id
+
+
 class Storage:
     def __init__(self, config: HarnessConfig) -> None:
         self.config = config
@@ -107,31 +120,48 @@ class Storage:
         self.write_session_record(record)
         return record
 
+    def _session_path(self, session_id: str) -> Path:
+        safe_id = _validate_session_id(session_id)
+        return self.config.sessions_dir / f"{safe_id}.json"
+
     def write_session_record(self, record: SessionRecord) -> None:
         self.config.sessions_dir.mkdir(parents=True, exist_ok=True)
-        (self.config.sessions_dir / f"{record.id}.json").write_text(
+        self._session_path(record.id).write_text(
             json.dumps(asdict(record), indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
 
     def load_session(self, session_id: str) -> SessionRecord:
-        path = self.config.sessions_dir / f"{session_id}.json"
+        safe_id = _validate_session_id(session_id)
+        path = self._session_path(safe_id)
         data = json.loads(path.read_text(encoding="utf-8"))
-        return SessionRecord(**data)
+        if not isinstance(data, dict):
+            raise ValueError(f"session record is not a JSON object: {safe_id}")
+        record = SessionRecord(**data)
+        _validate_session_id(record.id)
+        if record.id != safe_id:
+            raise ValueError(f"session record id mismatch: {record.id!r} != {safe_id!r}")
+        return record
 
     def list_sessions(self) -> list[SessionRecord]:
         records: list[SessionRecord] = []
         for path in sorted(self.config.sessions_dir.glob("*.json")):
             try:
-                records.append(SessionRecord(**json.loads(path.read_text(encoding="utf-8"))))
-            except (OSError, json.JSONDecodeError, TypeError):
+                data = json.loads(path.read_text(encoding="utf-8"))
+                if not isinstance(data, dict):
+                    continue
+                record = SessionRecord(**data)
+                _validate_session_id(record.id)
+                records.append(record)
+            except (OSError, UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError):
                 continue
         return records
 
     def transcript_path(self, record: SessionRecord) -> Path:
+        safe_id = _validate_session_id(record.id)
         project_dir = self.config.projects_dir / workspace_id(record.cwd)
         project_dir.mkdir(parents=True, exist_ok=True)
-        return project_dir / f"{record.id}.jsonl"
+        return project_dir / f"{safe_id}.jsonl"
 
     def append_event(
         self,
