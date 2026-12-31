@@ -409,3 +409,109 @@ def test_offline_provider_only_calls_offered_tools(tmp_path):
     turn = provider.create(P.ProviderRequest(system="s", messages=[], tools=only_bash))
     # First planned step is tool_search, which isn't offered -> no tool call.
     assert turn.tool_calls == [] or turn.tool_calls[0].name in {"bash"}
+
+
+def test_provider_constants_and_alias_readiness(monkeypatch):
+    assert "atlas-cloud" in P.REAL_PROVIDERS
+    assert "offline" not in P.REAL_PROVIDERS
+    assert P.ALL_PROVIDERS == (*P.REAL_PROVIDERS, "offline")
+
+    assert P.normalize_provider_name(" Atlas ") == "atlas-cloud"
+    assert P.normalize_provider_name("atlas_cloud") == "atlas-cloud"
+    assert P.normalize_provider_name("OPENAI_COMPATIBLE") == "openai-chat"
+
+    monkeypatch.setenv("ATLAS_CLOUD_API_KEY", "atlas-test")
+    assert P.provider_env_ready("atlas") is True
+    assert P.provider_env_ready("atlas_cloud") is True
+    assert P.select_provider().name == "atlas-cloud"
+
+    monkeypatch.delenv("ATLAS_CLOUD_API_KEY")
+    monkeypatch.setenv("OPENAI_CHAT_API_KEY", "gw-test")
+    assert P.provider_env_ready("openai_compatible") is True
+
+
+def test_chapter_eval_parser_accepts_atlas_cloud(monkeypatch):
+    import sys
+    from mini_workbuddy import chapter_demo
+
+    monkeypatch.setattr(sys, "argv", ["code.py", "--eval", "--provider", "atlas-cloud"])
+    args = chapter_demo._eval_parser()
+    assert args.eval is True
+    assert args.provider == "atlas-cloud"
+
+
+def test_mini_demo_and_full_tour_accept_atlas_cloud_cli(root: Path, tmp_path: Path, monkeypatch):
+    import importlib.util
+    import subprocess
+    import sys
+
+    spec = importlib.util.spec_from_file_location(
+        "mini_workbuddy_demo_code",
+        root / "examples" / "mini_workbuddy_demo" / "code.py",
+    )
+    assert spec is not None and spec.loader is not None
+    demo_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(demo_mod)
+
+    monkeypatch.setattr(demo_mod, "load_dotenv", lambda **_kwargs: False)
+    assert demo_mod.api_env_ready() is False
+    monkeypatch.setenv("ATLAS_CLOUD_API_KEY", "atlas-test")
+    assert demo_mod.api_env_ready() is True
+    assert demo_mod.api_env_ready("atlas-cloud") is True
+    assert demo_mod.api_env_ready("atlas") is True
+
+    clean_env = {
+        k: v
+        for k, v in os.environ.items()
+        if k
+        not in {
+            "PROVIDER",
+            "ANTHROPIC_API_KEY",
+            "MODEL_ID",
+            "DEEPSEEK_API_KEY",
+            "OPENAI_API_KEY",
+            "OPENAI_CHAT_API_KEY",
+            "ATLAS_CLOUD_API_KEY",
+        }
+    }
+    clean_env["PYTHONPATH"] = str(root)
+
+    mini_proc = subprocess.run(
+        [
+            sys.executable,
+            str(root / "examples" / "mini_workbuddy_demo" / "code.py"),
+            "--mode",
+            "real",
+            "--provider",
+            "atlas-cloud",
+        ],
+        cwd=tmp_path,
+        env=clean_env,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        timeout=20,
+    )
+    assert mini_proc.returncode != 0
+    assert "invalid choice" not in mini_proc.stdout
+    assert "ATLAS_CLOUD_API_KEY" in mini_proc.stdout
+
+    tour_proc = subprocess.run(
+        [
+            sys.executable,
+            str(root / "examples" / "full_tour" / "code.py"),
+            "--home",
+            str(tmp_path / "tour"),
+            "--provider",
+            "atlas-cloud",
+        ],
+        cwd=tmp_path,
+        env=clean_env,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        timeout=20,
+    )
+    assert tour_proc.returncode != 0
+    assert "invalid choice" not in tour_proc.stdout
+    assert "ATLAS_CLOUD_API_KEY" in tour_proc.stdout

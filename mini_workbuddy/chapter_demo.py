@@ -130,11 +130,13 @@ def maybe_run_chapter_demo(file: str, progression: dict[str, Any]) -> None:
 
 
 def _eval_parser() -> argparse.Namespace:
+    from .providers import ALL_PROVIDERS
+
     parser = argparse.ArgumentParser(description="Run a model-backed chapter evaluation.")
     parser.add_argument("--eval", action="store_true")
     parser.add_argument(
         "--provider",
-        choices=["anthropic", "deepseek", "openai", "openai-chat", "offline"],
+        choices=list(ALL_PROVIDERS),
         default=None,
     )
     parser.add_argument("--prompt", default=None)

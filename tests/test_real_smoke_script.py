@@ -59,3 +59,27 @@ def test_openai_chat_runs_all_lesson_eval_entrypoints(root: Path, monkeypatch) -
     assert len(calls) == 2
     assert all("--eval" in call[0] for call in calls)
     assert all("openai-chat" in call[0] for call in calls)
+
+
+def test_real_smoke_supports_atlas_cloud_provider(root: Path, monkeypatch) -> None:
+    import sys
+    import pytest
+
+    mod = _load_real_smoke(root)
+    monkeypatch.delenv("ATLAS_CLOUD_API_KEY", raising=False)
+    assert mod._provider_ready("atlas-cloud") == (False, "ATLAS_CLOUD_API_KEY")
+
+    monkeypatch.setenv("ATLAS_CLOUD_API_KEY", "atlas-test")
+    assert mod._provider_ready("atlas-cloud") == (True, "ATLAS_CLOUD_API_KEY")
+
+    calls: list[list[str]] = []
+    monkeypatch.setattr(mod, "_run", lambda cmd, **_kwargs: calls.append(cmd) or 0)
+    assert mod.smoke_lesson("s01_agent_loop/code.py", "atlas-cloud") == 0
+    assert "--provider" in calls[0] and "atlas-cloud" in calls[0]
+
+    monkeypatch.delenv("ATLAS_CLOUD_API_KEY", raising=False)
+    monkeypatch.setattr(mod, "_load_env", lambda: None)
+    monkeypatch.setattr(sys, "argv", ["run_real_smoke.py", "--provider", "atlas-cloud"])
+    with pytest.raises(SystemExit) as exc:
+        mod.main()
+    assert "ATLAS_CLOUD_API_KEY" in str(exc.value)

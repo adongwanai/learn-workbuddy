@@ -12,7 +12,7 @@ tour shows how the *layers* fit together:
     -> HTTP /run endpoint (ACP-like) -> audit hash chain + verify
 
 It runs offline by default (deterministic mock provider, no key, no network)
-and can run against a real provider with --provider deepseek|anthropic|openai|openai-chat.
+and can run against a real provider with --provider deepseek|anthropic|openai|openai-chat|atlas-cloud.
 Every stage prints a one-line explanation before it acts, so the transcript reads
 like a guided tour rather than a log dump.
 
@@ -532,7 +532,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Mini WorkBuddy full tour")
     parser.add_argument(
         "--provider",
-        choices=["anthropic", "deepseek", "openai", "openai-chat", "offline"],
+        choices=list(P.ALL_PROVIDERS),
         default=None,
         help="model backend (default: PROVIDER env or auto -> offline without keys)",
     )

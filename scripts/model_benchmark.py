@@ -15,10 +15,15 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from mini_workbuddy.providers import REAL_PROVIDERS, provider_env_ready
 
 SENSITIVE_ENV_KEYS = {
     "ANTHROPIC_API_KEY",
     "ANTHROPIC_AUTH_TOKEN",
+    "ATLAS_CLOUD_API_KEY",
     "DEEPSEEK_API_KEY",
     "OPENAI_API_KEY",
     "OPENAI_CHAT_API_KEY",
@@ -80,15 +85,9 @@ def discover_model_lessons() -> list[LessonTarget]:
 
 
 def provider_ready(provider: str) -> bool:
-    if provider == "deepseek":
-        return bool(os.getenv("DEEPSEEK_API_KEY"))
-    if provider == "openai-chat":
-        return bool(os.getenv("OPENAI_CHAT_API_KEY") or os.getenv("OPENAI_API_KEY"))
-    if provider == "anthropic":
-        return bool(os.getenv("ANTHROPIC_API_KEY") and os.getenv("MODEL_ID"))
-    if provider == "openai":
-        return bool(os.getenv("OPENAI_API_KEY"))
-    return False
+    if provider not in REAL_PROVIDERS:
+        return False
+    return provider_env_ready(provider)
 
 
 def redact_env(env: dict[str, str]) -> dict[str, str]:
@@ -504,7 +503,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--providers",
         nargs="+",
-        choices=["deepseek", "openai-chat", "anthropic", "openai"],
+        choices=list(REAL_PROVIDERS),
         default=["deepseek", "openai-chat"],
     )
     parser.add_argument("--output", default=None, help="output directory; defaults to benchmark-runs/<timestamp>")

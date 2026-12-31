@@ -38,6 +38,19 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from mini_workbuddy.providers import REAL_PROVIDERS, provider_env_ready
+
+
+_PROVIDER_ENV_HINTS: dict[str, str] = {
+    "anthropic": "ANTHROPIC_API_KEY and MODEL_ID",
+    "deepseek": "DEEPSEEK_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "openai-chat": "OPENAI_CHAT_API_KEY or OPENAI_API_KEY",
+    "atlas-cloud": "ATLAS_CLOUD_API_KEY",
+}
 
 
 def _model_lesson_targets() -> list[Path]:
@@ -53,19 +66,9 @@ def _load_env() -> None:
 
 
 def _provider_ready(provider: str) -> tuple[bool, str]:
-    if provider == "anthropic":
-        ok = bool(os.getenv("ANTHROPIC_API_KEY") and os.getenv("MODEL_ID"))
-        return ok, "ANTHROPIC_API_KEY and MODEL_ID"
-    if provider == "deepseek":
-        ok = bool(os.getenv("DEEPSEEK_API_KEY"))
-        return ok, "DEEPSEEK_API_KEY"
-    if provider == "openai":
-        ok = bool(os.getenv("OPENAI_API_KEY"))
-        return ok, "OPENAI_API_KEY"
-    if provider == "openai-chat":
-        ok = bool(os.getenv("OPENAI_CHAT_API_KEY") or os.getenv("OPENAI_API_KEY"))
-        return ok, "OPENAI_CHAT_API_KEY or OPENAI_API_KEY"
-    return False, provider
+    if provider not in _PROVIDER_ENV_HINTS:
+        return False, provider
+    return provider_env_ready(provider), _PROVIDER_ENV_HINTS[provider]
 
 
 def _run(cmd: list[str], stdin: str | None = None, timeout: int = 120, env: dict[str, str] | None = None) -> int:
@@ -134,7 +137,7 @@ TARGETS = {
 def main() -> None:
     _load_env()
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--provider", choices=["anthropic", "deepseek", "openai", "openai-chat"], default="deepseek")
+    parser.add_argument("--provider", choices=list(REAL_PROVIDERS), default="deepseek")
     parser.add_argument("--targets", nargs="+", default=["mini"],
                         choices=sorted(TARGETS), help="which smokes to run")
     args = parser.parse_args()

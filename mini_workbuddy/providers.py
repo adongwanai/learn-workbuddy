@@ -480,18 +480,41 @@ def normalized_tools() -> list[ToolSpec]:
     ]
 
 
+REAL_PROVIDERS: tuple[str, ...] = (
+    "anthropic",
+    "deepseek",
+    "openai",
+    "openai-chat",
+    "atlas-cloud",
+)
+ALL_PROVIDERS: tuple[str, ...] = (*REAL_PROVIDERS, "offline")
+PROVIDER_ALIASES: dict[str, str] = {
+    "openai_compatible": "openai-chat",
+    "openai-compatible": "openai-chat",
+    "atlas_cloud": "atlas-cloud",
+    "atlas": "atlas-cloud",
+}
+
+
+def normalize_provider_name(provider: str) -> str:
+    """Map provider aliases and mixed-case names to their canonical id."""
+    key = provider.strip().lower()
+    return PROVIDER_ALIASES.get(key, key)
+
+
 def provider_env_ready(provider: str) -> bool:
-    if provider == "anthropic":
+    canonical = normalize_provider_name(provider)
+    if canonical == "anthropic":
         return bool(os.getenv("ANTHROPIC_API_KEY") and os.getenv("MODEL_ID"))
-    if provider == "deepseek":
+    if canonical == "deepseek":
         return bool(os.getenv("DEEPSEEK_API_KEY"))
-    if provider == "openai":
+    if canonical == "openai":
         return bool(os.getenv("OPENAI_API_KEY"))
-    if provider == "openai-chat":
+    if canonical == "openai-chat":
         return bool(os.getenv("OPENAI_CHAT_API_KEY") or os.getenv("OPENAI_API_KEY"))
-    if provider == "atlas-cloud":
+    if canonical == "atlas-cloud":
         return bool(os.getenv("ATLAS_CLOUD_API_KEY"))
-    if provider == "offline":
+    if canonical == "offline":
         return True
     return False
 
@@ -502,21 +525,10 @@ def select_provider(explicit: str | None = None) -> Provider:
     Priority: explicit arg > PROVIDER env > auto-detect by available keys.
     Auto-detect falls back to offline so the demo always runs.
     """
-    choice = (explicit or os.getenv("PROVIDER") or "auto").lower()
+    choice = normalize_provider_name(explicit or os.getenv("PROVIDER") or "auto")
 
     if choice == "auto":
-        if provider_env_ready("anthropic"):
-            choice = "anthropic"
-        elif provider_env_ready("deepseek"):
-            choice = "deepseek"
-        elif provider_env_ready("openai"):
-            choice = "openai"
-        elif provider_env_ready("openai-chat"):
-            choice = "openai-chat"
-        elif provider_env_ready("atlas-cloud"):
-            choice = "atlas-cloud"
-        else:
-            choice = "offline"
+        choice = next((name for name in REAL_PROVIDERS if provider_env_ready(name)), "offline")
 
     if choice == "anthropic":
         if not provider_env_ready("anthropic"):
@@ -540,7 +552,7 @@ def select_provider(explicit: str | None = None) -> Provider:
                 "Copy .env.example to .env and fill them, or use PROVIDER=offline."
         )
         return OpenAIResponsesProvider()
-    if choice in {"openai-chat", "openai_compatible", "openai-compatible"}:
+    if choice == "openai-chat":
         if not provider_env_ready("openai-chat"):
             raise SystemExit(
                 "PROVIDER=openai-chat requires OPENAI_CHAT_API_KEY or OPENAI_API_KEY "
@@ -548,7 +560,7 @@ def select_provider(explicit: str | None = None) -> Provider:
                 "Copy .env.example to .env and fill it, or use PROVIDER=offline."
             )
         return OpenAIChatProvider()
-    if choice in {"atlas-cloud", "atlas_cloud", "atlas"}:
+    if choice == "atlas-cloud":
         if not provider_env_ready("atlas-cloud"):
             raise SystemExit(
                 "PROVIDER=atlas-cloud requires ATLAS_CLOUD_API_KEY "
@@ -559,8 +571,7 @@ def select_provider(explicit: str | None = None) -> Provider:
     if choice == "offline":
         return OfflineMockProvider()
     raise SystemExit(
-        f"Unknown PROVIDER '{choice}'. Use anthropic | deepseek | openai | "
-        "openai-chat | atlas-cloud | offline."
+        f"Unknown PROVIDER '{choice}'. Use {' | '.join(ALL_PROVIDERS)}."
     )
 
 

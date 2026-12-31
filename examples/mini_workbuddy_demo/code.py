@@ -17,6 +17,7 @@ from dotenv import load_dotenv
 # so CI and readers without an API key can exercise the full harness. The
 # SDK is imported lazily inside run_real_api_demo() only.
 
+from mini_workbuddy import providers as P
 from mini_workbuddy.audit import AuditLog
 from mini_workbuddy.agent import MiniAgent
 from mini_workbuddy.config import HarnessConfig
@@ -122,11 +123,10 @@ def run_offline_demo() -> None:
 
 def api_env_ready(provider_name: str | None = None) -> bool:
     load_dotenv(override=True)
-    from mini_workbuddy import providers as P
 
-    choice = (provider_name or os.getenv("PROVIDER") or "auto").lower()
+    choice = P.normalize_provider_name(provider_name or os.getenv("PROVIDER") or "auto")
     if choice == "auto":
-        return any(P.provider_env_ready(name) for name in ("anthropic", "deepseek", "openai", "openai-chat"))
+        return any(P.provider_env_ready(name) for name in P.REAL_PROVIDERS)
     if choice == "offline":
         return False
     return P.provider_env_ready(choice)
@@ -243,7 +243,7 @@ def main() -> None:
     parser.add_argument("--max-turns", type=int, default=8)
     parser.add_argument(
         "--provider",
-        choices=["anthropic", "deepseek", "openai", "openai-chat", "offline"],
+        choices=list(P.ALL_PROVIDERS),
         default=None,
         help="model backend for --mode real (default: PROVIDER env or auto-detect)",
     )
@@ -261,8 +261,8 @@ def main() -> None:
             raise SystemExit(
                 "Real API demo requires a provider key. Copy .env.example to .env, "
                 "then fill DEEPSEEK_API_KEY, or ANTHROPIC_API_KEY + MODEL_ID, "
-                "or OPENAI_API_KEY / OPENAI_CHAT_API_KEY. "
-                "(Or pick a backend explicitly: --provider deepseek | openai-chat | openai | offline.)"
+                "or OPENAI_API_KEY / OPENAI_CHAT_API_KEY / ATLAS_CLOUD_API_KEY. "
+                f"(Or pick a backend explicitly: --provider {' | '.join(P.ALL_PROVIDERS)}.)"
             )
         run_real_api_demo(args.prompt, args.max_turns, args.provider)
         return

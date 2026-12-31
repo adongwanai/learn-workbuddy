@@ -106,3 +106,57 @@ def test_model_benchmark_uses_command_script_for_s22(root: Path) -> None:
 
     assert s22.stdin is None
     assert "--eval" in s22.command
+
+
+def test_model_benchmark_supports_atlas_cloud_and_redacts_key(
+    root: Path, tmp_path: Path, monkeypatch
+) -> None:
+    sys.path.insert(0, str(root))
+    try:
+        from scripts import model_benchmark as bm
+    finally:
+        sys.path.remove(str(root))
+
+    monkeypatch.delenv("ATLAS_CLOUD_API_KEY", raising=False)
+    assert bm.provider_ready("atlas-cloud") is False
+    assert bm.provider_ready("offline") is False
+    monkeypatch.setenv("ATLAS_CLOUD_API_KEY", "sk-test-atlas")
+    assert bm.provider_ready("atlas-cloud") is True
+    assert bm.redact_env({"ATLAS_CLOUD_API_KEY": "atlas-secret"}) == {
+        "ATLAS_CLOUD_API_KEY": "<redacted>"
+    }
+
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(root)
+    env["ATLAS_CLOUD_API_KEY"] = "sk-test-atlas"
+    out_dir = tmp_path / "bench-atlas"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "scripts/model_benchmark.py",
+            "--providers",
+            "atlas-cloud",
+            "--max-lessons",
+            "1",
+            "--output",
+            str(out_dir),
+            "--dry-run",
+        ],
+        cwd=root,
+        env=env,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        timeout=20,
+    )
+
+    assert result.returncode == 0, result.stdout
+    stats_text = (out_dir / "latest-stats.json").read_text(encoding="utf-8")
+    md_text = (out_dir / "latest.md").read_text(encoding="utf-8")
+    stats = json.loads(stats_text)
+    case_ids = {case["case_id"] for case in stats["cases"]}
+    assert "atlas-cloud::mini" in case_ids
+    assert "atlas-cloud::full" in case_ids
+    assert any(case_id.startswith("atlas-cloud::lesson::s01") for case_id in case_ids)
+    assert "sk-test-atlas" not in stats_text
+    assert "sk-test-atlas" not in md_text
