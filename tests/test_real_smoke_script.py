@@ -83,3 +83,11 @@ def test_real_smoke_supports_atlas_cloud_provider(root: Path, monkeypatch) -> No
     with pytest.raises(SystemExit) as exc:
         mod.main()
     assert "ATLAS_CLOUD_API_KEY" in str(exc.value)
+
+
+def test_real_smoke_supports_aiapi_network_provider(root: Path, monkeypatch) -> None:
+    mod = _load_real_smoke(root)
+    monkeypatch.delenv("AIAPI_NETWORK_API_KEY", raising=False)
+    assert mod._provider_ready("aiapi-network") == (False, "AIAPI_NETWORK_API_KEY")
+    monkeypatch.setenv("AIAPI_NETWORK_API_KEY", "aiapi-test")
+    assert mod._provider_ready("aiapi-network") == (True, "AIAPI_NETWORK_API_KEY")

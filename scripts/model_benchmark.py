@@ -21,6 +21,7 @@ if str(ROOT) not in sys.path:
 from mini_workbuddy.providers import REAL_PROVIDERS, provider_env_ready
 
 SENSITIVE_ENV_KEYS = {
+    "AIAPI_NETWORK_API_KEY",
     "ANTHROPIC_API_KEY",
     "ANTHROPIC_AUTH_TOKEN",
     "ATLAS_CLOUD_API_KEY",
