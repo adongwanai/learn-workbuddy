@@ -19,6 +19,8 @@ _MIN_PORT = 1
 _MAX_PORT = 65535
 _TERMINATE_TIMEOUT_SECONDS = 5.0
 _CLIENT_TIMEOUT_SECONDS = 5.0
+_DRAIN_TIMEOUT_SECONDS = 0.2
+_DRAIN_MAX_BYTES = 262144
 
 
 class _SidecarRPCError(ValueError):
@@ -249,6 +251,29 @@ class SidecarManager:
                 client.sendall(json.dumps(response, ensure_ascii=False).encode("utf-8"))
             except OSError:
                 return
+            self._close_client_gracefully(client)
+
+    @staticmethod
+    def _close_client_gracefully(client: socket.socket) -> None:
+        try:
+            client.shutdown(socket.SHUT_WR)
+        except OSError:
+            return
+
+        deadline = time.monotonic() + _DRAIN_TIMEOUT_SECONDS
+        drained = 0
+        while drained < _DRAIN_MAX_BYTES:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            try:
+                client.settimeout(remaining)
+                chunk = client.recv(min(16384, _DRAIN_MAX_BYTES - drained))
+            except OSError:
+                break
+            if not chunk:
+                break
+            drained += len(chunk)
 
     def dispatch(self, method: Any, params: Any = None) -> dict[str, Any]:
         if not isinstance(method, str) or not method:

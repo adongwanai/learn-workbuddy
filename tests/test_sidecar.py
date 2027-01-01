@@ -14,7 +14,50 @@ from typing import Any
 
 import pytest
 
+import mini_workbuddy.sidecar as sidecar_module
 from mini_workbuddy.sidecar import SidecarManager
+
+
+class FakeSocket:
+    """Minimal socket double for testing graceful half-close and drain bounds."""
+
+    def __init__(
+        self,
+        chunks: list[bytes | BaseException] | None = None,
+        *,
+        shutdown_error: OSError | None = None,
+        infinite_chunk_size: int | None = None,
+    ) -> None:
+        self._chunks = list(chunks or [])
+        self._shutdown_error = shutdown_error
+        self._infinite_chunk_size = infinite_chunk_size
+        self.shutdown_calls: list[int] = []
+        self.timeouts: list[float | None] = []
+        self.recv_sizes: list[int] = []
+        self.drained_bytes = 0
+
+    def shutdown(self, how: int) -> None:
+        self.shutdown_calls.append(how)
+        if self._shutdown_error is not None:
+            raise self._shutdown_error
+
+    def settimeout(self, value: float | None) -> None:
+        self.timeouts.append(value)
+
+    def recv(self, bufsize: int) -> bytes:
+        self.recv_sizes.append(bufsize)
+        if self._infinite_chunk_size is not None:
+            chunk = b"x" * min(bufsize, self._infinite_chunk_size)
+            self.drained_bytes += len(chunk)
+            return chunk
+        if not self._chunks:
+            return b""
+        item = self._chunks.pop(0)
+        if isinstance(item, BaseException):
+            raise item
+        chunk = item[:bufsize]
+        self.drained_bytes += len(chunk)
+        return chunk
 
 
 class FakeProcess:
@@ -292,6 +335,12 @@ def test_unix_socket_lifecycle_rpc_errors_and_cleanup() -> None:
             assert bad_json["id"] is None
             assert bad_json["error"]["code"] == -32700
 
+            bad_json_trailing = json.loads(
+                _send_raw(sock_path, b"{broken" + b"x" * 20_000).decode("utf-8")
+            )
+            assert bad_json_trailing["id"] is None
+            assert bad_json_trailing["error"]["code"] == -32700
+
             bad_utf8 = json.loads(_send_raw(sock_path, b"\xff\xfe").decode("utf-8"))
             assert bad_utf8["id"] is None
             assert bad_utf8["error"]["code"] == -32700
@@ -305,6 +354,14 @@ def test_unix_socket_lifecycle_rpc_errors_and_cleanup() -> None:
             )
             assert oversized["id"] is None
             assert oversized["error"]["code"] == -32600
+
+            # Larger oversized request (~100 KiB, within 256 KiB drain limit) must
+            # still return -32600 with a clean EOF on both macOS and Linux buffers.
+            oversized_large = json.loads(
+                _send_raw(sock_path, b"{" + b" " * 102_400 + b"}").decode("utf-8")
+            )
+            assert oversized_large["id"] is None
+            assert oversized_large["error"]["code"] == -32600
         finally:
             manager.stop()
             thread.join(timeout=5.0)
@@ -349,3 +406,62 @@ def test_refuses_to_overwrite_non_socket_file_and_cleans_stale_socket() -> None:
             thread.join(timeout=5.0)
 
         assert not stale_sock_path.exists()
+
+
+def test_close_client_gracefully_drains_until_eof_and_handles_shutdown_error() -> None:
+    fake = FakeSocket([b"a" * 100, b"b" * 250, b""])
+    SidecarManager._close_client_gracefully(fake)  # type: ignore[arg-type]
+
+    assert fake.shutdown_calls == [socket.SHUT_WR]
+    assert fake.drained_bytes == 350
+    assert fake.recv_sizes == [16384, 16384, 16384]
+    assert len(fake.timeouts) == 3
+    assert all(timeout is not None and timeout > 0 for timeout in fake.timeouts)
+
+    broken = FakeSocket([b"unread"], shutdown_error=OSError("not connected"))
+    SidecarManager._close_client_gracefully(broken)  # type: ignore[arg-type]
+
+    assert broken.shutdown_calls == [socket.SHUT_WR]
+    assert broken.recv_sizes == []
+    assert broken.drained_bytes == 0
+
+
+def test_close_client_gracefully_stops_at_byte_limit_and_timeout(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Unbounded stream must stop once _DRAIN_MAX_BYTES have been drained.
+    infinite_sock = FakeSocket(infinite_chunk_size=10_000)
+    SidecarManager._close_client_gracefully(infinite_sock)  # type: ignore[arg-type]
+
+    assert infinite_sock.shutdown_calls == [socket.SHUT_WR]
+    assert infinite_sock.drained_bytes == sidecar_module._DRAIN_MAX_BYTES
+    assert infinite_sock.recv_sizes[-1] == sidecar_module._DRAIN_MAX_BYTES % 10_000
+    assert all(0 < size <= 16384 for size in infinite_sock.recv_sizes)
+
+    # Socket timeout during drain must exit cleanly.
+    timeout_sock = FakeSocket([b"partial", socket.timeout("timed out"), b"ignored"])
+    SidecarManager._close_client_gracefully(timeout_sock)  # type: ignore[arg-type]
+
+    assert timeout_sock.shutdown_calls == [socket.SHUT_WR]
+    assert timeout_sock.drained_bytes == len(b"partial")
+    assert len(timeout_sock.recv_sizes) == 2
+
+    # Reaching the monotonic deadline between reads must terminate the loop.
+    ticks = [100.0, 100.05, 100.25]
+    tick_index = 0
+
+    def fake_monotonic() -> float:
+        nonlocal tick_index
+        value = ticks[min(tick_index, len(ticks) - 1)]
+        tick_index += 1
+        return value
+
+    slow_sock = FakeSocket(infinite_chunk_size=16)
+    with monkeypatch.context() as mp:
+        mp.setattr(sidecar_module.time, "monotonic", fake_monotonic)
+        SidecarManager._close_client_gracefully(slow_sock)  # type: ignore[arg-type]
+
+    assert slow_sock.shutdown_calls == [socket.SHUT_WR]
+    assert slow_sock.drained_bytes == 16
+    assert len(slow_sock.recv_sizes) == 1
+    assert slow_sock.timeouts == [pytest.approx(sidecar_module._DRAIN_TIMEOUT_SECONDS - 0.05)]
