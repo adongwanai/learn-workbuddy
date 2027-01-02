@@ -50,6 +50,7 @@ _PROVIDER_ENV_HINTS: dict[str, str] = {
     "openai": "OPENAI_API_KEY",
     "openai-chat": "OPENAI_CHAT_API_KEY or OPENAI_API_KEY",
     "atlas-cloud": "ATLAS_CLOUD_API_KEY",
+    "aiapi-network": "AIAPI_NETWORK_API_KEY",
 }
 
 

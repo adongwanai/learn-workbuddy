@@ -48,6 +48,9 @@ def clean_provider_env(monkeypatch):
         "ATLAS_CLOUD_API_KEY",
         "ATLAS_CLOUD_BASE_URL",
         "ATLAS_CLOUD_MODEL",
+        "AIAPI_NETWORK_API_KEY",
+        "AIAPI_NETWORK_BASE_URL",
+        "AIAPI_NETWORK_MODEL",
     ]:
         monkeypatch.delenv(key, raising=False)
     yield
@@ -472,6 +475,7 @@ def test_mini_demo_and_full_tour_accept_atlas_cloud_cli(root: Path, tmp_path: Pa
             "OPENAI_API_KEY",
             "OPENAI_CHAT_API_KEY",
             "ATLAS_CLOUD_API_KEY",
+            "AIAPI_NETWORK_API_KEY",
         }
     }
     clean_env["PYTHONPATH"] = str(root)
@@ -515,3 +519,73 @@ def test_mini_demo_and_full_tour_accept_atlas_cloud_cli(root: Path, tmp_path: Pa
     assert tour_proc.returncode != 0
     assert "invalid choice" not in tour_proc.stdout
     assert "ATLAS_CLOUD_API_KEY" in tour_proc.stdout
+
+
+def test_aiapi_network_defaults_and_overrides(monkeypatch):
+    # Settings of the generic gateway must not leak into the named provider.
+    monkeypatch.setenv("OPENAI_CHAT_API_KEY", "gw-test")
+    monkeypatch.setenv("OPENAI_CHAT_BASE_URL", "https://gateway.example/v1")
+    monkeypatch.setenv("OPENAI_CHAT_MODEL", "gateway-model")
+    monkeypatch.setenv("AIAPI_NETWORK_API_KEY", "aiapi-test")
+    provider = P.select_provider("aiapi_network")
+    assert provider.name == "aiapi-network"
+    assert provider.base_url == "https://api.aiapi.network/v1"
+    assert provider.model == "deepseek-v4.1-flash"
+    assert provider.api_key == "aiapi-test"
+
+    monkeypatch.setenv("AIAPI_NETWORK_MODEL", "gpt-6.1-terra")
+    monkeypatch.setenv("AIAPI_NETWORK_BASE_URL", "https://proxy.example/v1/")
+    provider = P.select_provider("aiapi-network")
+    assert (provider.model, provider.base_url) == ("gpt-6.1-terra", "https://proxy.example/v1")
+
+
+def test_aiapi_network_never_uses_another_key(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "openai-test")
+    monkeypatch.setenv("OPENAI_CHAT_API_KEY", "gw-test")
+    assert P.provider_env_ready("aiapi-network") is False
+    with pytest.raises(SystemExit) as exc:
+        P.select_provider("aiapi-network")
+    assert "AIAPI_NETWORK_API_KEY" in str(exc.value)
+    with pytest.raises(SystemExit):
+        P.AIAPINetworkProvider()
+
+
+def test_aiapi_network_is_last_in_auto_detection(monkeypatch):
+    monkeypatch.setenv("AIAPI_NETWORK_API_KEY", "aiapi-test")
+    assert P.select_provider().name == "aiapi-network"
+    monkeypatch.setenv("ATLAS_CLOUD_API_KEY", "atlas-test")
+    assert P.select_provider().name == "atlas-cloud"
+
+
+def test_aiapi_network_request_and_tool_call(monkeypatch):
+    captured = {}
+    reply = {
+        "choices": [{"message": {"content": None, "tool_calls": [
+            {"id": "c1", "function": {"name": "read_file", "arguments": '{"path": "README.md"}'}}
+        ]}}]
+    }
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return json.dumps(reply).encode("utf-8")
+
+    def fake_urlopen(request, timeout):
+        captured["request"] = request
+        return Response()
+
+    monkeypatch.setattr(P.urllib.request, "urlopen", fake_urlopen)
+    provider = P.AIAPINetworkProvider(api_key="aiapi-test")
+    turn = provider.create(P.ProviderRequest(system="s", messages=[], tools=P.normalized_tools()))
+
+    request = captured["request"]
+    assert request.full_url == "https://api.aiapi.network/v1/chat/completions"
+    assert request.get_header("Authorization") == "Bearer aiapi-test"
+    assert request.get_header("User-agent") == "learn-workbuddy/aiapi-network"
+    assert json.loads(request.data)["model"] == "deepseek-v4.1-flash"
+    assert [(call.name, call.arguments) for call in turn.tool_calls] == [("read_file", {"path": "README.md"})]

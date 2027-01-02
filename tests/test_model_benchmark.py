@@ -160,3 +160,12 @@ def test_model_benchmark_supports_atlas_cloud_and_redacts_key(
     assert any(case_id.startswith("atlas-cloud::lesson::s01") for case_id in case_ids)
     assert "sk-test-atlas" not in stats_text
     assert "sk-test-atlas" not in md_text
+
+
+def test_model_benchmark_redacts_aiapi_network_key(root: Path, monkeypatch) -> None:
+    monkeypatch.syspath_prepend(str(root))
+    from scripts import model_benchmark as bm
+
+    monkeypatch.setenv("AIAPI_NETWORK_API_KEY", "aiapi-test")
+    assert bm.provider_ready("aiapi-network") is True
+    assert bm.redact_env({"AIAPI_NETWORK_API_KEY": "aiapi-secret"}) == {"AIAPI_NETWORK_API_KEY": "<redacted>"}

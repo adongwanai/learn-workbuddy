@@ -261,7 +261,7 @@ def main() -> None:
             raise SystemExit(
                 "Real API demo requires a provider key. Copy .env.example to .env, "
                 "then fill DEEPSEEK_API_KEY, or ANTHROPIC_API_KEY + MODEL_ID, "
-                "or OPENAI_API_KEY / OPENAI_CHAT_API_KEY / ATLAS_CLOUD_API_KEY. "
+                "or OPENAI_API_KEY / OPENAI_CHAT_API_KEY / ATLAS_CLOUD_API_KEY / AIAPI_NETWORK_API_KEY. "
                 f"(Or pick a backend explicitly: --provider {' | '.join(P.ALL_PROVIDERS)}.)"
             )
         run_real_api_demo(args.prompt, args.max_turns, args.provider)

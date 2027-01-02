@@ -32,6 +32,7 @@ Providers
 - DeepSeekProvider           — Anthropic-compatible API, tool_use / tool_result
 - OpenAIChatProvider         — OpenAI-compatible /v1/chat/completions
 - AtlasCloudProvider         — Atlas Cloud's OpenAI-compatible endpoint
+- AIAPINetworkProvider       — AI API (aiapi.network)'s OpenAI-compatible endpoint
 - OfflineMockProvider        — deterministic, no network, for tests/offline demo
 
 The offline provider is what lets CI and keyless readers exercise the
@@ -40,13 +41,14 @@ tool-using agent that proves the harness plumbing works end to end.
 
 Config (.env)
 -------------
-    PROVIDER=anthropic|deepseek|openai|openai-chat|atlas-cloud|offline
+    PROVIDER=anthropic|deepseek|openai|openai-chat|atlas-cloud|aiapi-network|offline
         (default: auto — see select_provider)
     ANTHROPIC_API_KEY, MODEL_ID         (anthropic)
     DEEPSEEK_API_KEY, DEEPSEEK_MODEL    (deepseek)
     OPENAI_API_KEY, OPENAI_MODEL        (openai)
     OPENAI_CHAT_API_KEY, OPENAI_CHAT_BASE_URL, OPENAI_CHAT_MODEL (openai-chat)
     ATLAS_CLOUD_API_KEY, ATLAS_CLOUD_MODEL                    (atlas-cloud)
+    AIAPI_NETWORK_API_KEY, AIAPI_NETWORK_MODEL                (aiapi-network)
 """
 
 from __future__ import annotations
@@ -409,6 +411,28 @@ class AtlasCloudProvider(OpenAIChatProvider):
         )
 
 
+class AIAPINetworkProvider(OpenAIChatProvider):
+    """Named AI API (aiapi.network) adapter over the shared Chat Completions transport."""
+
+    name = "aiapi-network"
+    user_agent = "learn-workbuddy/aiapi-network"
+
+    def __init__(
+        self,
+        model: str | None = None,
+        base_url: str | None = None,
+        api_key: str | None = None,
+    ) -> None:
+        key = api_key or os.getenv("AIAPI_NETWORK_API_KEY")
+        if not key:
+            raise SystemExit("PROVIDER=aiapi-network requires AIAPI_NETWORK_API_KEY.")
+        super().__init__(
+            model=model or os.getenv("AIAPI_NETWORK_MODEL", "deepseek-v4.1-flash"),
+            base_url=base_url or os.getenv("AIAPI_NETWORK_BASE_URL", "https://api.aiapi.network/v1"),
+            api_key=key,
+        )
+
+
 # --------------------------------------------------------------------------
 # Offline mock — deterministic, no network. Powers CI and keyless demo.
 # --------------------------------------------------------------------------
@@ -486,6 +510,7 @@ REAL_PROVIDERS: tuple[str, ...] = (
     "openai",
     "openai-chat",
     "atlas-cloud",
+    "aiapi-network",
 )
 ALL_PROVIDERS: tuple[str, ...] = (*REAL_PROVIDERS, "offline")
 PROVIDER_ALIASES: dict[str, str] = {
@@ -493,6 +518,7 @@ PROVIDER_ALIASES: dict[str, str] = {
     "openai-compatible": "openai-chat",
     "atlas_cloud": "atlas-cloud",
     "atlas": "atlas-cloud",
+    "aiapi_network": "aiapi-network",
 }
 
 
@@ -514,6 +540,8 @@ def provider_env_ready(provider: str) -> bool:
         return bool(os.getenv("OPENAI_CHAT_API_KEY") or os.getenv("OPENAI_API_KEY"))
     if canonical == "atlas-cloud":
         return bool(os.getenv("ATLAS_CLOUD_API_KEY"))
+    if canonical == "aiapi-network":
+        return bool(os.getenv("AIAPI_NETWORK_API_KEY"))
     if canonical == "offline":
         return True
     return False
@@ -568,6 +596,14 @@ def select_provider(explicit: str | None = None) -> Provider:
                 "Copy .env.example to .env and fill it, or use PROVIDER=offline."
             )
         return AtlasCloudProvider()
+    if choice == "aiapi-network":
+        if not provider_env_ready("aiapi-network"):
+            raise SystemExit(
+                "PROVIDER=aiapi-network requires AIAPI_NETWORK_API_KEY "
+                "(optional: AIAPI_NETWORK_MODEL, AIAPI_NETWORK_BASE_URL). "
+                "Copy .env.example to .env and fill it, or use PROVIDER=offline."
+            )
+        return AIAPINetworkProvider()
     if choice == "offline":
         return OfflineMockProvider()
     raise SystemExit(
