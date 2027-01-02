@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
+import argparse
 import ast
+from collections.abc import Callable
 import json
 import os
 import re
@@ -116,15 +118,16 @@ def iter_public_docs() -> list[Path]:
 
 
 def check_python_syntax() -> None:
+    python_files = iter_files({".py"})
     failures: list[str] = []
-    for path in iter_files({".py"}):
+    for path in python_files:
         try:
             ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         except SyntaxError as exc:
             failures.append(f"{path.relative_to(ROOT)}:{exc.lineno}: {exc.msg}")
     if failures:
         raise SystemExit("Python syntax failed:\n" + "\n".join(failures))
-    print(f"ok syntax: {len(iter_files({'.py'}))} Python files")
+    print(f"ok syntax: {len(python_files)} Python files")
 
 
 def run(cmd: list[str], *, env: dict[str, str] | None = None, timeout: int = 30) -> None:
@@ -284,14 +287,20 @@ def run_offline_demos() -> None:
 
 
 def run_chapter_demo_smokes() -> None:
-    for script in sorted(ROOT.glob("s[0-9][0-9]_*/code.py")):
-        out = run_capture(
-            [sys.executable, script.relative_to(ROOT).as_posix(), "--demo"],
-            env={"WORKBUDDY_HOME": tempfile.mkdtemp(prefix="learn-workbuddy-demo-home-")},
-            timeout=10,
-        )
-        if "本章 demo 完成" not in out:
-                raise SystemExit(f"Chapter demo missing completion marker: {script.relative_to(ROOT)}")
+    with tempfile.TemporaryDirectory(prefix="learn-workbuddy-demo-home-") as tmp:
+        base = Path(tmp)
+        for script in sorted(ROOT.glob("s[0-9][0-9]_*/code.py")):
+            demo_home = base / script.parent.name
+            demo_home.mkdir(parents=True, exist_ok=True)
+            out = run_capture(
+                [sys.executable, script.relative_to(ROOT).as_posix(), "--demo"],
+                env={"WORKBUDDY_HOME": str(demo_home)},
+                timeout=10,
+            )
+            if "本章 demo 完成" not in out:
+                raise SystemExit(
+                    f"Chapter demo missing completion marker: {script.relative_to(ROOT)}"
+                )
 
 
 def run_chapter_eval_smokes() -> None:
@@ -576,20 +585,79 @@ def cleanup_generated_files() -> None:
         path.unlink(missing_ok=True)
 
 
-def main() -> None:
-    check_python_syntax()
-    run_pytest()
-    check_project_shape()
-    check_lesson_interactivity()
-    check_svg_integrity()
-    run_offline_demos()
-    run_chapter_demo_smokes()
-    run_chapter_eval_smokes()
-    run_interactive_smokes()
-    run_http_smoke()
-    check_clean_room_scan()
-    check_public_docs_not_over_specified()
-    check_images_not_over_specified()
+CHECKS: tuple[tuple[str, Callable[[], None]], ...] = (
+    ("syntax", check_python_syntax),
+    ("pytest", run_pytest),
+    ("project-shape", check_project_shape),
+    ("lesson-interactivity", check_lesson_interactivity),
+    ("svg", check_svg_integrity),
+    ("offline-demos", run_offline_demos),
+    ("chapter-demos", run_chapter_demo_smokes),
+    ("chapter-evals", run_chapter_eval_smokes),
+    ("interactive-smokes", run_interactive_smokes),
+    ("http-smoke", run_http_smoke),
+    ("clean-room", check_clean_room_scan),
+    ("public-docs", check_public_docs_not_over_specified),
+    ("image-specificity", check_images_not_over_specified),
+)
+CHECK_NAMES: tuple[str, ...] = tuple(name for name, _ in CHECKS)
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        description="Verify syntax, structure, offline smokes, and clean-room boundaries."
+    )
+    parser.add_argument(
+        "--list",
+        action="store_true",
+        help="Print available verification check names and exit.",
+    )
+    parser.add_argument(
+        "--only",
+        nargs="+",
+        choices=CHECK_NAMES,
+        metavar="CHECK",
+        help="Run only the specified verification checks (in canonical order).",
+    )
+    parser.add_argument(
+        "--skip-pytest",
+        action="store_true",
+        help="Skip the embedded pytest check (useful when pytest already ran separately).",
+    )
+    return parser
+
+
+def select_checks(
+    *,
+    only: list[str] | None = None,
+    skip_pytest: bool = False,
+) -> list[tuple[str, Callable[[], None]]]:
+    if only is not None:
+        known = {name for name, _ in CHECKS}
+        unknown = sorted(set(only) - known)
+        if unknown:
+            raise ValueError(f"Unknown verification check(s): {', '.join(unknown)}")
+    only_set = set(only) if only is not None else None
+    selected = [
+        (name, fn)
+        for name, fn in CHECKS
+        if (only_set is None or name in only_set)
+        and not (skip_pytest and name == "pytest")
+    ]
+    if not selected:
+        raise SystemExit("No checks selected after applying filters.")
+    return selected
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = build_parser().parse_args(argv)
+    if args.list:
+        for name in CHECK_NAMES:
+            print(name)
+        return
+
+    for _, check_fn in select_checks(only=args.only, skip_pytest=args.skip_pytest):
+        check_fn()
     cleanup_generated_files()
     print("all checks passed")
 
